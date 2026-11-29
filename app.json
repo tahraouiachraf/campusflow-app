@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Manahij",
+    "slug": "manahij-app",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": { "supportsTablet": true },
+    "android": { "package": "ma.matli.manahij", "edgeToEdgeEnabled": true, "usesCleartextTraffic": true }
+  }
+}
