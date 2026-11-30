@@ -1,4 +1,4 @@
 import { registerRootComponent } from 'expo';
-import App from './MobileApp';
+import App from './src/MobileApp';
 
 registerRootComponent(App);
