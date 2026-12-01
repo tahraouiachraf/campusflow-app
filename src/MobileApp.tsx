@@ -15,8 +15,12 @@ import { SchoolScreen } from './screens/SchoolScreen';
 import { FinanceScreen } from './screens/FinanceScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
 import { Panel } from './components/Shared';
+import { StudentFinanceScreen } from './screens/StudentFinanceScreen';
+import * as SecureStore from 'expo-secure-store';
 
 const STORAGE_KEY = 'manahij.webAppUrl';
+const SESSION_KEY = 'manahij.session.v1';
+type StoredSession = { serverUrl: string; token: string };
 
 export default function MobileApp() {
   const [serverUrl, setServerUrl] = useState('');
@@ -41,6 +45,7 @@ export default function MobileApp() {
   const [studentPagination, setStudentPagination] = useState<Pagination | null>(null);
   const [studentQuery, setStudentQuery] = useState('');
   const [selectedStudent, setSelectedStudent] = useState<ApiStudent | null>(null);
+  const [studentPage, setStudentPage] = useState<'list' | 'finance'>('list');
   const [studentFinance, setStudentFinance] = useState<StudentFinance | null>(null);
   const [attendance, setAttendance] = useState<AttendanceItem[]>([]);
   const [grades, setGrades] = useState<GradeItem[]>([]);
@@ -59,10 +64,56 @@ export default function MobileApp() {
   const monthKey = useMemo(() => currentSchoolMonth(year), [year?.id, year?.starts_on, year?.ends_on]);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then(saved => {
-      if (saved) { setServerUrl(saved); setUrlDraft(saved); }
-      setStartupLoading(false);
-    }).catch(() => setStartupLoading(false));
+    let alive = true;
+    const restoreSession = async () => {
+      let savedUrl = '';
+      try {
+        const [url, stored] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_KEY),
+          SecureStore.getItemAsync(SESSION_KEY),
+        ]);
+        if (!alive) return;
+        savedUrl = url ?? '';
+        if (savedUrl) { setServerUrl(savedUrl); setUrlDraft(savedUrl); }
+        if (stored) {
+          let session: StoredSession | null = null;
+          try { session = JSON.parse(stored) as StoredSession; } catch { await SecureStore.deleteItemAsync(SESSION_KEY); }
+          if (session && (!session.serverUrl || !session.token || session.serverUrl !== savedUrl)) {
+            await SecureStore.deleteItemAsync(SESSION_KEY);
+            session = null;
+          }
+          if (session) {
+            try {
+              const [profile, accessibleSchools] = await Promise.all([
+                apiRequest<UserProfile>(savedUrl, '/me', session.token),
+                apiRequest<ApiSchool[]>(savedUrl, '/schools', session.token),
+              ]);
+              if (!accessibleSchools.length) throw new Error('Aucun établissement actif n’est associé à ce compte.');
+              if (alive) {
+                setToken(session.token);
+                setUser({ ...profile, schools: accessibleSchools });
+                setSchools(accessibleSchools);
+                setSchoolId(accessibleSchools[0].id);
+                setLoginError('');
+              }
+            } catch (error) {
+              if (error instanceof ApiError && error.status === 401) {
+                await SecureStore.deleteItemAsync(SESSION_KEY);
+                if (alive) setLoginError('Votre session a expiré. Connectez-vous de nouveau.');
+              } else if (alive) {
+                setLoginError('Connexion impossible pour vérifier votre session. Vérifiez le réseau puis reconnectez-vous.');
+              }
+            }
+          }
+        }
+      } catch {
+        if (alive) setLoginError('Le stockage sécurisé est indisponible. Connectez-vous de nouveau sur cet appareil.');
+      } finally {
+        if (alive) setStartupLoading(false);
+      }
+    };
+    void restoreSession();
+    return () => { alive = false; };
   }, []);
 
   useEffect(() => {
@@ -193,6 +244,7 @@ export default function MobileApp() {
   }, [token, serverUrl, schoolId, year?.id, selectedStudent?.enrollment_id, monthKey]);
 
   const expireSession = () => {
+    void SecureStore.deleteItemAsync(SESSION_KEY).catch(() => undefined);
     setToken(null); setUser(null); setSchools([]); setSchoolId(''); setSelectedStudent(null);
     setLoginError('Votre session a expiré. Connectez-vous de nouveau.');
   };
@@ -209,6 +261,7 @@ export default function MobileApp() {
       if (token && serverUrl) {
         try { await apiRequest(serverUrl, '/auth/logout', token, { method: 'POST' }); } catch { /* L’ancien jeton est abandonné sur l’appareil même hors réseau. */ }
       }
+      await SecureStore.deleteItemAsync(SESSION_KEY);
       await AsyncStorage.setItem(STORAGE_KEY, value);
       setServerUrl(value); setToken(null); setUser(null); setSchools([]); setSchoolId('');
       setLoginError(''); setShowSettings(false); setPortalOpen(false);
@@ -218,16 +271,25 @@ export default function MobileApp() {
   const login = async () => {
     if (!serverUrl) { setShowSettings(true); return; }
     setLoginBusy(true); setLoginError('');
+    let issuedToken: string | null = null;
     try {
       const result = await apiRequest<LoginResult>(serverUrl, '/auth/login', null, { method: 'POST', body: JSON.stringify({ username: username.trim(), password, device_name: 'Manahij mobile' }) });
+      issuedToken = result.token;
       const [profile, accessibleSchools] = await Promise.all([
         apiRequest<UserProfile>(serverUrl, '/me', result.token),
         apiRequest<ApiSchool[]>(serverUrl, '/schools', result.token),
       ]);
       if (!accessibleSchools.length) throw new Error('Aucun établissement actif n’est associé à ce compte.');
+      await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify({ serverUrl, token: result.token } satisfies StoredSession));
+      issuedToken = null;
       setToken(result.token); setUser({ ...profile, schools: accessibleSchools }); setSchools(accessibleSchools); setSchoolId(accessibleSchools[0].id);
       setPassword(''); setTab('home'); setLoginError('');
-    } catch (error) { setLoginError(errorMessage(error)); }
+    } catch (error) {
+      if (issuedToken) {
+        try { await apiRequest(serverUrl, '/auth/logout', issuedToken, { method: 'POST' }); } catch { /* Le jeton non sauvegardé expirera côté serveur. */ }
+      }
+      setLoginError(errorMessage(error));
+    }
     finally { setLoginBusy(false); }
   };
 
@@ -235,6 +297,7 @@ export default function MobileApp() {
     if (token && serverUrl) {
       try { await apiRequest(serverUrl, '/auth/logout', token, { method: 'POST' }); } catch { /* Le jeton est abandonné localement si le réseau est indisponible. */ }
     }
+    await SecureStore.deleteItemAsync(SESSION_KEY).catch(() => undefined);
     setToken(null); setUser(null); setSchools([]); setSchoolId(''); setSelectedStudent(null); setStudentQuery(''); setPortalOpen(false); setTab('home'); setShowSettings(false);
   };
 
@@ -255,17 +318,19 @@ export default function MobileApp() {
       : !token ? <LoginScreen url={serverUrl} username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} />
       : portalOpen ? <View style={styles.portalWrap}><TouchableOpacity style={styles.portalBack} onPress={() => setPortalOpen(false)}><Text style={styles.portalBackText}>‹  Retour à l’application</Text></TouchableOpacity><WebView key={serverUrl} source={{ uri: serverUrl }} startInLoadingState renderLoading={() => <View style={styles.loading}><ActivityIndicator color={C.green} /></View>} /> </View>
       : <>
-        <View style={styles.screenHeader}>{tab === 'school' && schoolPage !== 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retour aux rubriques scolaires" style={styles.roundButton} onPress={() => setSchoolPage('home')}><Text style={styles.roundIcon}>‹</Text></TouchableOpacity> : null}<View style={{ flex: 1 }}><Text style={styles.eyebrow}>{school?.city || 'ESPACE DE GESTION'}</Text><Text style={styles.pageTitle}>{tabTitle(tab, schoolPage)}</Text></View>{school ? <View style={styles.yearBadge}><Text style={styles.schoolName}>{school.name}</Text><Text style={styles.yearText}>{year?.name ?? 'Année non définie'}</Text></View> : null}</View>
+        <View style={styles.screenHeader}>{tab === 'school' && schoolPage !== 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retour aux rubriques scolaires" style={styles.roundButton} onPress={() => setSchoolPage('home')}><Text style={styles.roundIcon}>‹</Text></TouchableOpacity> : null}{tab === 'students' && studentPage === 'finance' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Retour à la liste des élèves" style={styles.roundButton} onPress={() => setStudentPage('list')}><Text style={styles.roundIcon}>‹</Text></TouchableOpacity> : null}<View style={{ flex: 1 }}><Text style={styles.eyebrow}>{school?.city || 'ESPACE DE GESTION'}</Text><Text style={styles.pageTitle}>{tab === 'students' && studentPage === 'finance' ? 'Dossier financier' : tabTitle(tab, schoolPage)}</Text></View>{school ? <View style={styles.yearBadge}><Text style={styles.schoolName}>{school.name}</Text><Text style={styles.yearText}>{year?.name ?? 'Année non définie'}</Text></View> : null}</View>
         {schools.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schoolPicker}>{schools.map(item => <TouchableOpacity key={item.id} style={[styles.schoolChip, item.id === schoolId && styles.schoolChipActive]} onPress={() => { setSchoolId(item.id); setSelectedStudent(null); }}><Text style={[styles.schoolChipText, item.id === schoolId && styles.schoolChipTextActive]}>{item.name}</Text></TouchableOpacity>)}</ScrollView> : null}
         {screenError ? <TouchableOpacity style={styles.errorBanner} onPress={() => setScreenError('')}><Text style={styles.error}>{screenError}  ×</Text></TouchableOpacity> : null}
         {!year ? <View style={styles.content}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {tab === 'home' && <HomeScreen userName={user?.name ?? ''} dashboard={dashboard} />}
-          {tab === 'students' && <StudentsScreen rows={students} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPagination && studentPagination.current_page < studentPagination.last_page)} loadMore={loadMoreStudents} total={studentPagination?.total ?? 0} selected={selectedStudent?.enrollment_id ?? ''} select={setSelectedStudent} finance={studentFinance} />}
+          {tab === 'students' && (studentPage === 'finance' && selectedStudent
+            ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} />
+            : <StudentsScreen rows={students} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPagination && studentPagination.current_page < studentPagination.last_page)} loadMore={loadMoreStudents} total={studentPagination?.total ?? 0} selected={selectedStudent?.enrollment_id ?? ''} select={student => { setSelectedStudent(student); setStudentPage('list'); }} openFinance={() => setStudentPage('finance')} finance={studentFinance} />)}
           {tab === 'school' && <SchoolScreen page={schoolPage} setPage={setSchoolPage} openStudents={() => setTab('students')} timetable={timetable} messages={messages} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={monthKey} />}
           {tab === 'finance' && <FinanceScreen report={report} loading={reportLoading} />}
           {tab === 'reports' && <ReportsScreen report={report} loading={reportLoading} range={reportRange} setRange={setReportRange} />}
         </ScrollView>}
-        <View style={styles.bottomNav}>{(['home', 'students', 'school', 'finance', 'reports'] as Tab[]).map(item => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} style={styles.navItem} onPress={() => { setTab(item); if (item === 'school') setSchoolPage('home'); }}><Text style={[styles.navGlyph, tab === item && styles.navGlyphActive]}>{tabGlyph(item)}</Text><Text style={[styles.navLabel, tab === item && styles.navLabelActive]}>{tabLabel(item)}</Text></TouchableOpacity>)}</View>
+        <View style={styles.bottomNav}>{(['home', 'students', 'school', 'finance', 'reports'] as Tab[]).map(item => <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} style={styles.navItem} onPress={() => { setTab(item); if (item === 'school') setSchoolPage('home'); if (item === 'students') setStudentPage('list'); }}><Text style={[styles.navGlyph, tab === item && styles.navGlyphActive]}>{tabGlyph(item)}</Text><Text style={[styles.navLabel, tab === item && styles.navLabelActive]}>{tabLabel(item)}</Text></TouchableOpacity>)}</View>
       </>}
   </SafeAreaView>;
 }
