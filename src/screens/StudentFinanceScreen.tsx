@@ -1,16 +1,19 @@
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import type { ApiStudent } from '../api';
 import type { StudentFinance } from '../types';
 import { styles } from '../theme';
 import { money } from '../api';
+import { initials } from '../utils';
 import { Metric, Panel } from '../components/Shared';
 
 export function StudentFinanceScreen({ student, finance, receiptBusy, onSaveReceipt, onShareReceipt }: { student: ApiStudent; finance: StudentFinance | null; receiptBusy: string | null; onSaveReceipt: (payment: StudentFinance['payments']['items'][number]) => void; onShareReceipt: (payment: StudentFinance['payments']['items'][number]) => void }) {
+  const { width } = useWindowDimensions();
+  const narrow = width < 390;
   if (!finance) return <View style={styles.loadingInline}><ActivityIndicator /><Text style={styles.help}>Chargement du dossier de {student.first_name} {student.last_name}…</Text></View>;
 
   return <>
-    <Text style={styles.muted}>{student.first_name} {student.last_name} · {student.classroom ?? 'Classe non définie'} · {student.reference}</Text>
+    <View style={styles.panel}><View style={styles.studentProfile}><View style={styles.studentProfileAvatar}><Text style={styles.studentProfileInitial}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.studentProfileName} numberOfLines={2}>{student.first_name} {student.last_name}</Text><Text style={styles.studentProfileMeta} numberOfLines={2}>{student.classroom ?? 'Classe non définie'} · {student.reference}</Text></View></View></View>
     <View style={styles.metricGrid}>
       <Metric label="Total facturé" value={money(finance.summary.invoiced_cents)} icon="▤" tone="blue" />
       <Metric label="Total réglé" value={money(finance.summary.paid_cents)} icon="✓" tone="green" />
@@ -31,9 +34,9 @@ export function StudentFinanceScreen({ student, finance, receiptBusy, onSaveRece
           <View style={styles.panelHeading}><Text style={styles.listTitle}>{payment.number}</Text><Text style={[styles.listMeta, cancelled ? { color: '#b33b3b', fontWeight: '800' } : { color: '#117d72', fontWeight: '800' }]}>{cancelled ? 'Annulé' : money(payment.amount_cents)}</Text></View>
           <Text style={styles.listMeta}>{payment.paid_on} · {payment.method}{cancelled ? ` · Montant ${money(payment.amount_cents)}` : ''}</Text>
           {cancelled ? <Text style={[styles.listMeta, { color: '#9f3434' }]}>Motif : {payment.cancellation_reason || 'Non précisé'}</Text> : null}
-          {!cancelled ? <View style={{ flexDirection: 'row', gap: 7 }}>
-            <TouchableOpacity accessibilityRole="button" disabled={Boolean(receiptBusy)} onPress={() => onSaveReceipt(payment)} style={[styles.secondaryButton, { flex: 1 }]}><Text style={styles.secondaryText}>{receiptBusy === `${payment.number}:save` ? 'Préparation…' : 'Enregistrer en PDF'}</Text></TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" disabled={Boolean(receiptBusy)} onPress={() => onShareReceipt(payment)} style={[styles.secondaryButton, { flex: 1 }]}><Text style={styles.secondaryText}>{receiptBusy === `${payment.number}:share` ? 'Préparation…' : 'Partager le PDF'}</Text></TouchableOpacity>
+          {!cancelled ? <View style={{ flexDirection: narrow ? 'column' : 'row', gap: 8 }}>
+            <TouchableOpacity accessibilityRole="button" disabled={Boolean(receiptBusy)} onPress={() => onSaveReceipt(payment)} style={[styles.secondaryButton, narrow ? { width: '100%' } : { flex: 1 }]}><Text style={styles.secondaryText}>{receiptBusy === `${payment.number}:save` ? 'Préparation…' : 'Enregistrer en PDF'}</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" disabled={Boolean(receiptBusy)} onPress={() => onShareReceipt(payment)} style={[styles.secondaryButton, narrow ? { width: '100%' } : { flex: 1 }]}><Text style={styles.secondaryText}>{receiptBusy === `${payment.number}:share` ? 'Préparation…' : 'Partager le PDF'}</Text></TouchableOpacity>
           </View> : null}
         </View>;
       })}
