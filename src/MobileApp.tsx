@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { ApiError, apiRequest } from './api';
 import type { ApiSchool, ApiStudent } from './api';
@@ -16,11 +16,22 @@ import { FinanceScreen } from './screens/FinanceScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
 import { Panel } from './components/Shared';
 import { StudentFinanceScreen } from './screens/StudentFinanceScreen';
+import { createAndShareReceiptPdf, saveReceiptPdf } from './services/receiptPdf';
 import * as SecureStore from 'expo-secure-store';
+import * as Notifications from 'expo-notifications';
 
 const STORAGE_KEY = 'manahij.webAppUrl';
 const SESSION_KEY = 'manahij.session.v1';
 type StoredSession = { serverUrl: string; token: string };
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 export default function MobileApp() {
   const [serverUrl, setServerUrl] = useState('');
@@ -47,17 +58,20 @@ export default function MobileApp() {
   const [selectedStudent, setSelectedStudent] = useState<ApiStudent | null>(null);
   const [studentPage, setStudentPage] = useState<'list' | 'finance'>('list');
   const [studentFinance, setStudentFinance] = useState<StudentFinance | null>(null);
+  const [receiptBusy, setReceiptBusy] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<AttendanceItem[]>([]);
   const [grades, setGrades] = useState<GradeItem[]>([]);
   const [timetable, setTimetable] = useState<TimetableItem[]>([]);
   const [transportRows, setTransportRows] = useState<TransportItem[]>([]);
   const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
   const [messagesMoreLoading, setMessagesMoreLoading] = useState(false);
   const [messagePagination, setMessagePagination] = useState<Pagination | null>(null);
   const [report, setReport] = useState<FinanceReport | null>(null);
   const [reportRange, setReportRange] = useState<'week' | 'month' | 'year'>('month');
   const [reportLoading, setReportLoading] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
+  const seenUnreadMessages = React.useRef(new Map<string, Set<string>>());
 
   const school = schools.find(item => item.id === schoolId) ?? null;
   const year = school?.current_year ?? null;
@@ -117,6 +131,85 @@ export default function MobileApp() {
   }, []);
 
   useEffect(() => {
+    if (!token || !school) return;
+    let alive = true;
+    let appIsActive = AppState.currentState === 'active';
+    let notificationsAllowed = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    const refreshUnread = async () => {
+      if (!appIsActive) return;
+      try {
+        const result = await apiRequest<{ unread_count: number; items: MessageItem[] }>(
+          serverUrl,
+          `/schools/${school.id}/messages?unread=1&page=1`,
+          token,
+        );
+        if (!alive) return;
+        setUnreadMessagesCount(result.unread_count);
+        const known = seenUnreadMessages.current.get(school.id);
+        if (known && notificationsAllowed) {
+          const newMessages = result.items.filter(message => !known.has(message.id));
+          if (newMessages.length) {
+            const body = newMessages.length === 1
+              ? newMessages[0].subject
+              : `${newMessages.length} nouveaux messages sont arrivés dans votre boîte de réception.`;
+            await Notifications.scheduleNotificationAsync({
+              content: {
+                title: school.name,
+                body,
+                data: { schoolId: school.id, destination: 'messages' },
+              },
+              trigger: { channelId: 'messages' },
+            });
+          }
+        }
+        seenUnreadMessages.current.set(school.id, new Set(result.items.map(message => message.id)));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) expireSession();
+      }
+    };
+
+    const initialize = async () => {
+      try {
+        await Notifications.setNotificationChannelAsync('messages', {
+          name: 'Messages de l’établissement',
+          importance: Notifications.AndroidImportance.DEFAULT,
+          sound: 'default',
+        });
+        let permission = await Notifications.getPermissionsAsync();
+        if (permission.status !== 'granted') permission = await Notifications.requestPermissionsAsync();
+        notificationsAllowed = permission.status === 'granted';
+      } catch { notificationsAllowed = false; }
+      await refreshUnread();
+      timer = setInterval(() => { void refreshUnread(); }, 60_000);
+    };
+
+    const appStateSubscription = AppState.addEventListener('change', nextState => {
+      appIsActive = nextState === 'active';
+      if (appIsActive) void refreshUnread();
+    });
+    void initialize();
+    return () => {
+      alive = false;
+      if (timer) clearInterval(timer);
+      appStateSubscription.remove();
+    };
+  }, [token, serverUrl, schoolId]);
+
+  useEffect(() => {
+    const subscription = Notifications.addNotificationResponseReceivedListener(response => {
+      const data = response.notification.request.content.data;
+      const destinationSchoolId = typeof data.schoolId === 'string' ? data.schoolId : '';
+      if (destinationSchoolId && schools.some(item => item.id === destinationSchoolId)) setSchoolId(destinationSchoolId);
+      setPortalOpen(false);
+      setTab('school');
+      setSchoolPage('messages');
+    });
+    return () => subscription.remove();
+  }, [schools]);
+
+  useEffect(() => {
     if (!token || !school || !year) return;
     let alive = true;
     setMessages([]);
@@ -127,12 +220,12 @@ export default function MobileApp() {
       const [homeResult, timetableResult, messagesResult] = await Promise.allSettled([
         apiRequest<Dashboard>(serverUrl, `/schools/${school.id}/dashboard${query}`, token),
         apiRequest<{ items: TimetableItem[] }>(serverUrl, `/schools/${school.id}/timetable${query}`, token),
-        apiRequest<{ items: MessageItem[]; pagination: Pagination }>(serverUrl, `/schools/${school.id}/messages?page=1`, token),
+        apiRequest<{ items: MessageItem[]; pagination: Pagination; unread_count: number }>(serverUrl, `/schools/${school.id}/messages?page=1`, token),
       ]);
       if (!alive) return;
       if (homeResult.status === 'fulfilled') setDashboard(homeResult.value);
       if (timetableResult.status === 'fulfilled') setTimetable(timetableResult.value.items);
-      if (messagesResult.status === 'fulfilled') { setMessages(messagesResult.value.items); setMessagePagination(messagesResult.value.pagination); }
+      if (messagesResult.status === 'fulfilled') { setMessages(messagesResult.value.items); setMessagePagination(messagesResult.value.pagination); setUnreadMessagesCount(messagesResult.value.unread_count); }
       const failed = [homeResult, timetableResult, messagesResult].find(result => result.status === 'rejected');
       if (failed?.status === 'rejected') {
         if (failed.reason instanceof ApiError && failed.reason.status === 401) expireSession();
@@ -199,6 +292,28 @@ export default function MobileApp() {
       if (error instanceof ApiError && error.status === 401) expireSession();
       else setScreenError(errorMessage(error));
     } finally { setMessagesMoreLoading(false); }
+  };
+
+  const handlePaymentReceipt = async (payment: StudentFinance['payments']['items'][number], action: 'save' | 'share') => {
+    if (!school || !selectedStudent || payment.cancelled_at || payment.cancellation_reason) return;
+    setReceiptBusy(`${payment.number}:${action}`);
+    const receipt = {
+      schoolName: school.name,
+      studentName: `${selectedStudent.first_name} ${selectedStudent.last_name}`,
+      studentReference: selectedStudent.reference,
+      classroom: selectedStudent.classroom,
+      receiptNumber: payment.number,
+      paidOn: payment.paid_on,
+      amountCents: payment.amount_cents,
+      method: payment.method,
+      reference: payment.reference ?? null,
+    };
+    try {
+      if (action === 'save') await saveReceiptPdf(receipt);
+      else await createAndShareReceiptPdf(receipt);
+    } catch (error) {
+      Alert.alert('Reçu PDF indisponible', errorMessage(error));
+    } finally { setReceiptBusy(null); }
   };
 
   useEffect(() => {
@@ -310,6 +425,7 @@ export default function MobileApp() {
     <View style={styles.topbar}>
       <View style={styles.logo}><Text style={styles.logoText}>M</Text></View>
       <View style={{ flex: 1 }}><Text style={styles.brand}>Manahij</Text><Text style={styles.brandSub}>ESPACE ÉDUCATION</Text></View>
+      {token && !showSettings && !portalOpen ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Ouvrir les messages, ${unreadMessagesCount} non lus`} style={styles.topAction} onPress={() => { setTab('school'); setSchoolPage('messages'); }}><Text style={styles.topActionText}>✉ {unreadMessagesCount ? `Messages · ${unreadMessagesCount}` : 'Messages'}</Text></TouchableOpacity> : null}
       {token && !showSettings && !portalOpen ? <TouchableOpacity accessibilityRole="button" style={styles.topAction} onPress={() => setPortalOpen(true)}><Text style={styles.topActionText}>Portail ↗</Text></TouchableOpacity> : null}
       {serverUrl ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Paramètres" style={styles.roundButton} onPress={() => { setUrlDraft(serverUrl); setShowSettings(true); }}><Text style={styles.roundIcon}>⚙</Text></TouchableOpacity> : null}
     </View>
@@ -324,9 +440,9 @@ export default function MobileApp() {
         {!year ? <View style={styles.content}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {tab === 'home' && <HomeScreen userName={user?.name ?? ''} dashboard={dashboard} />}
           {tab === 'students' && (studentPage === 'finance' && selectedStudent
-            ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} />
+            ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} receiptBusy={receiptBusy} onSaveReceipt={payment => handlePaymentReceipt(payment, 'save')} onShareReceipt={payment => handlePaymentReceipt(payment, 'share')} />
             : <StudentsScreen rows={students} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPagination && studentPagination.current_page < studentPagination.last_page)} loadMore={loadMoreStudents} total={studentPagination?.total ?? 0} selected={selectedStudent?.enrollment_id ?? ''} select={student => { setSelectedStudent(student); setStudentPage('list'); }} openFinance={() => setStudentPage('finance')} finance={studentFinance} />)}
-          {tab === 'school' && <SchoolScreen page={schoolPage} setPage={setSchoolPage} openStudents={() => setTab('students')} timetable={timetable} messages={messages} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={monthKey} />}
+          {tab === 'school' && <SchoolScreen page={schoolPage} setPage={setSchoolPage} openStudents={() => setTab('students')} timetable={timetable} messages={messages} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={monthKey} />}
           {tab === 'finance' && <FinanceScreen report={report} loading={reportLoading} />}
           {tab === 'reports' && <ReportsScreen report={report} loading={reportLoading} range={reportRange} setRange={setReportRange} />}
         </ScrollView>}
