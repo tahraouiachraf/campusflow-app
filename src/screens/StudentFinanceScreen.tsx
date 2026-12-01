@@ -1,12 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import type { ApiStudent } from '../api';
 import type { StudentFinance } from '../types';
 import { styles } from '../theme';
 import { money } from '../api';
 import { Metric, Panel } from '../components/Shared';
 
-export function StudentFinanceScreen({ student, finance }: { student: ApiStudent; finance: StudentFinance | null }) {
+export function StudentFinanceScreen({ student, finance, receiptBusy, onSaveReceipt, onShareReceipt }: { student: ApiStudent; finance: StudentFinance | null; receiptBusy: string | null; onSaveReceipt: (payment: StudentFinance['payments']['items'][number]) => void; onShareReceipt: (payment: StudentFinance['payments']['items'][number]) => void }) {
   if (!finance) return <View style={styles.loadingInline}><ActivityIndicator /><Text style={styles.help}>Chargement du dossier de {student.first_name} {student.last_name}…</Text></View>;
 
   return <>
@@ -26,11 +26,15 @@ export function StudentFinanceScreen({ student, finance }: { student: ApiStudent
     </Panel>
     <Panel title={`Historique des paiements · ${finance.payments.items.length}`}>
       {finance.payments.items.map((payment, index) => {
-        const cancelled = Boolean(payment.cancellation_reason);
+        const cancelled = Boolean(payment.cancelled_at || payment.cancellation_reason);
         return <View key={`${payment.number}-${index}`} style={styles.listRow}>
           <View style={styles.panelHeading}><Text style={styles.listTitle}>{payment.number}</Text><Text style={[styles.listMeta, cancelled ? { color: '#b33b3b', fontWeight: '800' } : { color: '#117d72', fontWeight: '800' }]}>{cancelled ? 'Annulé' : money(payment.amount_cents)}</Text></View>
           <Text style={styles.listMeta}>{payment.paid_on} · {payment.method}{cancelled ? ` · Montant ${money(payment.amount_cents)}` : ''}</Text>
-          {cancelled ? <Text style={[styles.listMeta, { color: '#9f3434' }]}>Motif : {payment.cancellation_reason}</Text> : null}
+          {cancelled ? <Text style={[styles.listMeta, { color: '#9f3434' }]}>Motif : {payment.cancellation_reason || 'Non précisé'}</Text> : null}
+          {!cancelled ? <View style={{ flexDirection: 'row', gap: 7 }}>
+            <TouchableOpacity accessibilityRole="button" disabled={Boolean(receiptBusy)} onPress={() => onSaveReceipt(payment)} style={[styles.secondaryButton, { flex: 1 }]}><Text style={styles.secondaryText}>{receiptBusy === `${payment.number}:save` ? 'Préparation…' : 'Enregistrer en PDF'}</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" disabled={Boolean(receiptBusy)} onPress={() => onShareReceipt(payment)} style={[styles.secondaryButton, { flex: 1 }]}><Text style={styles.secondaryText}>{receiptBusy === `${payment.number}:share` ? 'Préparation…' : 'Partager le PDF'}</Text></TouchableOpacity>
+          </View> : null}
         </View>;
       })}
       {!finance.payments.items.length ? <Text style={styles.empty}>Aucun paiement enregistré pour cette année scolaire.</Text> : null}
