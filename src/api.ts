@@ -36,27 +36,50 @@ export async function apiRequest<T>(
   token?: string | null,
   options: RequestInit = {},
 ): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${serverUrl.replace(/\/$/, '')}/api/v1${path}`, {
-      ...options,
-      headers: {
-        Accept: 'application/json',
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...options.headers,
-      },
-    });
-  } catch {
-    throw new ApiError('Connexion impossible. Vérifiez le réseau et l’adresse de votre école.', 0);
-  }
+  const url = serverUrl.replace(/\/$/, '') + '/api/v1' + path;
+  return await new Promise<T>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(options.method ?? 'GET', url, true);
+    request.timeout = 25000;
 
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const validation = payload?.errors ? Object.values(payload.errors).flat()[0] : null;
-    throw new ApiError(String(validation || payload?.message || `Erreur serveur (${response.status}).`), response.status);
-  }
-  return (payload as ApiEnvelope<T>).data;
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(options.headers && !Array.isArray(options.headers) && !(options.headers instanceof Headers)
+        ? options.headers as Record<string, string>
+        : {}),
+    };
+    if (options.headers instanceof Headers) {
+      options.headers.forEach((value, key) => { headers[key] = value; });
+    } else if (Array.isArray(options.headers)) {
+      options.headers.forEach(([key, value]) => { headers[key] = value; });
+    }
+    Object.entries(headers).forEach(([key, value]) => request.setRequestHeader(key, value));
+
+    const networkError = () => new ApiError(
+      'Connexion impossible. Vérifiez le réseau et l’adresse de votre école.',
+      0,
+    );
+    request.onerror = () => reject(networkError());
+    request.ontimeout = () => reject(new ApiError('La connexion a expiré. Vérifiez votre réseau puis réessayez.', 0));
+    request.onabort = () => reject(networkError());
+    request.onload = () => {
+      if (!request.status) {
+        reject(networkError());
+        return;
+      }
+      let payload: any = {};
+      try { payload = JSON.parse(request.responseText || '{}'); } catch { payload = {}; }
+      if (request.status < 200 || request.status >= 300) {
+        const validation = payload?.errors ? Object.values(payload.errors).flat()[0] : null;
+        reject(new ApiError(String(validation || payload?.message || 'Erreur serveur (' + request.status + ').'), request.status));
+        return;
+      }
+      resolve((payload as ApiEnvelope<T>).data);
+    };
+    request.send(options.body == null ? null : options.body as XMLHttpRequestBodyInit);
+  });
 }
 
 export function money(cents?: number | null): string {

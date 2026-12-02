@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, useLanguage, t } from '../i18n';
 import type { UserProfile } from '../types';
 import { C, styles } from '../theme';
 import { initials } from '../utils';
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function ProfileScreen(props: Props) {
+  const language = useLanguage();
   const { user, schoolName, currentPassword, setCurrentPassword, newPassword, setNewPassword, confirmation, setConfirmation, busy, error, success, savePassword, logout } = props;
   return <>
     <View style={styles.panel}>
@@ -42,11 +44,11 @@ export function ProfileScreen(props: Props) {
       <Text style={styles.sectionTitle}>Sécurité du compte</Text>
       <Text style={styles.muted}>Choisissez un mot de passe d’au moins 8 caractères, avec des lettres et des chiffres.</Text>
       <Text style={styles.label}>Mot de passe actuel</Text>
-      <TextInput accessibilityLabel="Mot de passe actuel" autoComplete="current-password" textContentType="password" secureTextEntry value={currentPassword} onChangeText={setCurrentPassword} style={styles.input} placeholder="Saisissez votre mot de passe actuel" placeholderTextColor="#8A9993" />
+      <TextInput accessibilityLabel={t(language,'Mot de passe actuel')} autoComplete="current-password" textContentType="password" secureTextEntry value={currentPassword} onChangeText={setCurrentPassword} style={styles.input} placeholder={t(language,'Saisissez votre mot de passe actuel')} placeholderTextColor="#8A9993" />
       <Text style={styles.label}>Nouveau mot de passe</Text>
-      <TextInput accessibilityLabel="Nouveau mot de passe" autoComplete="new-password" textContentType="newPassword" secureTextEntry value={newPassword} onChangeText={setNewPassword} style={styles.input} placeholder="8 caractères minimum" placeholderTextColor="#8A9993" />
+      <TextInput accessibilityLabel={t(language,'Nouveau mot de passe')} autoComplete="new-password" textContentType="newPassword" secureTextEntry value={newPassword} onChangeText={setNewPassword} style={styles.input} placeholder={t(language,'8 caractères minimum')} placeholderTextColor="#8A9993" />
       <Text style={styles.label}>Confirmer le nouveau mot de passe</Text>
-      <TextInput accessibilityLabel="Confirmer le nouveau mot de passe" autoComplete="new-password" textContentType="newPassword" secureTextEntry value={confirmation} onChangeText={setConfirmation} style={styles.input} placeholder="Répétez le nouveau mot de passe" placeholderTextColor="#8A9993" returnKeyType="done" onSubmitEditing={savePassword} />
+      <TextInput accessibilityLabel={t(language,'Confirmer le nouveau mot de passe')} autoComplete="new-password" textContentType="newPassword" secureTextEntry value={confirmation} onChangeText={setConfirmation} style={styles.input} placeholder={t(language,'Répétez le nouveau mot de passe')} placeholderTextColor="#8A9993" returnKeyType="done" onSubmitEditing={savePassword} />
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {success ? <Text accessibilityRole="alert" style={styles.successMessage}>{success}</Text> : null}
       <TouchableOpacity accessibilityRole="button" disabled={busy || !currentPassword || !newPassword || !confirmation} onPress={savePassword} style={[styles.primaryButton, (busy || !currentPassword || !newPassword || !confirmation) && styles.disabledButton]}>

@@ -1,11 +1,11 @@
 import React from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, useLanguage, t } from '../i18n';
+import { CampusIcon } from '../components/CampusIcon';
 import type { ApiStudent } from '../api';
 import type { StudentFinance } from '../types';
 import { C, styles } from '../theme';
 import { initials } from '../utils';
-import { money } from '../api';
-import { Metric, Panel } from '../components/Shared';
 
 type StudentsScreenProps = {
   rows: ApiStudent[];
@@ -22,30 +22,27 @@ type StudentsScreenProps = {
   finance: StudentFinance | null;
 };
 
-export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, canLoadMore, loadMore, total, selected, select, openFinance, finance }: StudentsScreenProps) {
+export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, canLoadMore, loadMore, total, select, openFinance }: StudentsScreenProps) {
+  const language = useLanguage();
   return <>
-    <Text style={styles.muted}>Les résultats suivent les droits de votre compte.</Text>
-    <TextInput accessibilityLabel="Rechercher un élève" placeholder="Nom, classe ou référence…" value={query} onChangeText={setQuery} style={styles.input} />
-    <View style={styles.panel}>
-      <View style={styles.panelHeading}><Text style={styles.sectionTitle}>Élèves</Text><Text style={styles.sectionHint}>{loading ? 'Mise à jour…' : `${rows.length} sur ${total}`}</Text></View>
-      {rows.map((student, index) => <TouchableOpacity key={student.enrollment_id} onPress={() => select(student)} style={[styles.studentRow, selected === student.enrollment_id && styles.studentSelected, index === rows.length - 1 && styles.noBorder]}>
-        <View style={styles.studentAvatar}><Text style={styles.studentInitial}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View>
-        <View style={{ flex: 1 }}><Text style={styles.studentName}>{student.first_name} {student.last_name}</Text><Text style={styles.studentMeta}>{student.classroom ?? 'Classe non définie'} · {student.reference}</Text></View>
-        <Text style={styles.chevron}>›</Text>
-      </TouchableOpacity>)}
-      {!rows.length && !loading ? <Text style={styles.empty}>Aucun élève trouvé.</Text> : null}
-      {canLoadMore ? <TouchableOpacity accessibilityRole="button" disabled={moreLoading} onPress={loadMore} style={styles.secondaryButton}><Text style={styles.secondaryText}>{moreLoading ? 'Chargement…' : 'Charger la suite'}</Text></TouchableOpacity> : null}
+    <Text style={styles.studentsIntro}>{t(language, 'Retrouvez les informations de vos enfants et accédez à leur dossier.')}</Text>
+    <View style={styles.studentSearchWrap}>
+      <CampusIcon name="search" size={21} color={C.muted} />
+      <TextInput accessibilityLabel={t(language, 'Rechercher un élève')} placeholder={t(language, 'Nom, classe ou référence…')} placeholderTextColor={C.muted} value={query} onChangeText={setQuery} style={styles.studentSearchInput} returnKeyType="search" />
     </View>
-    {selected ? <Panel title="Dossier financier sélectionné">
-      {finance ? <>
-        <View style={styles.detailGrid}>
-          <Metric label="Facturé" value={money(finance.summary.invoiced_cents)} icon="▤" tone="blue" />
-          <Metric label="Payé" value={money(finance.summary.paid_cents)} icon="✓" tone="green" />
-          <Metric label="Solde" value={money(finance.summary.balance_cents)} icon="!" tone="amber" />
-        </View>
-        <TouchableOpacity accessibilityRole="button" onPress={openFinance} style={styles.primaryButton}><Text style={styles.primaryText}>Ouvrir le dossier financier</Text></TouchableOpacity>
-      </> : <ActivityIndicator color={C.green} />}
-      <Text style={styles.help}>Le solde tient compte des règlements et remises actifs.</Text>
-    </Panel> : null}
+    <View style={styles.studentsHeading}>
+      <View><Text style={styles.studentsTitle}>{t(language, 'Mes enfants')}</Text><Text style={styles.studentsSubtitle}>{t(language, 'Choisissez un profil pour consulter son suivi.')}</Text></View>
+      <View style={styles.studentsCount}><Text style={styles.studentsCountText}>{loading ? '…' : total}</Text></View>
+    </View>
+    <View style={styles.studentsList}>
+      {rows.map((student, index) => <TouchableOpacity key={student.enrollment_id} accessibilityRole="button" accessibilityHint={t(language, 'Ouvre le dossier financier')} onPress={() => { select(student); openFinance(); }} style={[styles.studentListRow, index === rows.length - 1 && styles.noBorder]}>
+        <View style={[styles.studentAvatar, index % 4 === 0 ? styles.studentAvatarBlue : index % 4 === 1 ? styles.studentAvatarTeal : index % 4 === 2 ? styles.studentAvatarPink : styles.studentAvatarYellow]}><Text style={styles.studentInitial}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View>
+        <View style={{ flex: 1, minWidth: 0 }}><Text style={styles.studentName} numberOfLines={1}>{student.first_name} {student.last_name}</Text><Text style={styles.studentMeta} numberOfLines={1}>{student.classroom ?? t(language, 'Classe non définie')} · {student.reference}</Text></View>
+        <View style={styles.studentArrow}><CampusIcon name="chevron" size={20} color={C.blue} /></View>
+      </TouchableOpacity>)}
+      {!rows.length && !loading ? <Text style={styles.empty}>{t(language, 'Aucun élève trouvé.')}</Text> : null}
+      {loading && !rows.length ? <View style={styles.loadingInline}><ActivityIndicator color={C.blue} /></View> : null}
+    </View>
+    {canLoadMore ? <TouchableOpacity accessibilityRole="button" disabled={moreLoading} onPress={loadMore} style={styles.loadMoreButton}><Text style={styles.loadMoreText}>{moreLoading ? t(language, 'Chargement…') : t(language, 'Charger la suite')}</Text></TouchableOpacity> : null}
   </>;
 }
