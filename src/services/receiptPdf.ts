@@ -76,7 +76,7 @@ export function receiptPdfHtml(data: ReceiptPdfData) {
     <div class="row"><span class="label">Référence du paiement</span><span class="value">${reference}</span></div>
     <div class="amount"><span class="label">Montant reçu</span><strong>${amount}</strong></div>
     <div class="note">Copie récapitulative générée à partir du dossier financier de l’établissement. Ce document ne modifie pas le règlement enregistré.</div>
-    <div class="footer">${schoolName} · Manahij</div>
+    <div class="footer">${schoolName} · CampusFlow</div>
   </body></html>`;
 
   return html;

@@ -1,24 +1,50 @@
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import type { Dashboard, Tab } from '../types';
+import { TouchableOpacity, View } from 'react-native';
+import { Text, useLanguage, t } from '../i18n';
+import type { Tab } from '../types';
 import { C, styles } from '../theme';
-import { initials } from '../utils';
-import { money } from '../api';
-import { Metric } from '../components/Shared';
+import { CampusIcon } from '../components/CampusIcon';
 
-export function HomeScreen({ userName, dashboard, openTab }: { userName: string; dashboard: Dashboard | null; openTab: (tab: Tab) => void }) {
-  const quickLinks: { title: string; subtitle: string; icon: string; tone: string; tab: Tab }[] = [
-    { title: 'Élèves', subtitle: 'Rechercher un dossier', icon: '♙', tone: 'green', tab: 'students' },
-    { title: 'Vie scolaire', subtitle: 'Cours et messages', icon: '▦', tone: 'blue', tab: 'school' },
-    { title: 'Finances', subtitle: 'Encaissements', icon: '↗', tone: 'amber', tab: 'finance' },
-    { title: 'Rapports', subtitle: 'Suivi des périodes', icon: '▤', tone: 'violet', tab: 'reports' },
+export function HomeScreen({ academicYear, openTab, openMessages }: { academicYear?: string; openTab: (tab: Tab) => void; openMessages: () => void }) {
+  const language = useLanguage();
+  const shortcuts = [
+    { label: 'Mes enfants', icon: 'children' as const, tone: 'homeTileBlue', action: () => openTab('students') },
+    { label: 'Vie scolaire', icon: 'school' as const, tone: 'homeTileTeal', action: () => openTab('school') },
+    { label: 'Messages', icon: 'message' as const, tone: 'homeTilePink', action: openMessages },
+    { label: 'Mon profil', icon: 'profile' as const, tone: 'homeTileYellow', action: () => openTab('profile') },
   ];
   return <>
-    <View style={styles.welcome}><View style={{ flex: 1 }}><Text style={styles.welcomeCaption}>ESPACE MANAHIJ</Text><Text style={styles.welcomeTitle}>Bonjour, {userName.split(' ')[0] || 'bienvenue'}</Text><Text style={styles.welcomeSub}>Retrouvez vos rubriques et les informations de votre établissement.</Text></View><View style={styles.avatar}><Text style={styles.avatarText}>{initials(userName)}</Text></View></View>
-    <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Accès rapides</Text><Text style={styles.sectionHint}>{dashboard?.academic_year.name ?? 'Année scolaire'}</Text></View>
-    <View style={styles.shortcutGrid}>{quickLinks.map(item => <TouchableOpacity key={item.tab} accessibilityRole="button" onPress={() => openTab(item.tab)} style={styles.shortcutCard}><View style={[styles.shortcutIcon, { backgroundColor: ({ green: '#E6F3ED', blue: '#EAF0FC', amber: '#FFF2DE', violet: '#F1EDFA' } as Record<string, string>)[item.tone] }]}><Text style={[styles.shortcutGlyph, { color: ({ green: '#16796E', blue: '#4F6EBC', amber: '#A86C16', violet: '#7659AA' } as Record<string, string>)[item.tone] }]}>{item.icon}</Text></View><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.shortcutTitle}>{item.title}</Text><Text style={styles.shortcutSub}>{item.subtitle}</Text></View><Text style={styles.shortcutArrow}>›</Text></TouchableOpacity>)}</View>
-    <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Vue d’ensemble</Text></View>
-    <View style={styles.metricGrid}><Metric label="Élèves actifs" value={dashboard ? String(dashboard.students?.active ?? '—') : '…'} icon="É" tone="green" /><Metric label="Encaissements du mois" value={dashboard?.finance ? money(dashboard.finance.received_cents) : '—'} icon="↗" tone="blue" /><Metric label="Décaissements du mois" value={dashboard?.finance ? money(dashboard.finance.spent_cents) : '—'} icon="↘" tone="amber" /><Metric label="Solde net du mois" value={dashboard?.finance ? money(dashboard.finance.net_cents) : '—'} icon="=" tone="violet" /></View>
-    {!dashboard ? <ActivityIndicator color={C.green} /> : null}
+
+    <View style={styles.homeHero}>
+      <View style={styles.homeHeroCopy}>
+        <Text style={styles.homeHeroKicker}>{t(language, 'ESPACE FAMILLE')}</Text>
+        <Text style={styles.homeHeroTitle}>{language === 'fr' ? 'Tout le suivi scolaire, au même endroit' : 'Your family’s school life, in one place'}</Text>
+        <Text style={styles.homeHeroMeta}>{academicYear ?? t(language, 'Année scolaire')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={() => openTab('students')} style={styles.homeHeroButton}>
+          <Text style={styles.homeHeroButtonText}>{t(language, 'Voir mes enfants')}</Text>
+          <CampusIcon name="chevron" size={17} color={C.white} />
+        </TouchableOpacity>
+      </View>
+      <View style={styles.homeHeroArt}>
+        <View style={styles.homeArtCircle} />
+        <View style={styles.homeArtBook}><CampusIcon name="school" size={43} color={C.blue} /></View>
+        <View style={styles.homeArtDot} />
+      </View>
+    </View>
+    <View style={styles.homeSectionHeader}>
+      <Text style={styles.homeSectionTitle}>{t(language, 'Accès rapides')}</Text>
+      <Text style={styles.homeSectionMeta}>{t(language, 'Tout votre espace')}</Text>
+    </View>
+    <View style={styles.homeTileGrid}>
+      {shortcuts.map(item => <TouchableOpacity key={item.label} accessibilityRole="button" onPress={item.action} style={styles.homeTile}>
+        <View style={[styles.homeTileIcon, styles[item.tone as keyof typeof styles] as object]}><CampusIcon name={item.icon} size={25} color={C.blue} /></View>
+        <Text style={styles.homeTileLabel}>{t(language, item.label)}</Text>
+      </TouchableOpacity>)}
+    </View>
+    <TouchableOpacity accessibilityRole="button" onPress={() => openTab('school')} style={styles.homeScheduleCard}>
+      <View style={styles.homeScheduleIcon}><CampusIcon name="calendar" size={22} color={C.blue} /></View>
+      <View style={{ flex: 1 }}><Text style={styles.homeScheduleTitle}>{t(language, 'Suivi scolaire')}</Text><Text style={styles.homeScheduleText}>{t(language, 'Emploi du temps et résultats')}</Text></View>
+      <CampusIcon name="chevron" size={20} color={C.muted} />
+    </TouchableOpacity>
   </>;
 }
