@@ -1,6 +1,6 @@
 # Plan d’action — application mobile Manahij
 
-**Emplacement :** `C:\NDev\Projets\reactnative\manahij-app`  
+**Emplacement :** `C:\NDev\Projets\reactnative\campusflow-app`  
 **Technologie :** Expo + React Native + TypeScript  
 **Avancement estimé : 88 %** — parcours natifs branchés sur les API v1, écrans métier séparés, session sécurisée, reçus PDF et alertes locales pour les nouveaux messages pendant l’utilisation ; push en arrière-plan à raccorder au serveur.
 
