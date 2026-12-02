@@ -1,19 +1,30 @@
 {
   "expo": {
     "name": "CampusFlow",
-    "slug": "campusflow-app",
+    "slug": "manahij-app",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/campusflow-icon.png",
-    "splash": { "image": "./assets/campusflow-icon.png", "resizeMode": "contain", "backgroundColor": "#F6F9FE" },
+    "splash": {
+      "image": "./assets/campusflow-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F9FE"
+    },
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "ma.campusflow.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "ma.matli.manahij",
-      "adaptiveIcon": { "foregroundImage": "./assets/campusflow-icon.png", "backgroundColor": "#0753C8" },
+      "package": "ma.campusflow.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/campusflow-icon.png",
+        "backgroundColor": "#0753C8"
+      },
       "edgeToEdgeEnabled": true,
       "usesCleartextTraffic": true
     },
