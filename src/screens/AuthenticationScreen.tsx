@@ -48,7 +48,6 @@ export function LoginScreen({ username, setUsername, password, setPassword, erro
       <View style={styles.loginBody}>
         <View style={styles.loginBrand}>
           <Image source={require('../../assets/campusflow-wordmark.png')} style={styles.loginBrandImage} resizeMode='contain' accessibilityLabel='CampusFlow' />
-          <Text style={styles.loginBrandSub}>{t(language, 'ESPACE PARENTS & ÉLÈVES')}</Text>
         </View>
         <View style={styles.loginWelcome}>
           <Text style={styles.loginWelcomeTitle}>{t(language, 'Bienvenue 👋')}</Text>
