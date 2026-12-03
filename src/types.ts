@@ -2,8 +2,8 @@ import type { ApiSchool, ApiStudent } from './api';
 
 export type Tab = 'home' | 'students' | 'school' | 'finance' | 'reports' | 'profile' | 'portal';
 export type SchoolPage = 'home' | 'timetable' | 'attendance' | 'learning' | 'transport' | 'messages';
-export type LoginResult = { token: string; expires_at: string; user: { id: string; name: string; username: string; schools: ApiSchool[] } };
-export type UserProfile = { id: string; name: string; username: string; email?: string | null };
+export type LoginResult = { token: string; expires_at: string; user: { id: string; name: string; username: string; avatar_url?: string | null; schools: ApiSchool[] } };
+export type UserProfile = { id: string; name: string; username: string; email?: string | null; avatar_url?: string | null };
 export type Dashboard = { school: { id: string; name: string }; academic_year: { id: string; name: string }; students?: { active: number; classes: number }; finance?: { received_cents: number; spent_cents: number; net_cents: number } };
 export type FinanceReport = { received_cents: number; spent_cents: number; net_cents: number; methods: { key: string; label: string; income_cents: number; expense_cents: number; net_cents: number }[]; receipts: { items: { number: string; paid_on: string; amount_cents: number; method: string; student: string }[] }; cancelled_receipts: { number: string; paid_on: string; amount_cents: number; reason: string; student: string }[] };
 export type TimetableItem = { id: string; weekday: number; starts_at: string; ends_at: string; classroom: { name: string }; subject: string | null; room: string | null; teacher: string | null };

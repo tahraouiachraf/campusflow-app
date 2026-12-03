@@ -1,23 +1,32 @@
 import { Platform, StyleSheet } from 'react-native';
 
 export const C = {
-  green: '#145FCB',
-  blue: '#145FCB',
-  dark: '#172B45',
-  text: '#26364B',
-  muted: '#758397',
-  border: '#DFE8F4',
-  canvas: '#F6F9FE',
+  green: '#0753C8',
+  blue: '#0753C8',
+  dark: '#0F2342',
+  text: '#25364E',
+  muted: '#64748B',
+  border: '#DCE6F3',
+  canvas: '#F0F6FC',
   white: '#FFFFFF',
-  softGreen: '#E8F1FF',
-  danger: '#B94150',
+  softGreen: '#E7F1FD',
+  danger: '#DC2626',
+};
+
+export const brandGradient = ['#1688EB', '#0753C8', '#0642A8'] as const;
+export const brandGradientLight = ['#EAF4FF', '#D7E9FF'] as const;
+
+// One native sans-serif family across screens; sizes below define the shared type scale.
+export const typography = {
+  family: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }) || 'System',
+  size: { caption: 11, bodySmall: 12, label: 13, body: 14, bodyLarge: 15, section: 17, title: 24, display: 28 },
 };
 
 export const tones: Record<string, { bg: string; fg: string }> = {
-  green: { bg: '#E6F5EE', fg: '#388A69' },
-  blue: { bg: '#EAF2FF', fg: '#145FCB' },
+  green: { bg: '#E6F5EE', fg: '#258A62' },
+  blue: { bg: '#E7F1FD', fg: '#0753C8' },
   amber: { bg: '#FFF4D8', fg: '#BC8B22' },
-  violet: { bg: '#FFF2E2', fg: '#C07A36' },
+  violet: { bg: '#EEF3FA', fg: '#526783' },
 };
 
 const cardShadow = Platform.select({
@@ -31,8 +40,11 @@ export const styles = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.canvas },
   topbar: { minHeight: 68, backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 },
   homeTopbar: { minHeight: 82, backgroundColor: C.blue, borderBottomColor: C.blue, paddingHorizontal: 18 },
-  homeHeaderAvatar: { width: 43, height: 43, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#D7E8FF' },
-  homeHeaderAvatarText: { color: C.blue, fontSize: 15 },
+  homeHeaderAvatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#208CE2', borderWidth: 2, borderColor: '#B8DFFF', overflow: 'hidden', padding: 2 },
+  homeHeaderAvatarImage: { width: '100%', height: '100%', borderRadius: 22 },
+  homeHeaderAvatarCore: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  homeHeaderAvatarInitials: { position: 'absolute', right: -1, bottom: -1, minWidth: 22, height: 20, paddingHorizontal: 4, borderRadius: 10, borderWidth: 1.5, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
+  homeHeaderAvatarInitialsText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900', letterSpacing: 0.15 },
   homeBrand: { color: C.white, fontSize: 17 },
   homeBrandSub: { color: '#D8E8FF', letterSpacing: 0.2, fontSize: 11 },
   homeMenuButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.28)' },
@@ -92,11 +104,14 @@ export const styles = StyleSheet.create({
   schoolChipText: { color: C.muted, fontSize: 12, fontWeight: '700' },
   schoolChipTextActive: { color: C.white },
   content: { width: '100%', maxWidth: 1120, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 8, paddingBottom: 28 },
-  bottomNav: { minHeight: 78, backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 4, paddingTop: 6, paddingBottom: 6 },
-  navItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 54, paddingHorizontal: 2, paddingVertical: 5, gap: 4 },
+  bottomNav: { minHeight: 84, backgroundColor: C.white, borderTopWidth: 1, borderTopColor: '#E8EEF7', borderTopLeftRadius: 20, borderTopRightRadius: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 7, paddingTop: 7, paddingBottom: 7, ...cardShadow },
+  navItem: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 66, paddingHorizontal: 2, paddingVertical: 5, gap: 3, borderRadius: 17 },
+  navItemActive: { backgroundColor: '#EAF2FF' },
   navGlyph: { fontSize: 20, color: '#8494A8' },
-  navIconWrap: { width: 48, height: 31, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  navIconWrapActive: { backgroundColor: '#E8F1FF' },
+  navIconWrap: { width: 44, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  navIconWrapActive: { backgroundColor: 'transparent', borderWidth: 0, borderColor: 'transparent' },
+  navBadge: { position: 'absolute', top: -4, right: 2, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: '#E53E3E', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.white },
+  navBadgeText: { color: C.white, fontSize: 8, lineHeight: 11, fontWeight: '900' },
   navGlyphActive: { color: C.green },
   navLabel: { fontSize: 10, fontWeight: '600', color: '#718198', textAlign: 'center' },
   navLabelActive: { color: C.green, fontWeight: '800' },
@@ -107,12 +122,22 @@ export const styles = StyleSheet.create({
   schoolServiceIcon: { width: 43, height: 43, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   schoolServiceTitle: { color: C.dark, fontSize: 12, lineHeight: 17, fontWeight: '800' },
   schoolServiceSubtitle: { color: C.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
+  timetableRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#EAF0F6' },
+  timetableTime: { minWidth: 84, minHeight: 54, paddingHorizontal: 8, borderRadius: 13, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
+  timetableDay: { color: C.blue, fontSize: 11, lineHeight: 16, fontWeight: '800', textAlign: 'center' },
+  timetableHours: { color: '#526783', fontSize: 10, lineHeight: 14, fontWeight: '700', marginTop: 2 },
+  timetableDetails: { flex: 1, minWidth: 0 },
+  timetableMarker: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#F1F6FF', alignItems: 'center', justifyContent: 'center' },
+  timetableEmpty: { minHeight: 184, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 22, borderRadius: 18, backgroundColor: '#F7FAFF', borderWidth: 1, borderColor: '#E3ECFA' },
+  timetableEmptyIcon: { width: 58, height: 58, borderRadius: 19, backgroundColor: '#E5F0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 13 },
+  timetableEmptyTitle: { color: C.dark, fontSize: 15, lineHeight: 21, fontWeight: '800', textAlign: 'center' },
+  timetableEmptyText: { maxWidth: 270, color: C.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 6 },
   homeWelcomeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 22, gap: 12 },
   homeGreeting: { fontSize: 14, color: C.muted, fontWeight: '600' },
   homeName: { fontSize: 23, lineHeight: 30, color: C.dark, fontWeight: '800', marginTop: 2 },
   homeAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.white, ...cardShadow },
   homeAvatarText: { color: C.blue, fontSize: 14, fontWeight: '800' },
-  homeHero: { minHeight: 178, borderRadius: 22, backgroundColor: '#145FCB', overflow: 'hidden', flexDirection: 'row', alignItems: 'center', padding: 18, marginBottom: 26 },
+  homeHero: { minHeight: 178, borderRadius: 22, backgroundColor: C.blue, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', padding: 18, marginBottom: 26 },
   homeHeroCopy: { flex: 1.2, zIndex: 1, minWidth: 0 },
   homeHeroKicker: { color: '#D9E9FF', fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
   homeHeroTitle: { color: '#FFFFFF', fontSize: 18, lineHeight: 24, fontWeight: '800', marginTop: 8, maxWidth: 230 },
@@ -121,10 +146,16 @@ export const styles = StyleSheet.create({
   homeHeroButtonText: { color: C.blue, fontSize: 11, fontWeight: '800' },
   homeHeroArt: { width: 104, height: 128, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   homeArtCircle: { position: 'absolute', width: 108, height: 108, borderRadius: 54, backgroundColor: 'rgba(255,255,255,0.16)', right: -16, top: 8 },
-  homeArtBook: { width: 74, height: 74, borderRadius: 25, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-7deg' }], ...cardShadow },
-  homeArtDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: '#F0C86A', position: 'absolute', top: 15, left: 4, borderWidth: 3, borderColor: '#145FCB' },
-  homeSectionHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 },
-  homeSectionTitle: { color: C.dark, fontSize: 17, fontWeight: '800' },
+  homeArtBooks: { position: 'absolute', width: 82, height: 54, bottom: 4, right: -3 },
+  homeArtBookLayer: { position: 'absolute', width: 68, height: 13, borderRadius: 5, borderWidth: 1, borderColor: 'rgba(7,63,158,0.12)', ...cardShadow },
+  homeArtBookLayerBlue: { bottom: 0, left: 1, backgroundColor: '#1477E8', transform: [{ rotate: '-5deg' }] },
+  homeArtBookLayerGold: { bottom: 12, left: 8, backgroundColor: '#F2AE52', transform: [{ rotate: '4deg' }] },
+  homeArtBookLayerSky: { bottom: 24, left: 2, backgroundColor: '#75D3F2', transform: [{ rotate: '-3deg' }] },
+  homeArtCap: { width: 70, height: 66, borderRadius: 23, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-7deg' }], ...cardShadow },
+  homeSectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13, marginTop: 2 },
+  homeSectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  homeSectionIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  homeSectionTitle: { color: C.dark, fontSize: 18, lineHeight: 23, fontWeight: '800' },
   homeSectionMeta: { color: C.muted, fontSize: 11 },
   homeTileGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 15, marginBottom: 23 },
   homeTile: { width: '23%', minWidth: 68, alignItems: 'center', gap: 7, paddingVertical: 4 },
@@ -138,6 +169,38 @@ export const styles = StyleSheet.create({
   homeScheduleIcon: { width: 43, height: 43, borderRadius: 14, backgroundColor: '#E5F5F4', alignItems: 'center', justifyContent: 'center' },
   homeScheduleTitle: { color: C.dark, fontSize: 13, fontWeight: '800' },
   homeScheduleText: { color: C.muted, fontSize: 11, marginTop: 4 },
+  homeWelcomeCard: { minHeight: 148, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', paddingHorizontal: 17, paddingVertical: 15, borderRadius: 23, backgroundColor: C.blue, marginTop: 8, marginBottom: 25, ...cardShadow },
+  homeWelcomeCardCompact: { minHeight: 112, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 16 },
+  homeWelcomeCopy: { flex: 1, minWidth: 0, zIndex: 1 },
+  homeWelcomeTitle: { color: C.white, fontSize: 18, lineHeight: 23, fontWeight: '900', maxWidth: 235 },
+  homeWelcomeTitleCompact: { fontSize: 15, lineHeight: 19, maxWidth: 195 },
+  homeWelcomeDescription: { color: '#EAF4FF', fontSize: 12, lineHeight: 17, marginTop: 7, maxWidth: 240 },
+  homeWelcomeDescriptionCompact: { fontSize: 10, lineHeight: 14, maxWidth: 195 },
+  homeWelcomeArt: { width: 112, height: 118, alignItems: 'center', justifyContent: 'center', marginLeft: 7 },
+  homeWelcomeArtCompact: { width: 76, height: 88, marginLeft: 4 },
+  homeArtHalo: { position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: 'rgba(255,255,255,0.2)', right: -13, top: 1 },
+  homeArtCapCompact: { width: 58, height: 54, borderRadius: 18 },
+  homeSectionSubtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
+  homeQuickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 0, rowGap: 11, marginBottom: 27 },
+  homeQuickCard: { width: '31.5%', minHeight: 110, paddingHorizontal: 6, paddingVertical: 11, alignItems: 'center', justifyContent: 'center', borderRadius: 19, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
+  homeQuickIcon: { width: 52, height: 52, borderRadius: 17, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  homeQuickLabel: { color: C.dark, fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center', maxWidth: '100%' },
+  homeQuickBadge: { position: 'absolute', right: -4, top: -4, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3, backgroundColor: '#E53E3E', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.white },
+  homeQuickBadgeText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900' },
+  homeSeeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  homeSeeAllText: { color: C.blue, fontSize: 11, fontWeight: '800' },
+  homeClassList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 18, paddingHorizontal: 13, overflow: 'hidden', ...cardShadow },
+  homeClassRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#EDF1F6', paddingVertical: 10 },
+  homeClassRowLast: { borderBottomWidth: 0 },
+  homeClassTime: { width: 47, minHeight: 47, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#EAF2FF' },
+  homeClassStart: { color: C.blue, fontSize: 12, fontWeight: '900' },
+  homeClassEnd: { color: '#59769E', fontSize: 10, marginTop: 2 },
+  homeClassIcon: { width: 39, height: 39, borderRadius: 13, backgroundColor: '#F0F5FD', alignItems: 'center', justifyContent: 'center' },
+  homeClassDetails: { flex: 1, minWidth: 0 },
+  homeClassTitle: { color: C.dark, fontSize: 12, fontWeight: '900' },
+  homeClassMeta: { color: C.muted, fontSize: 10, marginTop: 4 },
+  homeEmptyClasses: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 14, borderRadius: 17, borderWidth: 1, borderColor: C.border, backgroundColor: C.white },
+  homeEmptyText: { flexShrink: 1, color: C.muted, fontSize: 11, lineHeight: 16 },
   studentsIntro: { fontSize: 13, lineHeight: 20, color: C.muted, marginBottom: 16 },
   studentSearchWrap: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 15, paddingHorizontal: 14, marginBottom: 23 },
   studentSearchInput: { flex: 1, minWidth: 0, minHeight: 50, paddingVertical: 10, fontSize: 14, color: C.text },
@@ -174,6 +237,39 @@ export const styles = StyleSheet.create({
   profileDetails: { borderTopWidth: 1, borderTopColor: C.border, marginTop: 18, paddingTop: 14 },
   profileLabel: { fontSize: 11, color: C.muted, marginTop: 8 },
   profileValue: { fontSize: 14, color: C.dark, fontWeight: '700', marginTop: 4 },
+  profileCard: { width: '100%', backgroundColor: C.white, borderRadius: 21, borderWidth: 1, borderColor: '#DFE9F6', padding: 18, marginBottom: 16, ...cardShadow },
+  profileIdentity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  profileAvatarFrame: { width: 72, height: 72, padding: 4, borderRadius: 23, backgroundColor: '#E8F2FF', borderWidth: 1, borderColor: '#D5E6FB', overflow: 'hidden' },
+  profileAvatarImage: { width: '100%', height: '100%', borderRadius: 19 },
+  profileAvatarGradient: { width: '100%', height: '100%', borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  profileIdentityCopy: { flex: 1, minWidth: 0 },
+  profileEyebrow: { color: C.blue, fontSize: 10, fontWeight: '900', letterSpacing: 1.15, marginBottom: 5 },
+  profileName: { color: C.dark, fontSize: 18, lineHeight: 23, fontWeight: '900' },
+  profileUsername: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 3 },
+  profileDivider: { height: 1, backgroundColor: '#E7EEF7', marginVertical: 16 },
+  profileSchoolRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 5 },
+  profileInfoIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#E9F3FF', alignItems: 'center', justifyContent: 'center' },
+  profileInfoCopy: { flex: 1, minWidth: 0 },
+  profileInfoLabel: { color: C.muted, fontSize: 11, lineHeight: 15 },
+  profileInfoValue: { color: C.dark, fontSize: 14, lineHeight: 20, fontWeight: '800', marginTop: 2 },
+  profileCardHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, marginBottom: 18 },
+  profileCardTitle: { color: C.dark, fontSize: 17, lineHeight: 22, fontWeight: '900' },
+  profileSecurityHint: { color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 4 },
+  profileFieldGroup: { marginBottom: 14 },
+  profileFieldLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 7 },
+  profileFieldLabel: { color: C.dark, fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  profileInputWrap: { minHeight: 50, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#DCE6F3', borderRadius: 13, backgroundColor: C.white, paddingLeft: 13, paddingRight: 5 },
+  profileInputWrapFocused: { borderColor: '#1675DB', borderWidth: 1.5, backgroundColor: '#FBFDFF' },
+  profileInput: { flex: 1, minWidth: 0, minHeight: 48, color: C.dark, fontSize: 14, paddingVertical: 10 },
+  profilePasswordVisibility: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
+  profileValidation: { color: '#B45309', fontSize: 12, lineHeight: 17, marginTop: -5, marginBottom: 9 },
+  profilePasswordButton: { minHeight: 52, borderRadius: 14, overflow: 'hidden', marginTop: 5 },
+  profilePasswordButtonDisabled: { opacity: 0.85 },
+  profilePasswordButtonGradient: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 14 },
+  profilePasswordButtonText: { color: C.white, fontSize: 14, lineHeight: 20, fontWeight: '800' },
+  profileLogoutButton: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: C.white, borderWidth: 1, borderColor: '#F2D9D9', borderRadius: 18, paddingHorizontal: 16, marginTop: 1, marginBottom: 12, ...cardShadow },
+  profileLogoutIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: '#FFF0F0', alignItems: 'center', justifyContent: 'center' },
+  profileLogoutText: { color: '#DC2626', fontSize: 14, fontWeight: '800' },
   successMessage: { color: C.green, fontSize: 13, lineHeight: 19, marginTop: 8 },
   metricGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 14 },
   metric: { flexBasis: '47%', flexGrow: 1, minWidth: 135, minHeight: 112, backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.border, padding: 14, ...cardShadow },
@@ -228,25 +324,250 @@ export const styles = StyleSheet.create({
   activityAmount: { maxWidth: '44%', fontSize: 12, fontWeight: '800', color: C.dark, textAlign: 'right' },
   loadingInline: { minHeight: 110, alignItems: 'center', justifyContent: 'center', padding: 18 },
 
-  loginViewport: { flex: 1, backgroundColor: C.white },
-  loginRoot: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 23, paddingTop: 20, paddingBottom: 14, backgroundColor: C.white },
-  loginBody: { width: '100%', maxWidth: 430, alignSelf: 'center' },
-  loginBrand: { alignItems: 'center', marginBottom: 26 },
-  loginBrandImage: { width: 272, height: 100, maxWidth: '88%' },
-  loginBrandIcon: { width: 64, height: 64, borderRadius: 21, backgroundColor: '#145FCB', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+
+
+  /* =========================================================
+     LOGIN SCREEN — CAMPUSFLOW PREMIUM BLUE
+  ========================================================= */
+
+  loginViewport: {
+    flex: 1,
+    backgroundColor: C.canvas,
+  },
+
+  loginRoot: {
+    flexGrow: 1,
+    position: 'relative',
+    paddingTop: 78,
+    paddingBottom: 86,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+  },
+
+  loginBody: {
+    width: '100%',
+    maxWidth: 430,
+    alignSelf: 'center',
+    zIndex: 1,
+  },
+
+  /* DECORATIVE WAVES */
+
+  loginTopWaves: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 112,
+  },
+
+  loginBottomWaves: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 95,
+  },
+
+  /* BRAND */
+
+  loginBrand: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 28,
+    paddingTop: 3,
+  },
+
+  loginBrandImage: {
+    width: 280,
+    maxWidth: '92%',
+    height: 84,
+  },
+
+  loginBrandSub: {
+    color: '#16365E',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 4,
+    marginTop: 3,
+    textAlign: 'center',
+  },
+
+  /* WELCOME */
+
+  loginWelcome: {
+    marginBottom: 19,
+    paddingHorizontal: 3,
+  },
+
+  loginWelcomeTitle: {
+    color: '#0B2149',
+    fontSize: 28,
+    lineHeight: 35,
+    fontWeight: '900',
+    letterSpacing: -0.7,
+  },
+
+  loginWelcomeText: {
+    color: '#64748B',
+    fontSize: 15,
+    lineHeight: 22,
+    marginTop: 4,
+    fontWeight: '400',
+  },
+
+  /* FORM CARD */
+
+  loginForm: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    paddingHorizontal: 17,
+    paddingVertical: 20,
+    borderWidth: 1,
+    borderColor: '#E7EFF9',
+
+    ...Platform.select({
+      ios: {
+        shadowColor: '#24466F',
+        shadowOpacity: 0.08,
+        shadowRadius: 18,
+        shadowOffset: {
+          width: 0,
+          height: 7,
+        },
+      },
+      android: {
+        elevation: 3,
+      },
+      default: {},
+    }),
+  },
+
+  /* FORM FIELDS */
+
+  loginFieldGroup: {
+    marginBottom: 20,
+  },
+
+  loginLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    marginBottom: 9,
+  },
+
+  loginFieldLabel: {
+    flexShrink: 1,
+    color: C.dark,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '800',
+  },
+
+  loginField: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: C.border,
+    backgroundColor: '#FBFDFF',
+    paddingHorizontal: 14,
+  },
+
+  loginFieldFocused: {
+    borderColor: C.blue,
+    backgroundColor: '#FFFFFF',
+  },
+
+  loginInput: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 50,
+    color: C.dark,
+    fontSize: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 0,
+  },
+
+  loginPasswordToggle: {
+    width: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -7,
+    borderRadius: 10,
+  },
+
+  /* LOGIN BUTTON */
+
+  loginButton: {
+    width: '100%',
+    minHeight: 60,
+    borderRadius: 17,
+    marginTop: 5,
+    ...Platform.select({
+      ios: { shadowColor: C.blue, shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
+      android: { elevation: 4 },
+      default: {},
+    }),
+  },
+
+  loginButtonGradient: {
+    minHeight: 60,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 11,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 17,
+    overflow: 'hidden',
+  },
+
+  loginButtonText: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    lineHeight: 23,
+    fontWeight: '800',
+    textAlign: 'center',
+    flexShrink: 1,
+  },
+
+  /* SECURITY NOTE */
+
+  loginSecureNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 16,
+    paddingHorizontal: 2,
+  },
+
+  loginSecureText: {
+    color: '#64748B',
+    fontSize: 11,
+    lineHeight: 17,
+    flexShrink: 1,
+    textAlign: 'center',
+  },
+
+  /* SCHOOL ILLUSTRATION */
+
+  loginIllustration: {
+    width: '100%',
+    aspectRatio: 360 / 190,
+    alignSelf: 'center',
+    maxWidth: 390,
+    marginTop: 22,
+    marginBottom: 5,
+  },
+
+
+  loginBrandIcon: { width: 64, height: 64, borderRadius: 21, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   loginBrandName: { color: '#111F49', fontSize: 24, lineHeight: 30, fontWeight: '900', letterSpacing: -0.4 },
-  loginBrandSub: { color: '#243356', fontSize: 13, fontWeight: '800', marginTop: 0 },
-  loginWelcome: { marginBottom: 18 },
-  loginWelcomeTitle: { color: '#172242', fontSize: 24, lineHeight: 30, fontWeight: '800' },
-  loginWelcomeText: { color: '#55647D', fontSize: 14, lineHeight: 21, marginTop: 3 },
-  loginForm: { width: '100%' },
-  loginField: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, borderWidth: 1, borderColor: '#D8E2F1', backgroundColor: '#FCFDFF', marginBottom: 7, paddingHorizontal: 13 },
-  loginPasswordToggle: { minHeight: 42, width: 36, alignItems: 'center', justifyContent: 'center' },
-  loginButton: { minHeight: 53, borderRadius: 15, backgroundColor: '#145FCB', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, marginTop: 15 },
-  loginButtonText: { color: C.white, fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  loginSecureNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 13, paddingHorizontal: 8 },
-  loginSecureText: { color: '#65758C', fontSize: 11, lineHeight: 16, flexShrink: 1, textAlign: 'center' },
-  loginIllustration: { height: 152, width: '100%', backgroundColor: '#EDF5FF', borderTopLeftRadius: 94, borderTopRightRadius: 94, borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden', marginTop: 26, alignItems: 'center', justifyContent: 'flex-end' },
   loginSky: { ...StyleSheet.absoluteFillObject, backgroundColor: '#EEF6FF' },
   loginCloud: { position: 'absolute', width: 52, height: 13, borderRadius: 10, backgroundColor: '#FFFFFF' },
   loginCloudLeft: { top: 35, left: '13%' },

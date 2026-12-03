@@ -1,15 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isRunningInExpoGo } from 'expo';
 import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Image, Modal, ScrollView, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { LanguageProvider, Text, t, useLanguage } from './i18n';
+import { ActivityIndicator, Alert, AppState, Image, ScrollView, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { LanguageProvider, Text, t, useLanguage, useSetLanguage } from './i18n';
 import { CampusIcon } from './components/CampusIcon';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { ApiError, apiRequest } from './api';
 import type { ApiSchool, ApiStudent } from './api';
-import { C, styles } from './theme';
+import { brandGradient, brandGradientLight, C, styles } from './theme';
 import { currentSchoolMonth, errorMessage, monthDates, tabLabel, tabTitle } from './utils';
 import type { AttendanceItem, GradeItem, LoginResult, MessageItem, Pagination, SchoolPage, StudentFinance, Tab, TimetableItem, TransportItem, UserProfile } from './types';
 import { SettingsScreen, LoginScreen } from './screens/AuthenticationScreen';
@@ -19,12 +20,15 @@ import { SchoolScreen } from './screens/SchoolScreen';
 import { Panel } from './components/Shared';
 import { StudentFinanceScreen } from './screens/StudentFinanceScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { OnboardingScreen } from './screens/OnboardingScreen';
+import { MenuScreen } from './screens/MenuScreen';
 import { createAndShareReceiptPdf, saveReceiptPdf } from './services/receiptPdf';
 import * as SecureStore from 'expo-secure-store';
 
 const DEFAULT_SERVER_URL = 'https://schools.matli.ma';
 const STORAGE_KEY = 'manahij.webAppUrl';
 const SESSION_KEY = 'manahij.session.v1';
+const ONBOARDING_KEY = 'campusflow.onboarding.completed.v1';
 type StoredSession = { serverUrl: string; token: string };
 let notificationsModulePromise: Promise<typeof import('expo-notifications') | null> | null = null;
 function getNotificationsModule() {
@@ -51,6 +55,7 @@ export default function MobileApp() { return <LanguageProvider><MobileAppShell /
 
 function MobileAppShell() {
   const language = useLanguage();
+  const setLanguage = useSetLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const { width } = useWindowDimensions();
   const compact = width < 430;
@@ -58,12 +63,14 @@ function MobileAppShell() {
   const [urlDraft, setUrlDraft] = useState(DEFAULT_SERVER_URL);
   const [showSettings, setShowSettings] = useState(false);
   const [startupLoading, setStartupLoading] = useState(true);
+  const [onboardingComplete, setOnboardingComplete] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<LoginResult['user'] | null>(null);
   const [schools, setSchools] = useState<ApiSchool[]>([]);
   const [schoolId, setSchoolId] = useState('');
   const [tab, setTab] = useState<Tab>('home');
   const [schoolPage, setSchoolPage] = useState<SchoolPage>('home');
+  const [schoolPageOpenedFromHome, setSchoolPageOpenedFromHome] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
@@ -97,6 +104,11 @@ function MobileAppShell() {
 
   const school = schools.find(item => item.id === schoolId) ?? null;
   const year = school?.current_year ?? null;
+  const nameParts = (user?.name || '').trim().split(/\s+/).filter(Boolean);
+  const profileInitials = nameParts.length > 1
+    ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
+    : (nameParts[0]?.slice(0, 2) || 'CF').toUpperCase();
+  const activeMenuDestination = tab === 'school' ? (schoolPage === 'messages' ? 'messages' : 'school') : tab === 'students' ? 'students' : tab === 'profile' ? 'profile' : 'home';
   const monthKey = useMemo(() => currentSchoolMonth(year), [year?.id, year?.starts_on, year?.ends_on]);
 
   useEffect(() => {
@@ -108,7 +120,9 @@ function MobileAppShell() {
           AsyncStorage.getItem(STORAGE_KEY),
           SecureStore.getItemAsync(SESSION_KEY),
         ]);
+        const onboarding = await AsyncStorage.getItem(ONBOARDING_KEY);
         if (!alive) return;
+        setOnboardingComplete(onboarding === 'true');
         savedUrl = url?.trim() || DEFAULT_SERVER_URL;
         if (!url?.trim()) await AsyncStorage.setItem(STORAGE_KEY, savedUrl);
         setServerUrl(savedUrl); setUrlDraft(savedUrl);
@@ -429,7 +443,7 @@ function MobileAppShell() {
       try { await apiRequest(serverUrl, '/auth/logout', token, { method: 'POST' }); } catch { /* Le jeton est abandonné localement si le réseau est indisponible. */ }
     }
     await SecureStore.deleteItemAsync(SESSION_KEY).catch(() => undefined);
-    setToken(null); setUser(null); setSchools([]); setSchoolId(''); setSelectedStudent(null); setStudentQuery(''); setPortalOpen(false); setTab('home'); setShowSettings(false);
+    setToken(null); setUser(null); setSchools([]); setSchoolId(''); setSelectedStudent(null); setStudentQuery(''); setPortalOpen(false); setMenuOpen(false); setTab('home'); setShowSettings(false);
   };
 
   const changePassword = async () => {
@@ -452,46 +466,60 @@ function MobileAppShell() {
 
   if (startupLoading) return <SafeAreaProvider><SafeAreaView style={styles.loading} edges={['top', 'bottom']}><ActivityIndicator color={C.green} /></SafeAreaView></SafeAreaProvider>;
 
+  const completeOnboarding = async () => {
+    await AsyncStorage.setItem(ONBOARDING_KEY, 'true').catch(() => undefined);
+    setOnboardingComplete(true);
+  };
+  if (!onboardingComplete) return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['top', 'bottom']}><StatusBar style="dark" /><OnboardingScreen onDone={() => { void completeOnboarding(); }} /></SafeAreaView></SafeAreaProvider>;
+
+  const navigateFromMenu = (destination: 'home' | 'students' | 'school' | 'messages' | 'profile') => {
+    setMenuOpen(false);
+    setPortalOpen(false);
+    if (destination === 'home') setTab('home');
+    if (destination === 'students') { setTab('students'); setStudentPage('list'); }
+    if (destination === 'school') { setTab('school'); setSchoolPage('home'); setSchoolPageOpenedFromHome(false); }
+    if (destination === 'messages') { setTab('school'); setSchoolPage('messages'); setSchoolPageOpenedFromHome(false); }
+    if (destination === 'profile') setTab('profile');
+  };
+
   return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['top', 'bottom']}>
     <StatusBar style="dark" />
-    {token ? <View style={[styles.topbar, tab === 'home' && styles.homeTopbar, compact && { paddingHorizontal: 14 }]}>
-      {tab === 'home' ? <View style={[styles.logo, styles.homeHeaderAvatar]}><Text style={styles.homeHeaderAvatarText}>{(user?.name || 'CF').split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()}</Text></View> : <Image source={require('../assets/campusflow-icon.png')} style={styles.topbarLogo} resizeMode='contain' accessibilityLabel='CampusFlow' />}
-      <View style={{ flex: 1, minWidth: 0 }}><Text style={[styles.brand, tab === 'home' && styles.homeBrand]} numberOfLines={1}>{tab === 'home' ? `${language === 'fr' ? 'Bonjour,' : 'Hello,'} ${(user?.name || '').split(/\s+/)[0] || ''} 👋` : 'CampusFlow'}</Text><Text style={[styles.brandSub, tab === 'home' && styles.homeBrandSub]} numberOfLines={1}>{tab === 'home' ? school?.name || t(language, 'Espace famille') : t(language, 'ESPACE FAMILLE')}</Text></View>
-      {!showSettings ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Ouvrir le menu')} style={[styles.menuButton, tab === 'home' && styles.homeMenuButton]} onPress={() => setMenuOpen(true)}>
-        <CampusIcon name="menu" size={24} color={tab === 'home' ? C.white : C.dark} />
-        {unreadMessagesCount > 0 ? <View style={styles.menuBadge}><Text style={styles.menuBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text></View> : null}
+    {token && menuOpen && !portalOpen && !showSettings ? <MenuScreen name={user?.name || ''} schoolName={school?.name || ''} avatarUrl={user?.avatar_url} activeDestination={activeMenuDestination} unreadCount={unreadMessagesCount} language={language} changeLanguage={setLanguage} close={() => setMenuOpen(false)} navigate={navigateFromMenu} logout={() => { void logout(); }} /> : <>
+    {token ? <View style={[styles.topbar, styles.homeTopbar, compact && { paddingHorizontal: 14 }]}>
+      {tab === 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Ouvrir mon profil')} onPress={() => setTab('profile')} style={[styles.logo, styles.homeHeaderAvatar]}>{user?.avatar_url ? <Image source={{ uri: user.avatar_url }} style={styles.homeHeaderAvatarImage} resizeMode="cover" /> : <><LinearGradient colors={brandGradientLight} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeHeaderAvatarCore}><CampusIcon name="profile" size={29} color={C.blue} /></LinearGradient><LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeHeaderAvatarInitials}><Text style={styles.homeHeaderAvatarInitialsText}>{profileInitials}</Text></LinearGradient></>}</TouchableOpacity> : <Image source={require('../assets/campusflow-icon.png')} style={styles.topbarLogo} resizeMode='contain' accessibilityLabel='CampusFlow' />}
+      <View style={{ flex: 1, minWidth: 0 }}><Text style={[styles.brand, styles.homeBrand]} numberOfLines={2}>{tab === 'home' ? `${t(language, 'Bonjour,')} ${user?.name || ''} 👋` : 'CampusFlow'}</Text><Text style={[styles.brandSub, styles.homeBrandSub]} numberOfLines={1}>{tab === 'home' ? school?.name || t(language, 'Espace famille') : t(language, 'ESPACE FAMILLE')}</Text></View>
+      {!showSettings && tab === 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} style={[styles.menuButton, styles.homeMenuButton]} onPress={() => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage('messages'); }}><CampusIcon name="bell" size={22} color={C.white}/>{unreadMessagesCount > 0 ? <View style={styles.menuBadge}><Text style={styles.menuBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text></View> : null}</TouchableOpacity> : null}
+      {!showSettings ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Ouvrir le menu')} style={[styles.menuButton, styles.homeMenuButton]} onPress={() => setMenuOpen(true)}>
+        <CampusIcon name="menu" size={24} color={C.white} />
       </TouchableOpacity> : null}
     </View> : null}
-
-    <Modal visible={menuOpen && Boolean(token)} transparent animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-      <View style={styles.menuOverlay}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Fermer le menu')} style={styles.menuScrim} onPress={() => setMenuOpen(false)} />
-        <View style={styles.menuCard}><ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <View style={styles.menuHeader}><View style={styles.menuAvatar}><Text style={styles.menuAvatarText}>{(user?.name || 'CF').split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase()}</Text></View><View style={{flex:1,minWidth:0}}><Text style={styles.menuName} numberOfLines={1}>{user?.name || ''}</Text><Text style={styles.menuCaption} numberOfLines={1}>{school?.name || t(language,'Espace famille')}</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Fermer')} onPress={()=>setMenuOpen(false)} style={styles.menuClose}><CampusIcon name="close" size={21} color={C.muted}/></TouchableOpacity></View>
-          <TouchableOpacity style={[styles.menuRow,styles.menuLogout]} onPress={()=>{setMenuOpen(false);void logout();}}><CampusIcon name="logout" size={21} color={C.danger}/><Text style={[styles.menuRowText,{color:C.danger}]}>{t(language,'Se déconnecter')}</Text></TouchableOpacity>
-          </ScrollView></View>
-      </View>
-    </Modal>
 
     {showSettings || !serverUrl ? <SettingsScreen draft={urlDraft} setDraft={setUrlDraft} error={loginError} save={saveServerUrl} forget={serverUrl ? forgetAddress : undefined} back={serverUrl ? () => setShowSettings(false) : undefined} />
       : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} />
         : portalOpen ? <View style={styles.portalWrap}><TouchableOpacity style={styles.portalBack} onPress={() => setPortalOpen(false)}><Text style={styles.portalBackText}>‹  Retour à l’application</Text></TouchableOpacity><WebView key={serverUrl} source={{ uri: serverUrl }} startInLoadingState renderLoading={() => <View style={styles.loading}><ActivityIndicator color={C.green} /></View>} /> </View>
           : <>
-            <View style={[styles.screenHeader, compact && { paddingHorizontal: 12 }, tab === 'home' && { display: 'none' }]}>{tab === 'school' && schoolPage !== 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Retour aux rubriques scolaires')} style={styles.roundButton} onPress={() => setSchoolPage('home')}><CampusIcon name="back" size={20} color={C.green}/></TouchableOpacity> : null}{tab === 'students' && studentPage === 'finance' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Retour à la liste des élèves')} style={styles.roundButton} onPress={() => setStudentPage('list')}><Text style={styles.roundIcon}>‹</Text></TouchableOpacity> : null}<View style={{ flex: 1, minWidth: 0 }}><Text style={styles.pageTitle} numberOfLines={2}>{tab === 'students' && studentPage === 'finance' ? t(language,'Dossier financier') : tabTitle(tab, schoolPage)}</Text><Text style={styles.screenMeta} numberOfLines={1}>{[school?.name, year?.name].filter(Boolean).join(' · ') || t(language,'ESPACE DE GESTION')}</Text></View></View>
+            <View style={[styles.screenHeader, compact && { paddingHorizontal: 12 }, tab === 'home' && { display: 'none' }]}>{tab !== 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Retour à l’écran précédent')} style={styles.roundButton} onPress={() => { if (tab === 'school' && schoolPage !== 'home') { if (schoolPageOpenedFromHome) setTab('home'); else setSchoolPage('home'); setSchoolPageOpenedFromHome(false); } else if (tab === 'students' && studentPage === 'finance') setStudentPage('list'); else setTab('home'); }}><CampusIcon name="back" size={20} color={C.blue}/></TouchableOpacity> : null}<View style={{ flex: 1, minWidth: 0 }}><Text style={styles.pageTitle} numberOfLines={2}>{tab === 'students' && studentPage === 'finance' ? t(language,'Dossier financier') : tabTitle(tab, schoolPage)}</Text><Text style={styles.screenMeta} numberOfLines={1}>{[school?.name, year?.name].filter(Boolean).join(' · ') || t(language,'ESPACE DE GESTION')}</Text></View></View>
             {schools.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schoolPicker}>{schools.map(item => <TouchableOpacity key={item.id} style={[styles.schoolChip, item.id === schoolId && styles.schoolChipActive]} onPress={() => { setSchoolId(item.id); setSelectedStudent(null); }}><Text style={[styles.schoolChipText, item.id === schoolId && styles.schoolChipTextActive]}>{item.name}</Text></TouchableOpacity>)}</ScrollView> : null}
             {screenError ? <TouchableOpacity style={styles.errorBanner} onPress={() => setScreenError('')}><Text style={styles.error}>{screenError}  ×</Text></TouchableOpacity> : null}
             {!year ? <View style={styles.content}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {tab === 'home' && <HomeScreen academicYear={year?.name ?? undefined} openTab={setTab} openMessages={() => { setTab('school'); setSchoolPage('messages'); }} />}
+          {tab === 'home' && <HomeScreen timetable={timetable} unreadMessages={unreadMessagesCount} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} openStudents={() => { setTab('students'); setStudentPage('list'); }} openProfile={() => setTab('profile')} openPayments={() => { setTab('students'); setStudentPage(selectedStudent ? 'finance' : 'list'); }} openMessages={() => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage('messages'); }} openSchoolPage={page => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage(page); }} />}
               {tab === 'students' && (studentPage === 'finance' && selectedStudent
                 ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} receiptBusy={receiptBusy} onSaveReceipt={payment => handlePaymentReceipt(payment, 'save')} onShareReceipt={payment => handlePaymentReceipt(payment, 'share')} />
                 : <StudentsScreen rows={students} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPagination && studentPagination.current_page < studentPagination.last_page)} loadMore={loadMoreStudents} total={studentPagination?.total ?? 0} selected={selectedStudent?.enrollment_id ?? ''} select={student => { setSelectedStudent(student); setStudentPage('list'); }} openFinance={() => setStudentPage('finance')} finance={studentFinance} />)}
               {tab === 'school' && <SchoolScreen page={schoolPage} setPage={setSchoolPage} openStudents={() => setTab('students')} timetable={timetable} messages={messages} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={monthKey} />}
                             {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
             </ScrollView>}
-            <View style={styles.bottomNav}>{(['home', 'students', 'school', 'profile'] as Tab[]).map(item => {
-              const icon = item === 'home' ? 'home' : item === 'students' ? 'children' : item === 'school' ? 'school' : 'profile';
-              return <TouchableOpacity key={item} accessibilityRole="tab" accessibilityState={{ selected: tab === item }} style={styles.navItem} onPress={() => { setTab(item); setMenuOpen(false); if (item === 'school') setSchoolPage('home'); if (item === 'students') setStudentPage('list'); }}><View style={[styles.navIconWrap, tab === item && styles.navIconWrapActive]}><CampusIcon name={icon} size={22} color={tab === item ? C.blue : '#8290A4'} /></View><Text style={[styles.navLabel, tab === item && styles.navLabelActive]} numberOfLines={1}>{tabLabel(item)}</Text></TouchableOpacity>;
-            })}</View>
+            {!portalOpen ? <View style={styles.bottomNav}>{([
+              { key: 'home', icon: 'home', label: 'Accueil' },
+              { key: 'students', icon: 'children', label: 'Enfants' },
+              { key: 'school', icon: 'school', label: 'Vie scolaire' },
+              { key: 'messages', icon: 'message', label: 'Messages' },
+              { key: 'profile', icon: 'profile', label: 'Profil' },
+            ] as const).map(item => {
+              const active = item.key === 'messages' ? tab === 'school' && schoolPage === 'messages' : item.key === 'school' ? tab === 'school' && schoolPage !== 'messages' : tab === item.key;
+              return <TouchableOpacity key={item.key} accessibilityRole="tab" accessibilityLabel={t(language, item.label)} accessibilityState={{ selected: active }} style={[styles.navItem, active && styles.navItemActive]} onPress={() => { if (item.key === 'school') { setTab('school'); setSchoolPage('home'); setSchoolPageOpenedFromHome(false); setMenuOpen(false); setPortalOpen(false); } else navigateFromMenu(item.key); }}><View style={[styles.navIconWrap, active && styles.navIconWrapActive]}><CampusIcon name={item.icon} size={22} color={active ? C.blue : '#8290A4'} />{item.key === 'messages' && unreadMessagesCount > 0 ? <View style={styles.navBadge}><Text style={styles.navBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text></View> : null}</View><Text style={[styles.navLabel, active && styles.navLabelActive]} numberOfLines={1}>{t(language, item.label)}</Text></TouchableOpacity>;
+            })}</View> : null}
           </>}
+    </>}
   </SafeAreaView></SafeAreaProvider>;
 }
