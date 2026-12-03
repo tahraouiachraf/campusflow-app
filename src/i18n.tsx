@@ -1,10 +1,14 @@
-import React, { createContext, useContext } from 'react';
-import { Text as NativeText } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text as NativeText, useWindowDimensions } from 'react-native';
 import type { TextProps } from 'react-native';
 import { useLocales } from 'expo-localization';
+import { typography } from './theme';
 
 export type Language = 'fr' | 'en';
 const LanguageContext = createContext<Language>('fr');
+const LanguageSetterContext = createContext<(language: Language) => void>(() => undefined);
+const LANGUAGE_STORAGE_KEY = 'campusflow.language.v1';
 
 const en: Record<string, string> = {
   'ESPACE DE GESTION':'MANAGEMENT SPACE',
@@ -18,14 +22,38 @@ const en: Record<string, string> = {
   'Ouvrir les messages':'Open messages',
   'Retour aux rubriques scolaires':'Back to school services',
   'Retour à la liste des élèves':'Back to children list',
+  'Retour à l’écran précédent':'Back to previous screen',
   'Aucune donnée financière à afficher.':'No payment information to display.',
   'Aucun élève trouvé.':'No children found.',
+  'Aucun cours à afficher':'No classes to show',
+  'Les cours publiés par votre établissement apparaîtront ici.':'Classes published by your school will appear here.',
   'Période non précisée':'Period not specified',
   'Aucune facture pour cette année scolaire.':'No invoices for this school year.',
   'Aucun paiement enregistré pour cette année scolaire.':'No payments recorded for this school year.',
   'Rechercher un élève':'Search for a child',
   'Ouvrir le menu':'Open menu',
+  'Ouvrir mon profil':'Open my profile',
+  'COMPTE CAMPUSFLOW':'CAMPUSFLOW ACCOUNT',
+  'Établissement':'School',
+  'Aucun établissement sélectionné':'No school selected',
+  'Adresse e-mail':'Email address',
+  'Sécurité du compte':'Account security',
+  'Choisissez un mot de passe d’au moins 8 caractères, avec des lettres et des chiffres.':'Choose a password with at least 8 characters, including letters and numbers.',
+  'Mot de passe actuel':'Current password',
+  'Saisissez votre mot de passe actuel':'Enter your current password',
+  'Nouveau mot de passe':'New password',
+  '8 caractères minimum':'At least 8 characters',
+  'Confirmer le nouveau mot de passe':'Confirm new password',
+  'Répétez le nouveau mot de passe':'Re-enter your new password',
+  'Utilisez au moins 8 caractères, avec des lettres et des chiffres.':'Use at least 8 characters, including letters and numbers.',
+  'Les mots de passe ne correspondent pas.':'Passwords do not match.',
+  'Modifier le mot de passe':'Change password',
+  'Se déconnecter':'Sign out',
+  'Afficher le mot de passe':'Show password',
+  'Masquer le mot de passe':'Hide password',
   'ESPACE FAMILLE':'FAMILY SPACE',
+  'Bienvenue sur votre espace scolaire':'Welcome to your school space',
+  'Suivez votre scolarité, consultez vos résultats et restez informé.':'Follow your school life, check your results, and stay informed.',
   'Parents et élèves':'Parents and students',
   'Connectez-vous':'Sign in',
   'Saisissez les identifiants fournis par votre établissement pour continuer.':'Enter the login details provided by your school to continue.',
@@ -43,6 +71,8 @@ const en: Record<string, string> = {
   'Rapports financiers':'Financial reports',
   'Mon profil':'My profile',
   'Profil':'Profile',
+  'Cours':'Classes',
+  'Bonjour,':'Hello,',
   'Messages':'Messages',
   'Portail':'Portal',
   'Portail web':'Web portal',
@@ -128,19 +158,6 @@ const en: Record<string, string> = {
   'non lus':'unread',
   'non lu':'unread',
   'consulter la boîte':'open inbox',
-  'Établissement':'School',
-  'Aucun établissement sélectionné':'No school selected',
-  'Adresse e-mail':'Email address',
-  'Sécurité du compte':'Account security',
-  'Choisissez un mot de passe d’au moins 8 caractères, avec des lettres et des chiffres.':'Choose a password with at least 8 characters, including letters and numbers.',
-  'Mot de passe actuel':'Current password',
-  'Saisissez votre mot de passe actuel':'Enter your current password',
-  'Nouveau mot de passe':'New password',
-  '8 caractères minimum':'At least 8 characters',
-  'Confirmer le nouveau mot de passe':'Confirm new password',
-  'Répétez le nouveau mot de passe':'Re-enter your new password',
-  'Modifier le mot de passe':'Change password',
-  'Se déconnecter':'Sign out',
   'Langue':'Language',
   
   'Anglais':'English',
@@ -219,6 +236,51 @@ Object.assign(en, {
 });
 Object.assign(en, {
   'ESPACE PARENTS & ÉLÈVES':'PARENT & STUDENT SPACE',
+  'Menu':'Menu',
+  'Accédez rapidement à votre espace CampusFlow.':'Quick access to your CampusFlow space.',
+  'Compte famille':'Family account',
+  'Compte CampusFlow':'CampusFlow account',
+  'Navigation':'Navigation',
+  'Préférences':'Preferences',
+  'Choisissez la langue de l’application.':'Choose your app language.',
+  'Français':'French',
+  'Accueil':'Home',
+  'Mes enfants':'My children',
+  'Vie scolaire':'School life',
+  'Messages':'Messages',
+  'Mon profil':'My profile',
+  'Fermer le menu':'Close menu',
+  'Ouvrir le menu':'Open menu',
+  'Bonjour,':'Hello,',
+  'Bienvenue dans votre espace scolaire':'Welcome to your school space',
+  'Consultez la scolarité de vos enfants, échangez avec leur établissement et retrouvez les informations utiles.':'Follow your children’s school life, contact their school, and find useful information.',
+  'Accès rapides':'Quick access',
+  'Emploi du temps':'Timetable',
+  'Notes et résultats':'Grades and results',
+  'Présences et retards':'Attendance',
+  'Paiements':'Payments',
+  'Transport scolaire':'School transport',
+  'Prochains cours':'Upcoming classes',
+  'Voir tout':'See all',
+  'Aucun cours communiqué pour le moment.':'No classes have been shared yet.',
+  'Choisissez un enfant pour consulter ses résultats.':'Choose a child to view their grades.',
+  'Choisissez un enfant pour consulter ses présences.':'Choose a child to view their attendance.',
+  'CAMPUSFLOW · ESPACE FAMILLE':'CAMPUSFLOW · FAMILY SPACE',
+  'BIENVENUE':'WELCOME',
+  'Ignorer':'Skip',
+  'Suivant':'Next',
+  'Commencer':'Get started',
+  'Écran':'Screen',
+  'Présentation de l’application':'App introduction',
+  'Votre espace scolaire':'Your school space',
+  'Un suivi clair au quotidien':'A clear daily overview',
+  'Tout reste à portée de main':'Everything within reach',
+  'Bienvenue sur CampusFlow':'Welcome to CampusFlow',
+  'Retrouvez les informations de votre école et de votre famille dans une seule application.':'Find your school and family information in one app.',
+  'Suivez la vie scolaire':'Keep up with school life',
+  'Consultez les emplois du temps, les résultats, les présences et les informations de vos enfants.':'View your children’s timetables, grades, attendance and school updates.',
+  'Restez en lien avec l’école':'Stay connected with your school',
+  'Retrouvez les messages de l’établissement et consultez les informations de paiement disponibles.':'Read school messages and check available payment information.',
   'Bienvenue 👋':'Welcome 👋',
   'Accédez à votre espace scolaire':'Sign in to your school account',
   'Identifiant (e-mail ou CIN)':'Username (email or ID number)',
@@ -228,10 +290,23 @@ Object.assign(en, {
 export function t(language: Language, value: string): string { return language === 'fr' ? value : (en[value] ?? value); }
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const locales = useLocales();
-  const language: Language = locales[0]?.languageCode?.toLowerCase().startsWith('en') ? 'en' : 'fr';
-  return <LanguageContext.Provider value={language}>{children}</LanguageContext.Provider>;
+  const deviceLanguage: Language = locales[0]?.languageCode?.toLowerCase().startsWith('en') ? 'en' : 'fr';
+  const [language, setLanguage] = useState<Language>(deviceLanguage);
+  useEffect(() => {
+    let alive = true;
+    void AsyncStorage.getItem(LANGUAGE_STORAGE_KEY).then(saved => {
+      if (alive && (saved === 'fr' || saved === 'en')) setLanguage(saved);
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  const chooseLanguage = (next: Language) => {
+    setLanguage(next);
+    void AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, next).catch(() => undefined);
+  };
+  return <LanguageSetterContext.Provider value={chooseLanguage}><LanguageContext.Provider value={language}>{children}</LanguageContext.Provider></LanguageSetterContext.Provider>;
 }
 export function useLanguage() { return useContext(LanguageContext); }
+export function useSetLanguage() { return useContext(LanguageSetterContext); }
 export function translateNode(value: React.ReactNode, language: Language): React.ReactNode {
   if (typeof value === 'string') return t(language, value);
   if (Array.isArray(value)) return value.map(child => translateNode(child, language));
@@ -239,7 +314,16 @@ export function translateNode(value: React.ReactNode, language: Language): React
 }
 export function Text({ children, ...props }: TextProps) {
   const language = useLanguage();
-  return <NativeText {...props}>{translateNode(children, language)}</NativeText>;
+  const { width } = useWindowDimensions();
+  const scale = Math.min(1.06, Math.max(0.92, width / 390));
+  const responsiveTextStyle = useMemo(() => {
+    const flattened = StyleSheet.flatten(props.style);
+    if (!flattened) return { fontFamily: typography.family };
+    const fontSize = typeof flattened.fontSize === 'number' ? Math.max(9, Math.round(flattened.fontSize * scale)) : undefined;
+    const lineHeight = typeof flattened.lineHeight === 'number' ? Math.max(fontSize ? fontSize + 3 : 12, Math.round(flattened.lineHeight * scale)) : undefined;
+    return { ...flattened, fontFamily: typography.family, ...(fontSize ? { fontSize } : {}), ...(lineHeight ? { lineHeight } : {}) };
+  }, [props.style, scale]);
+  return <NativeText {...props} style={responsiveTextStyle}>{translateNode(children, language)}</NativeText>;
 }
 
 

@@ -20,7 +20,18 @@ export function SchoolScreen({ page, setPage, openStudents, timetable, messages,
     <PageShortcut icon="message" title="Messages reçus" subtitle={unreadMessagesCount ? `${unreadMessagesCount} non lu${unreadMessagesCount > 1 ? 's' : ''} · consulter la boîte` : 'Boîte de réception à jour'} onPress={() => setPage('messages')} />
   </View></>;
 
-  if (page === 'timetable') return <Panel title="Cours et horaires">{timetable.map(item => <View key={item.id} style={styles.listRow}><Text style={styles.listTitle}>{t(language,weekdayName(item.weekday))} · {item.starts_at.slice(0, 5)}–{item.ends_at.slice(0, 5)}</Text><Text style={styles.listMeta}>{item.subject ?? 'Cours'} · {item.classroom.name}{item.room ? ` · ${item.room}` : ''}{item.teacher ? ` · ${item.teacher}` : ''}</Text></View>)}{!timetable.length ? <Text style={styles.empty}>Aucun créneau disponible pour ce compte.</Text> : null}</Panel>;
+  if (page === 'timetable') return <Panel title="Cours et horaires">
+    {timetable.map(item => <View key={item.id} style={styles.timetableRow}>
+      <View style={styles.timetableTime}><Text style={styles.timetableDay}>{t(language,weekdayName(item.weekday))}</Text><Text style={styles.timetableHours}>{item.starts_at.slice(0, 5)}–{item.ends_at.slice(0, 5)}</Text></View>
+      <View style={styles.timetableDetails}><Text style={styles.listTitle}>{item.subject ?? 'Cours'}</Text><Text style={styles.listMeta}>{item.classroom.name}{item.room ? ` · ${item.room}` : ''}{item.teacher ? ` · ${item.teacher}` : ''}</Text></View>
+      <View style={styles.timetableMarker}><CampusIcon name="calendar" size={18} color={C.blue}/></View>
+    </View>)}
+    {!timetable.length ? <View style={styles.timetableEmpty}>
+      <View style={styles.timetableEmptyIcon}><CampusIcon name="calendar" size={27} color={C.blue}/></View>
+      <Text style={styles.timetableEmptyTitle}>{t(language,'Aucun cours à afficher')}</Text>
+      <Text style={styles.timetableEmptyText}>{t(language,'Les cours publiés par votre établissement apparaîtront ici.')}</Text>
+    </View> : null}
+  </Panel>;
 
   if (page === 'attendance') return selectedStudent ? <Panel title={`${t(language,'Présences')} · ${selectedStudent.first_name} ${selectedStudent.last_name}`}><Text style={styles.listMeta}>Période : {month}</Text>{attendance.map((item, index) => <View key={`${item.date}-${item.slot}-${index}`} style={styles.listRow}><Text style={styles.listTitle}>{item.date} · {item.slot}</Text><Text style={styles.listMeta}>{item.status}{item.justified ? ' · Justifiée' : ''}{item.reason ? ` · ${item.reason}` : ''}</Text></View>)}{!attendance.length ? <Text style={styles.empty}>Aucune présence pour cette période.</Text> : null}</Panel> : <EmptyStudentPage message="Sélectionnez un élève pour afficher ses présences." openStudents={openStudents} />;
 
