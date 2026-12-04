@@ -1,5 +1,5 @@
-import React from 'react';
-import { Platform, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Platform, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
@@ -24,7 +24,26 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0 }: 
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const indicatorProgress = useRef(new Animated.Value(1)).current;
   const iconSize = width < 350 ? 26 : width > 430 ? 28 : 27;
+
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); });
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => { mounted = false; subscription.remove(); };
+  }, []);
+
+  useEffect(() => {
+    indicatorProgress.stopAnimation();
+    if (reduceMotion) {
+      indicatorProgress.setValue(1);
+      return;
+    }
+    indicatorProgress.setValue(0.35);
+    Animated.spring(indicatorProgress, { toValue: 1, useNativeDriver: true, stiffness: 250, damping: 23, mass: 0.7 }).start();
+  }, [activeTab, indicatorProgress, reduceMotion]);
 
   return <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 10) }]}>
     <View style={styles.row}>
@@ -38,8 +57,9 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0 }: 
           activeOpacity={0.74}
           hitSlop={4}
           onPress={() => onTabPress(item.key)}
-          style={[styles.tab, active && styles.tabActive]}
+          style={styles.tab}
         >
+          {active ? <Animated.View pointerEvents="none" style={[styles.activeIndicator, { opacity: indicatorProgress, transform: [{ scale: indicatorProgress }] }]} /> : null}
           <View style={styles.iconBox}>
             <CampusIcon name={item.icon} active={active} size={iconSize} color={active ? C.blue : C.navInactive} />
             {item.key === 'messages' && unreadMessages > 0 ? <View style={styles.badge}>
@@ -73,7 +93,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
   tab: { flex: 1, flexBasis: '20%', minWidth: 0, minHeight: 70, alignItems: 'center', justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 2, borderRadius: 19 },
-  tabActive: { backgroundColor: C.navActive },
+  activeIndicator: { ...StyleSheet.absoluteFillObject, borderRadius: 19, backgroundColor: C.navActive },
   iconBox: { width: 38, height: 33, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   label: { maxWidth: '100%', color: C.navInactive, fontSize: 11, lineHeight: 15, fontWeight: '500', textAlign: 'center' },
   labelActive: { color: C.blueDark, fontWeight: '800' },

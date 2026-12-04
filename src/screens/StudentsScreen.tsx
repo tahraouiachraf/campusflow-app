@@ -1,11 +1,13 @@
 import React from 'react';
-import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
+import { TextInput, TouchableOpacity, View } from 'react-native';
 import { Text, useLanguage, t } from '../i18n';
 import { CampusIcon } from '../components/CampusIcon';
 import type { ApiStudent } from '../api';
 import type { StudentFinance } from '../types';
 import { C, styles } from '../theme';
 import { initials } from '../utils';
+import { SkeletonRows } from '../components/Shared';
+import { EmptyState } from '../components/EmptyState';
 
 type StudentsScreenProps = {
   rows: ApiStudent[];
@@ -40,8 +42,9 @@ export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, ca
         <View style={{ flex: 1, minWidth: 0 }}><Text style={styles.studentName} numberOfLines={1}>{student.first_name} {student.last_name}</Text><Text style={styles.studentMeta} numberOfLines={1}>{student.classroom ?? t(language, 'Classe non définie')} · {student.reference}</Text></View>
         <View style={styles.studentArrow}><CampusIcon name="chevron" size={20} color={C.blue} /></View>
       </TouchableOpacity>)}
-      {!rows.length && !loading ? <Text style={styles.empty}>{t(language, 'Aucun élève trouvé.')}</Text> : null}
-      {loading && !rows.length ? <View style={styles.loadingInline}><ActivityIndicator color={C.blue} /></View> : null}
+      {loading && !rows.length ? <SkeletonRows count={4} leading /> : null}
+      {!rows.length && !loading ? <EmptyState icon="children" title="Aucun élève trouvé." description="Les élèves associés à votre compte apparaîtront ici." /> : null}
+      {moreLoading ? <SkeletonRows count={2} leading /> : null}
     </View>
     {canLoadMore ? <TouchableOpacity accessibilityRole="button" disabled={moreLoading} onPress={loadMore} style={styles.loadMoreButton}><Text style={styles.loadMoreText}>{moreLoading ? t(language, 'Chargement…') : t(language, 'Charger la suite')}</Text></TouchableOpacity> : null}
   </>;
