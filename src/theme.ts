@@ -4,16 +4,16 @@ export const C = {
   green: '#0753C8',
   blue: '#0753C8',
   blueDark: '#0043B8',
-  navActive: '#E0ECFF',
+  navActive: '#EAF2FF',
   navInactive: '#465775',
   navBorder: '#E7EDF7',
   dark: '#0F2342',
   text: '#25364E',
   muted: '#64748B',
   border: '#E2EAF5',
-  canvas: '#F5F8FD',
+  canvas: '#F3F7FC',
   white: '#FFFFFF',
-  softGreen: '#E7F1FD',
+  softGreen: '#EAF2FF',
   danger: '#DC2626',
 };
 
@@ -43,20 +43,20 @@ const cardShadow = Platform.select({
   default: {},
 });
 
-export const styles = StyleSheet.create({
+const lightStyles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.canvas },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.canvas },
   topbar: { minHeight: 68, backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.page, gap: 10 },
-  homeTopbar: { minHeight: 82, backgroundColor: C.blue, borderBottomColor: C.blue, paddingHorizontal: 18 },
-  topbarSeparator: { width: 1, height: 36, backgroundColor: 'rgba(255,255,255,0.34)' },
-  homeHeaderAvatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#208CE2', borderWidth: 2, borderColor: '#B8DFFF', overflow: 'hidden', padding: 2 },
+  homeTopbar: { minHeight: 86, backgroundColor: C.blue, borderBottomColor: 'transparent', paddingHorizontal: 16, paddingVertical: 12 },
+  topbarSeparator: { width: 1, height: 38, backgroundColor: 'rgba(255,255,255,0.30)' },
+  homeHeaderAvatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#EAF2FF', borderWidth: 2, borderColor: '#B8DFFF', overflow: 'hidden', padding: 2 },
   homeHeaderAvatarImage: { width: '100%', height: '100%', borderRadius: 22 },
   homeHeaderAvatarCore: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   homeHeaderAvatarInitials: { position: 'absolute', right: -1, bottom: -1, minWidth: 22, height: 20, paddingHorizontal: 4, borderRadius: 10, borderWidth: 1.5, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
   homeHeaderAvatarInitialsText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900', letterSpacing: 0.15 },
-  homeBrand: { color: C.white, fontSize: 17 },
-  homeBrandSub: { color: '#D8E8FF', letterSpacing: 0.2, fontSize: 11 },
-  homeMenuButton: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.28)' },
+  homeBrand: { color: C.white, fontSize: 17, lineHeight: 22, fontWeight: '800', letterSpacing: -0.3 },
+  homeBrandSub: { color: '#D8E8FF', fontSize: 11, lineHeight: 16, marginTop: 3 },
+  homeMenuButton: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.28)' },
   topbarLogo: { width: 42, height: 42, borderRadius: 14 },
   logo: { width: 42, height: 42, backgroundColor: C.green, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   logoText: { fontSize: 22, fontWeight: '900', color: C.white },
@@ -179,9 +179,21 @@ export const styles = StyleSheet.create({
   homeWelcomeDescriptionCompact: { fontSize: 10, lineHeight: 14, maxWidth: 195 },
   homeWelcomeArt: { width: 122, height: 128, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   homeWelcomeArtCompact: { width: 92, height: 94, marginLeft: 1 },
+  homeQuickCardContainer: { width: '31.5%' },
+  homeQuickCardContainerExpanded: { width: '48%' },
+  homeQuickCardExpanded: { minHeight: 104 },
+  homeQuickIconExpanded: { width: 48, height: 48 },
+  homeQuickLabelExpanded: { fontSize: 12, lineHeight: 16 },
+  homeWelcomeCircle: { position: 'absolute', width: 160, height: 160, borderRadius: 80, right: -30, top: -62, backgroundColor: 'rgba(255,255,255,0.42)' },
+  homeWelcomeCircleSecondary: { position: 'absolute', width: 96, height: 96, borderRadius: 48, right: 60, bottom: -58, backgroundColor: 'rgba(255,255,255,0.28)' },
+  homeWelcomeAccent: { width: 36, height: 4, borderRadius: 2, backgroundColor: C.blue, marginTop: 8 },
+  homeSectionCopy: { flex: 1, minWidth: 0 },
+  homeQuickRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginBottom: 11 },
+  homeClassDivider: { width: 1, height: 36, backgroundColor: C.border },
+  homeEmptyIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
   homeSectionSubtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
   homeQuickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 0, rowGap: 11, marginBottom: 27 },
-  homeQuickCard: { width: '31.5%', minHeight: 110, paddingHorizontal: 6, paddingVertical: 11, alignItems: 'center', justifyContent: 'center', borderRadius: 19, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
+  homeQuickCard: { width: '100%', minHeight: 110, paddingHorizontal: 6, paddingVertical: 11, alignItems: 'center', justifyContent: 'center', borderRadius: 19, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
   homeQuickIcon: { width: 52, height: 52, borderRadius: 17, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   homeQuickLabel: { color: C.dark, fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center', maxWidth: '100%' },
   homeQuickBadge: { position: 'absolute', right: -4, top: -4, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3, backgroundColor: '#E53E3E', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.white },
@@ -632,4 +644,41 @@ export const styles = StyleSheet.create({
   portalWrap: { flex: 1, width: '100%', maxWidth: 1120, alignSelf: 'center' },
   portalBack: { minHeight: 48, padding: 14, backgroundColor: C.white, justifyContent: 'center' },
   portalBackText: { color: C.green, fontWeight: '700', fontSize: 14 },
+});
+
+let activeDarkTheme = false;
+
+/** Called by the app shell before rendering so every screen shares the selected palette. */
+export function setThemeMode(dark: boolean) {
+  activeDarkTheme = dark;
+}
+
+const colorMap: Record<string, string> = {
+  '#FFFFFF': '#1B2638', '#FFF': '#1B2638',
+  '#F3F7FC': '#101827', '#F5F8FD': '#101827', '#F7FAFE': '#101827', '#F7FAFF': '#101827', '#F5F9FF': '#202E43',
+  '#E2EAF5': '#334155', '#E7EDF7': '#334155', '#EAF0F6': '#334155', '#EDF1F6': '#334155', '#EDF4FC': '#202E43', '#EAF2FF': '#243B5B',
+  '#0F2342': '#F1F5FB', '#25364E': '#D6E0EE', '#64748B': '#AAB8CB', '#465775': '#AAB8CB', '#253750': '#D6E0EE', '#24364E': '#D6E0EE',
+};
+
+function darkenStyle(style: Record<string, unknown>) {
+  const result = { ...style } as Record<string, unknown>;
+  for (const key of ['backgroundColor', 'borderColor', 'borderTopColor', 'borderBottomColor', 'color']) {
+    const value = result[key];
+    if (typeof value === 'string' && colorMap[value.toUpperCase()]) result[key] = colorMap[value.toUpperCase()];
+  }
+  if (result.backgroundColor === 'white') result.backgroundColor = '#1B2638';
+  return result;
+}
+
+const darkStyles = StyleSheet.create(Object.fromEntries(Object.keys(lightStyles).map(key => [
+  key,
+  darkenStyle(StyleSheet.flatten(lightStyles[key as keyof typeof lightStyles]) as Record<string, unknown>),
+])) as Record<keyof typeof lightStyles, object>);
+
+/** Style ids resolve to the active shared palette on every screen render. */
+export const styles = new Proxy(lightStyles, {
+  get(target, property: string | symbol) {
+    const current = activeDarkTheme ? darkStyles : target;
+    return Reflect.get(current, property);
+  },
 });
