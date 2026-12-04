@@ -15,11 +15,11 @@ export function StudentFinanceScreen({ student, finance, receiptBusy, onSaveRece
   if (!finance) return <View style={styles.loadingInline}><ActivityIndicator /><Text style={styles.help}>{t(language,'Chargement du dossier de ')}{student.first_name} {student.last_name}…</Text></View>;
 
   return <>
-    <View style={styles.panel}><View style={styles.studentProfile}><View style={styles.studentProfileAvatar}><Text style={styles.studentProfileInitial}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.studentProfileName} numberOfLines={2}>{student.first_name} {student.last_name}</Text><Text style={styles.studentProfileMeta} numberOfLines={2}>{student.classroom ?? 'Classe non définie'} · {student.reference}</Text></View></View></View>
+    <View style={styles.panel}><View style={styles.studentProfile}><View style={styles.studentProfileAvatar}><Text style={styles.studentProfileInitial}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.studentProfileName} numberOfLines={2}>{student.first_name} {student.last_name}</Text><Text style={styles.studentProfileMeta} numberOfLines={2}>{student.classroom ?? t(language,'Classe non définie')} · {student.reference}</Text></View></View></View>
     <View style={styles.metricGrid}>
-      <Metric label="Total facturé" value={money(finance.summary.invoiced_cents)} icon="▤" tone="blue" />
-      <Metric label="Total réglé" value={money(finance.summary.paid_cents)} icon="✓" tone="green" />
-      <Metric label="Solde restant" value={money(finance.summary.balance_cents)} icon="!" tone="amber" />
+      <Metric label={t(language,'Total facturé')} value={money(finance.summary.invoiced_cents)} icon="▤" tone="blue" />
+      <Metric label={t(language,'Total réglé')} value={money(finance.summary.paid_cents)} icon="✓" tone="green" />
+      <Metric label={t(language,'Solde restant')} value={money(finance.summary.balance_cents)} icon="!" tone="amber" />
     </View>
     <Panel title={`${t(language,'Factures')} · ${finance.invoices.length}`}>
       {finance.invoices.map(invoice => <View key={invoice.number} style={styles.listRow}>
@@ -27,7 +27,7 @@ export function StudentFinanceScreen({ student, finance, receiptBusy, onSaveRece
         <Text style={styles.listMeta}>{invoice.periods.length ? invoice.periods.join(' · ') : 'Période non précisée'}</Text>
         <Text style={styles.listMeta}>{t(language,'Facturé ')}{money(invoice.total_cents)} · {t(language,'Réglé ')}{money(invoice.paid_cents)} · {t(language,'Reste ')}{money(invoice.balance_cents)}</Text>
       </View>)}
-      {!finance.invoices.length ? <Text style={styles.empty}>Aucune facture pour cette année scolaire.</Text> : null}
+      {!finance.invoices.length ? <Text style={styles.empty}>{t(language,'Aucune facture pour cette année scolaire.')}</Text> : null}
     </Panel>
     <Panel title={`${t(language,'Historique des paiements')} · ${finance.payments.items.length}`}>
       {finance.payments.items.map((payment, index) => {
@@ -42,7 +42,7 @@ export function StudentFinanceScreen({ student, finance, receiptBusy, onSaveRece
           </View> : null}
         </View>;
       })}
-      {!finance.payments.items.length ? <Text style={styles.empty}>Aucun paiement enregistré pour cette année scolaire.</Text> : null}
+      {!finance.payments.items.length ? <Text style={styles.empty}>{t(language,'Aucun paiement enregistré pour cette année scolaire.')}</Text> : null}
     </Panel>
   </>;
 }

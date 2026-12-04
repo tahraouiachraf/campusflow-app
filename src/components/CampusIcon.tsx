@@ -6,6 +6,9 @@ export type CampusIconName = 'home' | 'children' | 'school' | 'payments' | 'repo
 const names: Record<CampusIconName, ComponentProps<typeof MaterialCommunityIcons>['name']> = {
   home: 'home-variant-outline', children: 'account-multiple-outline', school: 'school-outline', payments: 'credit-card-outline', report: 'chart-box-outline', profile: 'account-circle-outline', menu: 'menu', close: 'close', message: 'message-text-outline', portal: 'open-in-new', settings: 'cog-outline', chevron: 'chevron-right', calendar: 'calendar-month-outline', attendance: 'calendar-check-outline', grades: 'book-open-page-variant-outline', transport: 'bus', language: 'translate', logout: 'logout', search: 'magnify', receipt: 'receipt-text-outline', shield: 'shield-check-outline', back: 'arrow-left', next: 'arrow-right', bell: 'bell-outline', check: 'check', lock: 'lock-outline', eye: 'eye-outline', eyeOff: 'eye-off-outline',
 };
-export function CampusIcon({ name, size = 22, color = '#0753C8' }: { name: CampusIconName; size?: number; color?: string }) {
-  return <MaterialCommunityIcons name={names[name]} size={size} color={color} />;
+const filledNames: Partial<Record<CampusIconName, ComponentProps<typeof MaterialCommunityIcons>['name']>> = {
+  home: 'home', children: 'account-multiple', school: 'school', message: 'message-text', profile: 'account-circle',
+};
+export function CampusIcon({ name, size = 22, color = '#0753C8', active = false }: { name: CampusIconName; size?: number; color?: string; active?: boolean }) {
+  return <MaterialCommunityIcons name={active ? filledNames[name] ?? names[name] : names[name]} size={size} color={color} />;
 }
