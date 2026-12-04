@@ -361,7 +361,7 @@ export function translateNode(value: React.ReactNode, language: Language): React
 export function Text({ children, ...props }: TextProps) {
   const language = useLanguage();
   const { width } = useWindowDimensions();
-  const scale = Math.min(1.06, Math.max(0.92, width / 390));
+  const scale = Math.min(1.12, Math.max(0.86, width / 390));
   const responsiveTextStyle = useMemo(() => {
     const flattened = StyleSheet.flatten(props.style);
     if (!flattened) return { fontFamily: typography.family };

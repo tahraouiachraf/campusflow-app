@@ -22,9 +22,10 @@ type StudentsScreenProps = {
   select: (student: ApiStudent) => void;
   openFinance: () => void;
   finance: StudentFinance | null;
+  hasError?: boolean;
 };
 
-export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, canLoadMore, loadMore, total, select, openFinance }: StudentsScreenProps) {
+export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, canLoadMore, loadMore, total, select, openFinance, hasError = false }: StudentsScreenProps) {
   const language = useLanguage();
   return <>
     <Text style={styles.studentsIntro}>{t(language, 'Retrouvez les informations de vos enfants et accédez à leur dossier.')}</Text>
@@ -34,7 +35,7 @@ export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, ca
     </View>
     <View style={styles.studentsHeading}>
       <View><Text style={styles.studentsTitle}>{t(language, 'Mes enfants')}</Text><Text style={styles.studentsSubtitle}>{t(language, 'Choisissez un profil pour consulter son suivi.')}</Text></View>
-      <View style={styles.studentsCount}><Text style={styles.studentsCountText}>{loading ? '…' : total}</Text></View>
+      <View style={styles.studentsCount}><Text style={styles.studentsCountText}>{total}</Text></View>
     </View>
     <View style={styles.studentsList}>
       {rows.map((student, index) => <TouchableOpacity key={student.enrollment_id} accessibilityRole="button" accessibilityHint={t(language, 'Ouvre le dossier financier')} onPress={() => { select(student); openFinance(); }} style={[styles.studentListRow, index === rows.length - 1 && styles.noBorder]}>
@@ -42,10 +43,10 @@ export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, ca
         <View style={{ flex: 1, minWidth: 0 }}><Text style={styles.studentName} numberOfLines={1}>{student.first_name} {student.last_name}</Text><Text style={styles.studentMeta} numberOfLines={1}>{student.classroom ?? t(language, 'Classe non définie')} · {student.reference}</Text></View>
         <View style={styles.studentArrow}><CampusIcon name="chevron" size={20} color={C.blue} /></View>
       </TouchableOpacity>)}
-      {loading && !rows.length ? <SkeletonRows count={4} leading /> : null}
-      {!rows.length && !loading ? <EmptyState icon="children" title="Aucun élève trouvé." description="Les élèves associés à votre compte apparaîtront ici." /> : null}
-      {moreLoading ? <SkeletonRows count={2} leading /> : null}
+      {loading && !rows.length ? <SkeletonRows count={4} variant="student" /> : null}
+      {!rows.length && !loading && !hasError ? <EmptyState icon="children" title="Aucun élève trouvé." description="Les élèves associés à votre compte apparaîtront ici." /> : null}
+      {moreLoading ? <SkeletonRows count={2} variant="student" /> : null}
     </View>
-    {canLoadMore ? <TouchableOpacity accessibilityRole="button" disabled={moreLoading} onPress={loadMore} style={styles.loadMoreButton}><Text style={styles.loadMoreText}>{moreLoading ? t(language, 'Chargement…') : t(language, 'Charger la suite')}</Text></TouchableOpacity> : null}
+    {canLoadMore && !moreLoading ? <TouchableOpacity accessibilityRole="button" disabled={loading} onPress={loadMore} style={styles.loadMoreButton}><Text style={styles.loadMoreText}>{t(language, 'Charger la suite')}</Text></TouchableOpacity> : null}
   </>;
 }

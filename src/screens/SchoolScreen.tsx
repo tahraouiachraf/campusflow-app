@@ -5,7 +5,7 @@ import { CampusIcon } from '../components/CampusIcon';
 import type { CampusIconName } from '../components/CampusIcon';
 import type { ApiStudent } from '../api';
 import type { AttendanceItem, Dashboard, FinanceReport, GradeItem, LoginResult, MessageItem, SchoolPage, StudentFinance, TimetableItem, TransportItem } from '../types';
-import { C, styles } from '../theme';
+import { C, resolveIconBackground, styles } from '../theme';
 import { barPercent, initials, weekdayName } from '../utils';
 import { money } from '../api';
 import { ActivityRow, LoadingOrEmpty, Metric, Panel } from '../components/Shared';
@@ -69,5 +69,5 @@ export function EmptyStudentPage({ message, openStudents }: { message: string; o
 export function PageShortcut({ icon, title, subtitle, onPress }: { icon: CampusIconName; title: string; subtitle: string; onPress: () => void }) {
   const tone = icon === 'message' ? '#FCECF2' : icon === 'attendance' ? '#E5F5F4' : icon === 'grades' ? '#FFF5D9' : '#E7F1FF';
   const iconColor = icon === 'message' ? '#C65F86' : icon === 'attendance' ? '#348B84' : icon === 'grades' ? '#C0952C' : C.blue;
-  return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={styles.schoolServiceCard}><View style={[styles.schoolServiceIcon, { backgroundColor: tone }]}><CampusIcon name={icon} size={22} color={iconColor}/></View><Text style={styles.schoolServiceTitle} numberOfLines={2}>{title}</Text><Text style={styles.schoolServiceSubtitle} numberOfLines={2}>{subtitle}</Text></TouchableOpacity>;
+  return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={styles.schoolServiceCard}><View style={[styles.schoolServiceIcon, { backgroundColor: resolveIconBackground(tone) }]}><CampusIcon name={icon} size={22} color={iconColor}/></View><Text style={styles.schoolServiceTitle} numberOfLines={2}>{title}</Text><Text style={styles.schoolServiceSubtitle} numberOfLines={2}>{subtitle}</Text></TouchableOpacity>;
 }

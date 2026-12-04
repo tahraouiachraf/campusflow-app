@@ -9,6 +9,7 @@ import {
   ScrollView,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -57,6 +58,7 @@ type LoginScreenProps = {
   error: string;
   busy: boolean;
   login: () => void;
+  darkMode?: boolean;
 };
 
 /* =========================================================
@@ -234,8 +236,12 @@ export function LoginScreen({
   error,
   busy,
   login,
+  darkMode = false,
 }: LoginScreenProps) {
   const language = useLanguage();
+  const { width } = useWindowDimensions();
+  const compact = width < 360;
+  const inputScale = Math.max(0.9, Math.min(1.08, width / 390));
 
   const passwordRef = useRef<TextInput>(null);
 
@@ -260,7 +266,7 @@ export function LoginScreen({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <LinearGradient
-        colors={['#EAF3FF', '#F5F9FE', '#EDF5FF']}
+        colors={darkMode ? ['#0B1422', '#111C2B', '#14233A'] : ['#EAF3FF', '#F5F9FE', '#EDF5FF']}
         locations={[0, 0.5, 1]}
         style={styles.loginViewport}
       >
@@ -273,19 +279,22 @@ export function LoginScreen({
         >
           {/* TOP DECORATIVE WAVES */}
 
-          <LoginTopWaves />
+          <LoginTopWaves darkMode={darkMode} />
 
           <View style={styles.loginBody}>
 
             {/* CAMPUSFLOW BRAND */}
 
             <View style={styles.loginBrand}>
-              <Image
+              {darkMode ? <View style={styles.loginDarkBrand}>
+                <Image source={require('../../assets/campusflow-icon.png')} style={styles.loginDarkBrandIcon} resizeMode="contain" accessibilityLabel="CampusFlow" />
+                <Text style={styles.loginDarkBrandText}><Text style={[styles.loginDarkBrandCampus, { color: '#FFFFFF' }]}>Campus</Text><Text style={[styles.loginDarkBrandFlow, { color: '#1688EB' }]}>Flow</Text></Text>
+              </View> : <Image
                 source={require('../../assets/campusflow-wordmark.png')}
                 style={styles.loginBrandImage}
                 resizeMode="contain"
                 accessibilityLabel="CampusFlow"
-              />
+              />}
 
               {/* <Text style={styles.loginBrandSub}>
                 {t(language, 'ESPACE FAMILLE')}
@@ -338,7 +347,7 @@ export function LoginScreen({
                     textContentType="username"
                     value={username}
                     onChangeText={setUsername}
-                    style={styles.loginInput}
+                    style={[styles.loginInput, { fontSize: 15 * inputScale, minHeight: compact ? 46 : 50 }]}
                     placeholder={t(
                       language,
                       'Identifiant (e-mail ou CIN)',
@@ -386,7 +395,7 @@ export function LoginScreen({
                     textContentType="password"
                     value={password}
                     onChangeText={setPassword}
-                    style={styles.loginInput}
+                    style={[styles.loginInput, { fontSize: 15 * inputScale, minHeight: compact ? 46 : 50 }]}
                     placeholder={t(language, 'Votre mot de passe')}
                     placeholderTextColor="#8493A8"
                     returnKeyType="go"
@@ -439,7 +448,7 @@ export function LoginScreen({
                 disabled={disabled}
                 onPress={handleLogin}
                 activeOpacity={0.85}
-                style={styles.loginButton}
+                style={[styles.loginButton, { minHeight: compact ? 58 : 64 }]}
               >
                 <LinearGradient
                   colors={
@@ -449,7 +458,7 @@ export function LoginScreen({
                   }
                   start={{ x: 0, y: 0 }}
                   end={{ x: 0.8, y: 1 }}
-                  style={styles.loginButtonGradient}
+                  style={[styles.loginButtonGradient, { minHeight: compact ? 58 : 64 }]}
                 >
                   {busy ? (
                     <ActivityIndicator
@@ -488,12 +497,12 @@ export function LoginScreen({
 
             {/* SCHOOL ILLUSTRATION */}
 
-            <SchoolIllustration />
+            <View style={darkMode ? styles.loginIllustrationDark : undefined}><SchoolIllustration /></View>
           </View>
 
           {/* BOTTOM DECORATIVE WAVES */}
 
-          <LoginBottomWaves />
+          <LoginBottomWaves darkMode={darkMode} />
         </ScrollView>
       </LinearGradient>
     </KeyboardAvoidingView>
@@ -536,7 +545,7 @@ function LoginArrowIcon() {
    TOP WAVES
 ========================================================= */
 
-function LoginTopWaves() {
+function LoginTopWaves({ darkMode = false }: { darkMode?: boolean }) {
   return (
     <View
       pointerEvents="none"
@@ -569,8 +578,8 @@ function LoginTopWaves() {
             x2="100%"
             y2="0%"
           >
-            <Stop offset="0%" stopColor="#DCEEFF" />
-            <Stop offset="100%" stopColor="#86BDF4" />
+            <Stop offset="0%" stopColor={darkMode ? '#172B48' : '#DCEEFF'} />
+            <Stop offset="100%" stopColor={darkMode ? '#24446C' : '#86BDF4'} />
           </SvgGradient>
         </Defs>
 
@@ -592,7 +601,7 @@ function LoginTopWaves() {
    BOTTOM WAVES
 ========================================================= */
 
-function LoginBottomWaves() {
+function LoginBottomWaves({ darkMode = false }: { darkMode?: boolean }) {
   return (
     <View
       pointerEvents="none"
@@ -613,15 +622,15 @@ function LoginBottomWaves() {
             x2="100%"
             y2="0%"
           >
-            <Stop offset="0%" stopColor="#DCEEFF" />
-            <Stop offset="50%" stopColor="#80B9F3" />
+            <Stop offset="0%" stopColor={darkMode ? '#172B48' : '#DCEEFF'} />
+            <Stop offset="50%" stopColor={darkMode ? '#24446C' : '#80B9F3'} />
             <Stop offset="100%" stopColor="#0878E7" />
           </SvgGradient>
         </Defs>
 
         <Path
           d="M0 100C75 20 120 40 185 60C265 84 320 -12 400 18V100Z"
-          fill="#C4DFFB"
+          fill={darkMode ? '#14233A' : '#C4DFFB'}
         />
 
         <Path
