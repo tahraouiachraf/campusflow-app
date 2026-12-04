@@ -55,6 +55,17 @@ export function getLoadingPalette() {
     : { skeleton: '#E3EAF4', reflection: '#F4F7FC', surface: '#FFFFFF', border: '#E2EAF5' };
 }
 
+export function getMenuAccountPalette(darkMode: boolean) {
+  return darkMode
+    ? { gradient: ['#1C3457', '#142238'] as const, title: '#F1F5F9', subtitle: '#B4C7E0', border: 'rgba(180,199,224,0.22)', decoration: 'rgba(180,199,224,0.06)', decorationStrong: 'rgba(180,199,224,0.10)', avatarRing: 'rgba(241,245,249,0.42)', avatarBackground: 'rgba(96,165,250,0.22)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.12)', chevronBorder: 'rgba(241,245,249,0.24)', shadow: '#07182D' }
+    : { gradient: ['#0869DB', '#003DA5'] as const, title: '#FFFFFF', subtitle: '#C6DAF8', border: 'rgba(255,255,255,0.24)', decoration: 'rgba(255,255,255,0.06)', decorationStrong: 'rgba(255,255,255,0.10)', avatarRing: 'rgba(255,255,255,0.52)', avatarBackground: 'rgba(255,255,255,0.18)', avatarIcon: '#FFFFFF', chevronBackground: 'rgba(255,255,255,0.14)', chevronBorder: 'rgba(255,255,255,0.28)', shadow: '#09264E' };
+}
+export function getLoginPalette(darkMode: boolean) {
+  return darkMode
+    ? { background: ['#132A49', '#101827'] as const, card: '#1B2638', field: '#152033', border: '#344760', title: '#F1F5F9', secondary: '#A4B5CB', placeholder: '#91A3BC', primary: '#60A5FA', focusField: '#1A2A41', button: ['#1688EB', '#0043B8'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(96,165,250,0.06)', illustration: 'rgba(96,165,250,0.10)', shadow: '#07182D', secure: '#56C58A' }
+    : { background: ['#E6F0FF', '#F8FAFF'] as const, card: '#FFFFFF', field: '#F7F9FD', border: '#E2EAF5', title: '#0F2342', secondary: '#64748B', placeholder: '#8493A8', primary: '#0753C8', focusField: '#FFFFFF', button: ['#1688EB', '#0043B8'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(7,83,200,0.045)', illustration: '#EAF2FF', shadow: '#24466F', secure: '#16A34A' };
+}
+
 // One native sans-serif family across screens; sizes below define the shared type scale.
 export const typography = {
   family: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }) || 'System',

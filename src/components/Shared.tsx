@@ -1,6 +1,5 @@
-import React from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text, t, useLanguage } from '../i18n';
 import { C, getLoadingPalette, resolveIconBackground, styles, tones } from '../theme';
@@ -134,7 +133,7 @@ export function LoadingOrEmpty({ loading, emptyText = 'Aucune donnée financièr
   const language = useLanguage();
   const palette = getLoadingPalette();
   if (loading) return <SkeletonCard><SkeletonBlock width="64%" height={16} /><SkeletonRows variant="payment" count={3} /></SkeletonCard>;
-  if (error) return <View style={[skeletonStyles.error, { backgroundColor: palette.surface, borderColor: palette.border }]}><Text style={styles.error}>{error}</Text>{onRetry ? <Text onPress={onRetry} style={styles.portalBackText}>{t(language, 'Réessayer')}</Text> : null}</View>;
+  if (error) return <View style={[skeletonStyles.error, { backgroundColor: palette.surface, borderColor: palette.border }]}><Text style={styles.error}>{error}</Text>{onRetry ? <TouchableOpacity accessibilityRole="button" onPress={onRetry}><Text style={styles.portalBackText}>{t(language, 'Réessayer')}</Text></TouchableOpacity> : null}</View>;
   return <Text style={styles.empty}>{t(language, emptyText)}</Text>;
 }
 
