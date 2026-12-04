@@ -2,8 +2,9 @@ import React from 'react';
 import { TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text, useLanguage, t } from '../i18n';
-import { brandGradient, C, styles } from '../theme';
+import { brandGradient, brandGradientLight, C, styles } from '../theme';
 import { CampusIcon } from '../components/CampusIcon';
+import { SchoolHeroIllustration } from '../components/SchoolHeroIllustration';
 import type { TimetableItem } from '../types';
 import type { ApiStudent } from '../api';
 import type { SchoolPage } from '../types';
@@ -31,21 +32,13 @@ export function HomeScreen({ timetable, unreadMessages, canViewTransport, select
     const upcoming = timetable.slice(0, 2);
 
     return <>
-        <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.homeWelcomeCard, compactHero && styles.homeWelcomeCardCompact]}>
+        <LinearGradient colors={brandGradientLight} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.homeWelcomeCard, compactHero && styles.homeWelcomeCardCompact]}>
             <View style={styles.homeWelcomeCopy}>
                 <Text style={[styles.homeWelcomeTitle, compactHero && styles.homeWelcomeTitleCompact]}>{t(language, 'Bienvenue sur votre espace scolaire')}</Text>
                 <Text style={[styles.homeWelcomeDescription, compactHero && styles.homeWelcomeDescriptionCompact]}>{t(language, 'Suivez votre scolarité, consultez vos résultats et restez informé.')}</Text>
             </View>
             <View style={[styles.homeWelcomeArt, compactHero && styles.homeWelcomeArtCompact]}>
-                <View style={styles.homeArtHalo}/>
-                <View style={styles.homeArtBooks}>
-                    <View style={[styles.homeArtBookLayer, styles.homeArtBookLayerBlue]} />
-                    <View style={[styles.homeArtBookLayer, styles.homeArtBookLayerGold]} />
-                    <View style={[styles.homeArtBookLayer, styles.homeArtBookLayerSky]} />
-                </View>
-                <LinearGradient colors={['#FFFFFF', '#E8F4FF']} style={[styles.homeArtCap, compactHero && styles.homeArtCapCompact]}>
-                    <CampusIcon name="school" size={compactHero ? 39 : 45} color="#0754C5" />
-                </LinearGradient>
+                <SchoolHeroIllustration compact={compactHero}/>
             </View>
         </LinearGradient>
 

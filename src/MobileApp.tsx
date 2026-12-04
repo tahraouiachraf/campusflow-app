@@ -3,9 +3,12 @@ import { isRunningInExpoGo } from 'expo';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, Image, ScrollView, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Image, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { LanguageProvider, Text, t, useLanguage, useSetLanguage } from './i18n';
 import { CampusIcon } from './components/CampusIcon';
+import { BottomNavigation } from './components/BottomNavigation';
+import type { BottomTab } from './components/BottomNavigation';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { ApiError, apiRequest } from './api';
@@ -108,7 +111,8 @@ function MobileAppShell() {
   const profileInitials = nameParts.length > 1
     ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase()
     : (nameParts[0]?.slice(0, 2) || 'CF').toUpperCase();
-  const activeMenuDestination = tab === 'school' ? (schoolPage === 'messages' ? 'messages' : 'school') : tab === 'students' ? 'students' : tab === 'profile' ? 'profile' : 'home';
+  const activeMenuDestination: BottomTab = tab === 'school' ? (schoolPage === 'messages' ? 'messages' : 'school') : tab === 'students' ? 'students' : tab === 'profile' ? 'profile' : 'home';
+  const safeAreaEdges: ('top' | 'bottom')[] = token && !menuOpen && !portalOpen && !showSettings ? ['top'] : ['top', 'bottom'];
   const monthKey = useMemo(() => currentSchoolMonth(year), [year?.id, year?.starts_on, year?.ends_on]);
 
   useEffect(() => {
@@ -482,17 +486,19 @@ function MobileAppShell() {
     if (destination === 'profile') setTab('profile');
   };
 
-  return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+  return <SafeAreaProvider><SafeAreaView style={styles.root} edges={safeAreaEdges}>
     <StatusBar style="dark" />
     {token && menuOpen && !portalOpen && !showSettings ? <MenuScreen name={user?.name || ''} schoolName={school?.name || ''} avatarUrl={user?.avatar_url} activeDestination={activeMenuDestination} unreadCount={unreadMessagesCount} language={language} changeLanguage={setLanguage} close={() => setMenuOpen(false)} navigate={navigateFromMenu} logout={() => { void logout(); }} /> : <>
-    {token ? <View style={[styles.topbar, styles.homeTopbar, compact && { paddingHorizontal: 14 }]}>
+    {token ? <LinearGradient colors={brandGradient} start={{x:0,y:0}} end={{x:1,y:0.8}} style={[styles.topbar, styles.homeTopbar, compact && { paddingHorizontal: 14 }]}>
+      <BrandHeaderWave />
       {tab === 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Ouvrir mon profil')} onPress={() => setTab('profile')} style={[styles.logo, styles.homeHeaderAvatar]}>{user?.avatar_url ? <Image source={{ uri: user.avatar_url }} style={styles.homeHeaderAvatarImage} resizeMode="cover" /> : <><LinearGradient colors={brandGradientLight} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeHeaderAvatarCore}><CampusIcon name="profile" size={29} color={C.blue} /></LinearGradient><LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeHeaderAvatarInitials}><Text style={styles.homeHeaderAvatarInitialsText}>{profileInitials}</Text></LinearGradient></>}</TouchableOpacity> : <Image source={require('../assets/campusflow-icon.png')} style={styles.topbarLogo} resizeMode='contain' accessibilityLabel='CampusFlow' />}
+      <View style={styles.topbarSeparator} />
       <View style={{ flex: 1, minWidth: 0 }}><Text style={[styles.brand, styles.homeBrand]} numberOfLines={2}>{tab === 'home' ? `${t(language, 'Bonjour,')} ${user?.name || ''} 👋` : 'CampusFlow'}</Text><Text style={[styles.brandSub, styles.homeBrandSub]} numberOfLines={1}>{tab === 'home' ? school?.name || t(language, 'Espace famille') : t(language, 'ESPACE FAMILLE')}</Text></View>
       {!showSettings && tab === 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} style={[styles.menuButton, styles.homeMenuButton]} onPress={() => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage('messages'); }}><CampusIcon name="bell" size={22} color={C.white}/>{unreadMessagesCount > 0 ? <View style={styles.menuBadge}><Text style={styles.menuBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text></View> : null}</TouchableOpacity> : null}
       {!showSettings ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Ouvrir le menu')} style={[styles.menuButton, styles.homeMenuButton]} onPress={() => setMenuOpen(true)}>
         <CampusIcon name="menu" size={24} color={C.white} />
       </TouchableOpacity> : null}
-    </View> : null}
+    </LinearGradient> : null}
 
     {showSettings || !serverUrl ? <SettingsScreen draft={urlDraft} setDraft={setUrlDraft} error={loginError} save={saveServerUrl} forget={serverUrl ? forgetAddress : undefined} back={serverUrl ? () => setShowSettings(false) : undefined} />
       : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} />
@@ -509,17 +515,17 @@ function MobileAppShell() {
               {tab === 'school' && <SchoolScreen page={schoolPage} setPage={setSchoolPage} openStudents={() => setTab('students')} timetable={timetable} messages={messages} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={monthKey} />}
                             {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
             </ScrollView>}
-            {!portalOpen ? <View style={styles.bottomNav}>{([
-              { key: 'home', icon: 'home', label: 'Accueil' },
-              { key: 'students', icon: 'children', label: 'Enfants' },
-              { key: 'school', icon: 'school', label: 'Vie scolaire' },
-              { key: 'messages', icon: 'message', label: 'Messages' },
-              { key: 'profile', icon: 'profile', label: 'Profil' },
-            ] as const).map(item => {
-              const active = item.key === 'messages' ? tab === 'school' && schoolPage === 'messages' : item.key === 'school' ? tab === 'school' && schoolPage !== 'messages' : tab === item.key;
-              return <TouchableOpacity key={item.key} accessibilityRole="tab" accessibilityLabel={t(language, item.label)} accessibilityState={{ selected: active }} style={[styles.navItem, active && styles.navItemActive]} onPress={() => { if (item.key === 'school') { setTab('school'); setSchoolPage('home'); setSchoolPageOpenedFromHome(false); setMenuOpen(false); setPortalOpen(false); } else navigateFromMenu(item.key); }}><View style={[styles.navIconWrap, active && styles.navIconWrapActive]}><CampusIcon name={item.icon} size={22} color={active ? C.blue : '#8290A4'} />{item.key === 'messages' && unreadMessagesCount > 0 ? <View style={styles.navBadge}><Text style={styles.navBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text></View> : null}</View><Text style={[styles.navLabel, active && styles.navLabelActive]} numberOfLines={1}>{t(language, item.label)}</Text></TouchableOpacity>;
-            })}</View> : null}
+            {!portalOpen ? <BottomNavigation activeTab={activeMenuDestination} onTabPress={navigateFromMenu} unreadMessages={unreadMessagesCount} /> : null}
           </>}
     </>}
   </SafeAreaView></SafeAreaProvider>;
+}
+
+function BrandHeaderWave() {
+  return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <Svg width="100%" height="100%" viewBox="0 0 400 82" preserveAspectRatio="none">
+      <Path d="M0 51C72 35 110 45 172 58c73 15 121-26 228-20v44H0V51Z" fill="#FFFFFF" fillOpacity={0.09}/>
+      <Path d="M0 63c90-20 131 19 203 13 76-6 121-31 197-18v24H0V63Z" fill="#9ED0FF" fillOpacity={0.16}/>
+    </Svg>
+  </View>;
 }
