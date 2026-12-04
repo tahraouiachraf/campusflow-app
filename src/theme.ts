@@ -5,7 +5,10 @@ export const C = {
   blue: '#0753C8',
   blueDark: '#0043B8',
   navActive: '#EAF2FF',
+  navActiveDark: '#243B5B',
+  navSelectedDark: '#6FAAFF',
   navInactive: '#465775',
+  navDarkIcon: '#B7C7DD',
   navBorder: '#E7EDF7',
   dark: '#0F2342',
   text: '#25364E',
@@ -18,11 +21,39 @@ export const C = {
 };
 
 // Shared geometry keeps the menu, screens, and navigation visually aligned.
-export const spacing = { page: 18, card: 18, section: 14 } as const;
+export const spacing = { page: 16, card: 16, section: 24, item: 12 } as const;
 export const radii = { card: 20, control: 14, navTop: 26 } as const;
 
 export const brandGradient = ['#1688EB', '#0753C8', '#0642A8'] as const;
 export const brandGradientLight = ['#EAF4FF', '#D7E9FF'] as const;
+
+const homeWelcomePalettes = {
+  light: {
+    darkMode: false,
+    gradient: brandGradientLight,
+    title: '#0F2342', description: '#526783', border: '#FFFFFF', accent: '#0753C8',
+    decoration: 'rgba(255,255,255,0.38)', decorationSecondary: 'rgba(255,255,255,0.24)',
+    illustration: { page: '#FFFFFF', pageShade: '#D7E9FF', pageLine: '#8BAED8', cover: '#0753C8', coverDark: '#0642A8', cap: '#0753C8', capLight: '#1688EB', capDark: '#0642A8', tassel: '#F2B84B', detail: '#3B82D4', glow: '#FFFFFF' },
+  },
+  dark: {
+    darkMode: true,
+    gradient: ['#142B49', '#1B3D68'] as const,
+    title: '#F1F5F9', description: '#B4C7E0', border: '#29486D', accent: '#60A5FA',
+    decoration: 'rgba(96,165,250,0.15)', decorationSecondary: 'rgba(96,165,250,0.09)',
+    illustration: { page: '#E8F1FC', pageShade: '#AFC8E8', pageLine: '#6C8DB7', cover: '#2E70B7', coverDark: '#1B4E86', cap: '#276CB2', capLight: '#60A5FA', capDark: '#173D6C', tassel: '#F2C46D', detail: '#8FC2FF', glow: '#83B9F5' },
+  },
+} as const;
+
+/** Shared theme tokens for the welcome banner and its matching vector artwork. */
+export function getHomeWelcomePalette() {
+  return activeDarkTheme ? homeWelcomePalettes.dark : homeWelcomePalettes.light;
+}
+
+export function getLoadingPalette() {
+  return activeDarkTheme
+    ? { skeleton: '#26364C', reflection: '#384C66', surface: '#192538', border: '#2B3B51' }
+    : { skeleton: '#E3EAF4', reflection: '#F4F7FC', surface: '#FFFFFF', border: '#E2EAF5' };
+}
 
 // One native sans-serif family across screens; sizes below define the shared type scale.
 export const typography = {
@@ -153,10 +184,10 @@ const lightStyles = StyleSheet.create({
   homeHeroButton: { alignSelf: 'flex-start', flexDirection: 'row', gap: 3, alignItems: 'center', backgroundColor: '#FFFFFF', minHeight: 38, paddingHorizontal: 13, borderRadius: 11, marginTop: 13 },
   homeHeroButtonText: { color: C.blue, fontSize: 11, fontWeight: '800' },
   homeHeroArt: { width: 104, height: 128, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
-  homeSectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13, marginTop: 2 },
-  homeSectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  homeSectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 13, marginTop: 2 },
+  homeSectionHeading: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   homeSectionIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  homeSectionTitle: { color: C.dark, fontSize: 18, lineHeight: 23, fontWeight: '800' },
+  homeSectionTitle: { flexShrink: 1, color: C.dark, fontSize: 18, lineHeight: 23, fontWeight: '800' },
   homeSectionMeta: { color: C.muted, fontSize: 11 },
   homeTileGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 15, marginBottom: 23 },
   homeTile: { width: '23%', minWidth: 68, alignItems: 'center', gap: 7, paddingVertical: 4 },
@@ -170,8 +201,9 @@ const lightStyles = StyleSheet.create({
   homeScheduleIcon: { width: 43, height: 43, borderRadius: 14, backgroundColor: '#E5F5F4', alignItems: 'center', justifyContent: 'center' },
   homeScheduleTitle: { color: C.dark, fontSize: 13, fontWeight: '800' },
   homeScheduleText: { color: C.muted, fontSize: 11, marginTop: 4 },
-  homeWelcomeCard: { minHeight: 158, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', paddingHorizontal: 17, paddingVertical: 14, borderRadius: 23, backgroundColor: '#EAF4FF', borderWidth: 1, borderColor: '#FFFFFF', marginTop: 8, marginBottom: 25, ...cardShadow },
+  homeWelcomeCard: { minHeight: 158, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', paddingHorizontal: 16, paddingVertical: 14, borderRadius: 20, backgroundColor: '#EAF4FF', borderWidth: 1, borderColor: '#FFFFFF', marginTop: 0, marginBottom: 24, ...cardShadow },
   homeWelcomeCardCompact: { minHeight: 136, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 19 },
+  homeWelcomeCardDark: { shadowColor: '#07182D', shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 3 },
   homeWelcomeCopy: { flex: 1, minWidth: 0, zIndex: 1 },
   homeWelcomeTitle: { color: C.dark, fontSize: 18, lineHeight: 23, fontWeight: '900', maxWidth: 235 },
   homeWelcomeTitleCompact: { fontSize: 15, lineHeight: 19, maxWidth: 195 },
@@ -179,26 +211,22 @@ const lightStyles = StyleSheet.create({
   homeWelcomeDescriptionCompact: { fontSize: 10, lineHeight: 14, maxWidth: 195 },
   homeWelcomeArt: { width: 122, height: 128, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   homeWelcomeArtCompact: { width: 92, height: 94, marginLeft: 1 },
-  homeQuickCardContainer: { width: '31.5%' },
-  homeQuickCardContainerExpanded: { width: '48%' },
-  homeQuickCardExpanded: { minHeight: 104 },
-  homeQuickIconExpanded: { width: 48, height: 48 },
-  homeQuickLabelExpanded: { fontSize: 12, lineHeight: 16 },
+  homeQuickCardContainer: { minWidth: 0 },
   homeWelcomeCircle: { position: 'absolute', width: 160, height: 160, borderRadius: 80, right: -30, top: -62, backgroundColor: 'rgba(255,255,255,0.42)' },
   homeWelcomeCircleSecondary: { position: 'absolute', width: 96, height: 96, borderRadius: 48, right: 60, bottom: -58, backgroundColor: 'rgba(255,255,255,0.28)' },
   homeWelcomeAccent: { width: 36, height: 4, borderRadius: 2, backgroundColor: C.blue, marginTop: 8 },
   homeSectionCopy: { flex: 1, minWidth: 0 },
-  homeQuickRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, marginBottom: 11 },
+  homeQuickRow: { width: '100%', flexDirection: 'row', alignItems: 'stretch', marginBottom: 12 },
   homeClassDivider: { width: 1, height: 36, backgroundColor: C.border },
   homeEmptyIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
   homeSectionSubtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
-  homeQuickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 0, rowGap: 11, marginBottom: 27 },
-  homeQuickCard: { width: '100%', minHeight: 110, paddingHorizontal: 6, paddingVertical: 11, alignItems: 'center', justifyContent: 'center', borderRadius: 19, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
+  homeQuickGrid: { width: '100%', marginBottom: 24 },
+  homeQuickCard: { width: '100%', height: 116, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 18, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
   homeQuickIcon: { width: 52, height: 52, borderRadius: 17, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   homeQuickLabel: { color: C.dark, fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center', maxWidth: '100%' },
   homeQuickBadge: { position: 'absolute', right: -4, top: -4, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3, backgroundColor: '#E53E3E', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.white },
   homeQuickBadgeText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900' },
-  homeSeeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  homeSeeAll: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: 2 },
   homeSeeAllText: { color: C.blue, fontSize: 11, fontWeight: '800' },
   homeClassList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 18, paddingHorizontal: 13, overflow: 'hidden', ...cardShadow },
   homeClassRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#EDF1F6', paddingVertical: 10 },
@@ -394,6 +422,11 @@ const lightStyles = StyleSheet.create({
     maxWidth: '92%',
     height: 84,
   },
+  loginDarkBrand: { width: '100%', minHeight: 82, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
+  loginDarkBrandIcon: { width: 58, height: 58, borderRadius: 17 },
+  loginDarkBrandText: { fontSize: 26, lineHeight: 34, fontWeight: '900', letterSpacing: -0.7, flexShrink: 1 },
+  loginDarkBrandCampus: { color: C.white },
+  loginDarkBrandFlow: { color: '#1688EB' },
 
   loginBrandSub: {
     color: '#16365E',
@@ -477,12 +510,12 @@ const lightStyles = StyleSheet.create({
   },
 
   loginField: {
-    minHeight: 52,
+    minHeight: 56,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: C.border,
+    borderColor: '#D5E0EE',
     backgroundColor: '#FBFDFF',
     paddingHorizontal: 14,
   },
@@ -515,7 +548,7 @@ const lightStyles = StyleSheet.create({
 
   loginButton: {
     width: '100%',
-    minHeight: 60,
+    minHeight: 64,
     borderRadius: 17,
     marginTop: 5,
     ...Platform.select({
@@ -526,7 +559,7 @@ const lightStyles = StyleSheet.create({
   },
 
   loginButtonGradient: {
-    minHeight: 60,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -575,6 +608,7 @@ const lightStyles = StyleSheet.create({
     marginTop: 22,
     marginBottom: 5,
   },
+  loginIllustrationDark: { opacity: 0.88 },
 
 
   loginBrandIcon: { width: 64, height: 64, borderRadius: 21, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
@@ -653,21 +687,108 @@ export function setThemeMode(dark: boolean) {
   activeDarkTheme = dark;
 }
 
+function darkPastelSurface(hex: string) {
+  const match = /^#([0-9A-F]{6})$/i.exec(hex);
+  if (!match) return hex;
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(match[1].slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), lightness = (max + min) / 2;
+  if (lightness < 0.68) return hex;
+  const delta = max - min;
+  let hue = 0;
+  const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
+  if (delta !== 0) {
+    if (max === r) hue = ((g - b) / delta) % 6;
+    else if (max === g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+  const darkLightness = 0.22;
+  const chroma = (1 - Math.abs(2 * darkLightness - 1)) * Math.min(Math.max(saturation, 0.24), 0.58);
+  const section = hue / 60;
+  const x = chroma * (1 - Math.abs((section % 2) - 1));
+  const rgb = section < 1 ? [chroma, x, 0] : section < 2 ? [x, chroma, 0] : section < 3 ? [0, chroma, x] : section < 4 ? [0, x, chroma] : section < 5 ? [x, 0, chroma] : [chroma, 0, x];
+  const m = darkLightness - chroma / 2;
+  return `#${rgb.map(value => Math.round((value + m) * 255).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+/** Resolve feature icon colors against the globally selected palette. */
+export function resolveIconColor(color: string) {
+  if (!activeDarkTheme) return color;
+  const normalized = color.toUpperCase();
+  const known: Record<string, string> = {
+    '#0753C8': '#6FAAFF', '#0043B8': '#75AFFF', '#1264D8': '#75AFFF', '#1479C9': '#69B6F2', '#1688EB': '#70C2FF',
+    '#E23D52': '#FF8795', '#DC2626': '#FF8282', '#C44955': '#FF8795', '#B3414D': '#FF929B',
+    '#18A66A': '#5CDB9E', '#16A34A': '#59D995', '#258A62': '#69D8A5', '#EE851B': '#FFB35B',
+    '#BC8B22': '#F3C66A', '#087EA4': '#59CDE1', '#3C63D8': '#91A8FF', '#375889': '#AFC8EE', '#536F99': '#AFC8EE',
+    '#465775': C.navDarkIcon, '#64748B': '#AAB8CB', '#718096': '#AAB8CB', '#8A98AB': '#AAB8CB',
+  };
+  if (known[normalized]) return known[normalized];
+  if (normalized === '#FFFFFF' || normalized === '#FFF') return color;
+  const match = /^#([0-9A-F]{6})$/i.exec(normalized);
+  if (!match) return color;
+  const channels = [0, 2, 4].map(i => parseInt(match[1].slice(i, i + 2), 16) / 255);
+  const max = Math.max(...channels), min = Math.min(...channels);
+  if ((max + min) / 2 > 0.58) return color;
+  const factor = 0.68 / Math.max(max, 0.01);
+  return `#${channels.map(value => Math.round(Math.min(1, value * factor) * 255).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+/** Darken pastel icon backplates while preserving their functional hue. */
+export function resolveIconBackground(color: string) {
+  if (!activeDarkTheme) return color;
+  const known: Record<string, string> = {
+    '#EAF2FF': '#213754', '#E7F1FD': '#213754', '#EDF2FF': '#263653', '#EAF4FF': '#213754',
+    '#FFF0F1': '#452A34', '#E8F8EF': '#1D3A30', '#E6F5EE': '#1D3A30', '#FFF4E8': '#45372A',
+    '#E9F6FF': '#1F394B', '#E7F8FC': '#1D3A43', '#EDF3FA': '#293647',
+    '#DDF6FF': '#1D3A43',
+  };
+  return known[color.toUpperCase()] ?? darkPastelSurface(color);
+}
+
 const colorMap: Record<string, string> = {
-  '#FFFFFF': '#1B2638', '#FFF': '#1B2638',
+  '#FFFFFF': '#1B2638', '#FFF': '#1B2638', '#FBFDFF': '#1B2638', '#F8FCFF': '#1B2638',
   '#F3F7FC': '#101827', '#F5F8FD': '#101827', '#F7FAFE': '#101827', '#F7FAFF': '#101827', '#F5F9FF': '#202E43',
   '#E2EAF5': '#334155', '#E7EDF7': '#334155', '#EAF0F6': '#334155', '#EDF1F6': '#334155', '#EDF4FC': '#202E43', '#EAF2FF': '#243B5B',
-  '#0F2342': '#F1F5FB', '#25364E': '#D6E0EE', '#64748B': '#AAB8CB', '#465775': '#AAB8CB', '#253750': '#D6E0EE', '#24364E': '#D6E0EE',
+  '#0F2342': '#F1F5FB', '#0B2149': '#F1F5FB', '#16365E': '#D6E0EE', '#25364E': '#D6E0EE', '#64748B': '#AAB8CB', '#8493A8': '#AAB8CB', '#465775': '#AAB8CB', '#253750': '#D6E0EE', '#24364E': '#D6E0EE', '#4E6480': '#AAB8CB', '#59769E': '#AAB8CB', '#687A92': '#AAB8CB',
 };
 
 function darkenStyle(style: Record<string, unknown>) {
   const result = { ...style } as Record<string, unknown>;
   for (const key of ['backgroundColor', 'borderColor', 'borderTopColor', 'borderBottomColor', 'color']) {
     const value = result[key];
-    if (typeof value === 'string' && colorMap[value.toUpperCase()]) result[key] = colorMap[value.toUpperCase()];
+    if (typeof value !== 'string') continue;
+    const normalized = value.toUpperCase();
+    if (colorMap[normalized]) {
+      result[key] = key === 'backgroundColor' ? resolveIconBackground(colorMap[normalized]) : colorMap[normalized];
+      continue;
+    }
+    const match = /^#([0-9A-F]{6})$/i.exec(value);
+    if (!match) continue;
+    const hex = match[1];
+    const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+    const max = Math.max(...channels);
+    const min = Math.min(...channels);
+    const luminance = channels.reduce((sum, channel) => sum + channel, 0) / 3;
+    const saturation = max === 0 ? 0 : (max - min) / max;
+    if (key === 'backgroundColor' && luminance > 0.93 && saturation < 0.12) result[key] = '#1B2638';
+    else if (key === 'backgroundColor' && luminance > 0.58) result[key] = darkPastelSurface(value);
+    else if (['borderColor', 'borderTopColor', 'borderBottomColor'].includes(key) && luminance > 0.52 && saturation < 0.2) result[key] = '#334155';
+    else if (key === 'color' && luminance < 0.42 && saturation < 0.22) result[key] = '#D6E0EE';
   }
-  if (result.backgroundColor === 'white') result.backgroundColor = '#1B2638';
   return result;
+}
+
+export function makeThemeStyleSheet<T extends Record<string, unknown>>(light: T) {
+  const dark = StyleSheet.create(Object.fromEntries(Object.keys(light).map(key => [
+    key,
+    darkenStyle(StyleSheet.flatten(light[key as keyof T] as never) as Record<string, unknown>),
+  ])) as Record<keyof T, object>);
+  return new Proxy(light, {
+    get(target, property: string | symbol) {
+      return Reflect.get(activeDarkTheme ? dark : target, property);
+    },
+  });
 }
 
 const darkStyles = StyleSheet.create(Object.fromEntries(Object.keys(lightStyles).map(key => [

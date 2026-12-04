@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
@@ -16,17 +16,17 @@ const items: { key: BottomTab; label: string; icon: CampusIconName }[] = [
   { key: 'profile', label: 'Profil', icon: 'profile' },
 ];
 
-export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0 }: {
+export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, darkMode = false }: {
   activeTab: BottomTab;
   onTabPress: (tab: BottomTab) => void;
   unreadMessages?: number;
+  darkMode?: boolean;
 }) {
   const language = useLanguage();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const iconColor = darkMode ? C.navDarkIcon : C.navInactive;
   const indicatorProgress = useRef(new Animated.Value(1)).current;
-  const iconSize = width < 350 ? 26 : width > 430 ? 28 : 27;
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -41,11 +41,16 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0 }: 
       indicatorProgress.setValue(1);
       return;
     }
-    indicatorProgress.setValue(0.35);
-    Animated.spring(indicatorProgress, { toValue: 1, useNativeDriver: true, stiffness: 250, damping: 23, mass: 0.7 }).start();
+    indicatorProgress.setValue(0.78);
+    Animated.timing(indicatorProgress, {
+      toValue: 1,
+      duration: 190,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
   }, [activeTab, indicatorProgress, reduceMotion]);
 
-  return <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+  return <View style={[styles.container, darkMode && styles.containerDark, { paddingBottom: insets.bottom > 0 ? insets.bottom : 6 }]}>
     <View style={styles.row}>
       {items.map(item => {
         const active = activeTab === item.key;
@@ -54,19 +59,26 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0 }: 
           accessibilityRole="tab"
           accessibilityLabel={t(language, item.label)}
           accessibilityState={{ selected: active }}
-          activeOpacity={0.74}
+            activeOpacity={0.82}
           hitSlop={4}
           onPress={() => onTabPress(item.key)}
           style={styles.tab}
         >
-          {active ? <Animated.View pointerEvents="none" style={[styles.activeIndicator, { opacity: indicatorProgress, transform: [{ scale: indicatorProgress }] }]} /> : null}
+          {active ? <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.activeIndicator,
+              darkMode && styles.activeIndicatorDark,
+              { opacity: indicatorProgress, transform: [{ scale: indicatorProgress }] },
+            ]}
+          /> : null}
           <View style={styles.iconBox}>
-            <CampusIcon name={item.icon} active={active} size={iconSize} color={active ? C.blue : C.navInactive} />
-            {item.key === 'messages' && unreadMessages > 0 ? <View style={styles.badge}>
+            <CampusIcon name={item.icon} size={26} color={active ? C.blue : iconColor} />
+            {item.key === 'messages' && unreadMessages > 0 ? <View style={[styles.badge, darkMode && styles.badgeDark]}>
               <Text style={styles.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text>
             </View> : null}
           </View>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, active && styles.labelActive]}>{t(language, item.label)}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, darkMode && styles.labelDark, active && styles.labelActive, active && darkMode && styles.labelActiveDark]}>{t(language, item.label)}</Text>
         </TouchableOpacity>;
       })}
     </View>
@@ -82,8 +94,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radii.navTop,
     borderTopWidth: 1,
     borderColor: C.navBorder,
-    paddingTop: 9,
-    paddingHorizontal: 8,
+    paddingTop: 6,
+    paddingHorizontal: 6,
     zIndex: 20,
     ...Platform.select({
       ios: { shadowColor: '#163B75', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.08, shadowRadius: 16 },
@@ -91,13 +103,18 @@ const styles = StyleSheet.create({
       default: {},
     }),
   },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
-  tab: { flex: 1, flexBasis: '20%', minWidth: 0, minHeight: 70, alignItems: 'center', justifyContent: 'center', paddingVertical: 7, paddingHorizontal: 2, borderRadius: 19 },
-  activeIndicator: { ...StyleSheet.absoluteFillObject, borderRadius: 19, backgroundColor: C.navActive },
-  iconBox: { width: 38, height: 33, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  label: { maxWidth: '100%', color: C.navInactive, fontSize: 11, lineHeight: 15, fontWeight: '500', textAlign: 'center' },
-  labelActive: { color: C.blueDark, fontWeight: '800' },
+  row: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-between', gap: 0 },
+  tab: { position: 'relative', flex: 1, minWidth: 0, minHeight: 58, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 1, overflow: 'visible' },
+  activeIndicator: { ...StyleSheet.absoluteFillObject, borderRadius: 16, backgroundColor: C.navActive },
+  activeIndicatorDark: { backgroundColor: C.navActiveDark },
+  containerDark: { backgroundColor: '#111C2B', borderColor: '#334155' },
+  iconBox: { width: '100%', height: 30, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  label: { width: '100%', color: C.navInactive, fontSize: 10.5, lineHeight: 13, fontWeight: '500', textAlign: 'center', includeFontPadding: false },
+  labelDark: { color: '#AAB8CB' },
+  labelActive: { color: C.blue, fontWeight: '600' },
+  labelActiveDark: { color: C.navSelectedDark },
   badge: { position: 'absolute', top: -4, right: -5, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, backgroundColor: C.danger, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
+  badgeDark: { borderColor: '#111C2B' },
   badgeText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900' },
 });
 

@@ -14,7 +14,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { ApiError, apiRequest } from './api';
 import type { ApiSchool, ApiStudent } from './api';
-import { brandGradient, brandGradientLight, C, styles } from './theme';
+import { C, setThemeMode, styles } from './theme';
 import { currentSchoolMonth, errorMessage, monthDates, tabLabel, tabTitle } from './utils';
 import type { AttendanceItem, GradeItem, LoginResult, MessageItem, Pagination, SchoolPage, StudentFinance, Tab, TimetableItem, TransportItem, UserProfile } from './types';
 import { SettingsScreen, LoginScreen } from './screens/AuthenticationScreen';
@@ -62,6 +62,7 @@ function MobileAppShell() {
   const setLanguage = useSetLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  setThemeMode(darkMode);
 
   useEffect(() => {
     let alive = true;
@@ -509,15 +510,15 @@ function MobileAppShell() {
     if (destination === 'profile') setTab('profile');
   };
 
-  return <SafeAreaProvider><SafeAreaView style={[styles.root, darkMode && menuOpen && { backgroundColor: '#101827' }]} edges={safeAreaEdges}>
-    <StatusBar style={darkMode && menuOpen ? "light" : "dark"} />
+  return <SafeAreaProvider><SafeAreaView style={styles.root} edges={safeAreaEdges}>
+    <StatusBar style={darkMode ? "light" : "dark"} />
     {token && menuOpen && !portalOpen && !showSettings ? <MenuScreen name={user?.name || ''} schoolName={school?.name || ''} avatarUrl={user?.avatar_url} activeDestination={activeMenuDestination} unreadCount={unreadMessagesCount} darkMode={darkMode} onToggleDarkMode={toggleDarkMode} language={language} changeLanguage={setLanguage} close={() => setMenuOpen(false)} navigate={navigateFromMenu} logout={() => { void logout(); }} /> : <AppLayout
-      header={token ? <AppHeader schoolName={school?.name || ''} yearName={year?.name || ''} unreadMessages={unreadMessagesCount} showActions={!showSettings} onMenu={() => setMenuOpen(true)} onMessages={() => navigateFromMenu('messages')} /> : null}
-      navigation={token && !portalOpen && !showSettings ? <BottomNavigation activeTab={activeMenuDestination} onTabPress={navigateFromMenu} unreadMessages={unreadMessagesCount} /> : null}
+      header={token ? <AppHeader schoolName={school?.name || ''} yearName={year?.name || ''} unreadMessages={unreadMessagesCount} showActions={!showSettings} darkMode={darkMode} onMenu={() => setMenuOpen(true)} onMessages={() => navigateFromMenu('messages')} /> : null}
+      navigation={token && !portalOpen && !showSettings ? <BottomNavigation activeTab={activeMenuDestination} onTabPress={navigateFromMenu} unreadMessages={unreadMessagesCount} darkMode={darkMode} /> : null}
     >
 
     {showSettings || !serverUrl ? <SettingsScreen draft={urlDraft} setDraft={setUrlDraft} error={loginError} save={saveServerUrl} forget={serverUrl ? forgetAddress : undefined} back={serverUrl ? () => setShowSettings(false) : undefined} />
-      : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} />
+      : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} darkMode={darkMode} />
         : portalOpen ? <View style={styles.portalWrap}><TouchableOpacity style={styles.portalBack} onPress={() => setPortalOpen(false)}><Text style={styles.portalBackText}>‹  Retour à l’application</Text></TouchableOpacity><WebView key={serverUrl} source={{ uri: serverUrl }} startInLoadingState renderLoading={() => <View style={styles.loading}><ActivityIndicator color={C.green} /></View>} /> </View>
           : <>
             <View style={[styles.screenHeader, compact && { paddingHorizontal: 12 }, tab === 'home' && { display: 'none' }]}>{tab !== 'home' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Retour à l’écran précédent')} style={styles.roundButton} onPress={() => { if (tab === 'school' && schoolPage !== 'home') { if (schoolPageOpenedFromHome) setTab('home'); else setSchoolPage('home'); setSchoolPageOpenedFromHome(false); } else if (tab === 'students' && studentPage === 'finance') setStudentPage('list'); else setTab('home'); }}><CampusIcon name="back" size={20} color={C.blue}/></TouchableOpacity> : null}<View style={{ flex: 1, minWidth: 0 }}><Text style={styles.pageTitle} numberOfLines={2}>{tab === 'students' && studentPage === 'finance' ? t(language,'Dossier financier') : tabTitle(tab, schoolPage)}</Text></View></View>
@@ -529,7 +530,7 @@ function MobileAppShell() {
                 ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} loading={studentFinanceLoading} receiptBusy={receiptBusy} onSaveReceipt={payment => handlePaymentReceipt(payment, 'save')} onShareReceipt={payment => handlePaymentReceipt(payment, 'share')} />
                 : <StudentsScreen rows={students} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPagination && studentPagination.current_page < studentPagination.last_page)} loadMore={loadMoreStudents} total={studentPagination?.total ?? 0} selected={selectedStudent?.enrollment_id ?? ''} select={student => { setSelectedStudent(student); setStudentPage('list'); }} openFinance={() => setStudentPage('finance')} finance={studentFinance} />)}
               {tab === 'school' && <SchoolScreen page={schoolPage} loading={schoolDataLoading || studentFinanceLoading} setPage={setSchoolPage} openStudents={() => setTab('students')} timetable={timetable} messages={messages} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={monthKey} />}
-                            {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
+                            {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} darkMode={darkMode} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
             </ScrollView>}
           </>}
     </AppLayout>}

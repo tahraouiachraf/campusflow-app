@@ -12,13 +12,14 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text, useLanguage, t } from '../i18n';
 import type { UserProfile } from '../types';
-import { brandGradient, C, radii, spacing } from '../theme';
+import { brandGradient, C, makeThemeStyleSheet, radii, spacing } from '../theme';
 import { initials } from '../utils';
 import { CampusIcon } from '../components/CampusIcon';
 
 type Props = {
     user: UserProfile;
     schoolName: string;
+    darkMode?: boolean;
     currentPassword: string;
     setCurrentPassword: (value: string) => void;
     newPassword: string;
@@ -494,7 +495,7 @@ function PasswordField({
    DESIGN SYSTEM — IDENTIQUE AU MENU CAMPUSFLOW
 ====================================================== */
 
-const s = StyleSheet.create({
+const s = makeThemeStyleSheet(StyleSheet.create({
 
     root: {
         width: '100%',
@@ -887,4 +888,4 @@ const s = StyleSheet.create({
         marginTop: 22,
     },
 
-});
+}));

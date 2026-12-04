@@ -16,8 +16,9 @@ import { Text, useLanguage, t } from '../i18n';
 
 import {
     brandGradient,
-    brandGradientLight,
     C,
+    getHomeWelcomePalette,
+    resolveIconBackground,
     styles,
 } from '../theme';
 
@@ -105,13 +106,13 @@ function ShortcutCard({
     item,
     label,
     index,
-    expanded,
+    cardWidth,
     reducedMotion,
 }: {
     item: Shortcut;
     label: string;
     index: number;
-    expanded: boolean;
+    cardWidth: number;
     reducedMotion: boolean;
 }) {
     const scale = useRef(new Animated.Value(1)).current;
@@ -155,6 +156,9 @@ function ShortcutCard({
             style={[
                 styles.homeQuickCardContainer,
                 {
+                    width: cardWidth,
+                    flexGrow: 0,
+                    flexShrink: 0,
                     transform: [
                         { translateY },
                         { scale },
@@ -166,19 +170,17 @@ function ShortcutCard({
                 accessibilityRole="button"
                 accessibilityLabel={label}
                 onPress={item.action}
-                onPressIn={() => animateScale(0.96)}
+                onPressIn={() => animateScale(0.97)}
                 onPressOut={() => animateScale(1)}
                 style={[
                     styles.homeQuickCard,
-                    expanded && styles.homeQuickCardExpanded,
                 ]}
             >
                 <View
                     style={[
                         styles.homeQuickIcon,
-                        expanded && styles.homeQuickIconExpanded,
                         {
-                            backgroundColor: item.background,
+                            backgroundColor: resolveIconBackground(item.background),
                         },
                     ]}
                 >
@@ -190,10 +192,8 @@ function ShortcutCard({
                 </View>
 
                 <Text
-                    style={[
-                        styles.homeQuickLabel,
-                        expanded && styles.homeQuickLabelExpanded,
-                    ]}
+                    numberOfLines={2}
+                    style={styles.homeQuickLabel}
                 >
                     {label}
                 </Text>
@@ -230,6 +230,7 @@ export function HomeScreen({
     const { width } = useWindowDimensions();
 
     const compactHero = width < 360;
+    const welcomePalette = getHomeWelcomePalette();
     const reducedMotion = useReduceMotion();
 
     const heroTranslate = useRef(new Animated.Value(0)).current;
@@ -335,11 +336,13 @@ export function HomeScreen({
 
     /* =====================================================
        RESPONSIVE GRID
-       Without transport: 3 + 3 + 2
-       With transport:    3 + 3 + 3
+       Standard screens use 3 fixed-width columns; compact screens use 2.
     ===================================================== */
 
-    const columns = width < 320 ? 2 : 3;
+    const columns = width <= 360 ? 2 : 3;
+    const gap = 12;
+    const [gridWidth, setGridWidth] = useState(() => Math.max(0, Math.min(width - 32, 1088)));
+    const cardWidth = gridWidth > 0 ? (gridWidth - gap * (columns - 1)) / columns : 0;
     const shortcutRows: Shortcut[][] = [];
 
     for (let i = 0; i < shortcuts.length; i += columns) {
@@ -358,28 +361,31 @@ export function HomeScreen({
                 }}
             >
                 <LinearGradient
-                    colors={brandGradientLight}
+                    colors={[...welcomePalette.gradient]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={[
                         styles.homeWelcomeCard,
                         compactHero && styles.homeWelcomeCardCompact,
+                        welcomePalette.darkMode && styles.homeWelcomeCardDark,
+                        { backgroundColor: welcomePalette.gradient[0], borderColor: welcomePalette.border },
                     ]}
                 >
                     <View
                         pointerEvents="none"
-                        style={styles.homeWelcomeCircle}
+                        style={[styles.homeWelcomeCircle, { backgroundColor: welcomePalette.decoration }]}
                     />
 
                     <View
                         pointerEvents="none"
-                        style={styles.homeWelcomeCircleSecondary}
+                        style={[styles.homeWelcomeCircleSecondary, { backgroundColor: welcomePalette.decorationSecondary }]}
                     />
 
                     <View style={styles.homeWelcomeCopy}>
                         <Text
                             style={[
                                 styles.homeWelcomeTitle,
+                                { color: welcomePalette.title },
                                 compactHero &&
                                     styles.homeWelcomeTitleCompact,
                             ]}
@@ -390,11 +396,12 @@ export function HomeScreen({
                             )}
                         </Text>
 
-                        <View style={styles.homeWelcomeAccent} />
+                        <View style={[styles.homeWelcomeAccent, { backgroundColor: welcomePalette.accent }]} />
 
                         <Text
                             style={[
                                 styles.homeWelcomeDescription,
+                                { color: welcomePalette.description },
                                 compactHero &&
                                     styles.homeWelcomeDescriptionCompact,
                             ]}
@@ -454,11 +461,14 @@ export function HomeScreen({
                 QUICK ACCESS GRID
             ============================================ */}
 
-            <View style={styles.homeQuickGrid}>
+            <View
+                style={styles.homeQuickGrid}
+                onLayout={event => setGridWidth(event.nativeEvent.layout.width)}
+            >
                 {shortcutRows.map((row, rowIndex) => (
                     <View
                         key={`row-${rowIndex}`}
-                        style={styles.homeQuickRow}
+                        style={[styles.homeQuickRow, { columnGap: gap }]}
                     >
                         {row.map((item, itemIndex) => (
                             <ShortcutCard
@@ -466,7 +476,7 @@ export function HomeScreen({
                                 item={item}
                                 label={t(language, item.label)}
                                 index={rowIndex * columns + itemIndex}
-                                expanded={row.length < columns}
+                                cardWidth={cardWidth}
                                 reducedMotion={reducedMotion}
                             />
                         ))}
@@ -587,9 +597,8 @@ export function HomeScreen({
                     ))}
                 </View>
             ) : loading ? (
-                <View style={[styles.homeClassList, { padding: 16, gap: 16 }]}>
-                    <SkeletonBlock width="42%" height={13} />
-                    <SkeletonRows count={2} leading />
+                <View style={styles.homeClassList}>
+                    <SkeletonRows count={2} variant="course" />
                 </View>
             ) : (
                 <View style={styles.homeEmptyClasses}>

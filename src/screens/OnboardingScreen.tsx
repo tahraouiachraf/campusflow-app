@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { CampusIcon } from '../components/CampusIcon';
 import { Text, t, useLanguage } from '../i18n';
-import { C, typography } from '../theme';
+import { C, resolveIconBackground, typography } from '../theme';
 
 const slides = [
     { icon: 'school' as const, title: 'Bienvenue sur CampusFlow', description: 'Retrouvez les informations de votre école et de votre famille dans une seule application.', label: 'Votre espace scolaire' },
@@ -41,7 +41,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
                 <View style={styles.heroTop}><Text style={styles.heroKicker}>{t(language, 'CAMPUSFLOW · ESPACE FAMILLE')}</Text><Text style={styles.heroStep}>{String(active + 1).padStart(2, '0')} / 03</Text></View>
                 <View style={styles.illustration}>
                     <View style={styles.bookCard}><CampusIcon name={slide.icon} size={54} color={C.blue} /></View>
-                    <View style={styles.floatingBadge}><CampusIcon name={active === 0 ? 'children' : active === 1 ? 'grades' : 'message'} size={20} color={C.blue} /></View>
+                    <View style={[styles.floatingBadge, { backgroundColor: resolveIconBackground('#E7F1FD') }]}><CampusIcon name={active === 0 ? 'children' : active === 1 ? 'grades' : 'message'} size={20} color={C.blue} /></View>
                     <View style={styles.floatingDot} />
                 </View>
                 <View style={styles.heroPill}><View style={styles.pillDot} /><Text style={styles.pillText}>{t(language, slide.label)}</Text></View>
