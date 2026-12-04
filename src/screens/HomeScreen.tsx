@@ -24,7 +24,7 @@ import {
 
 import { CampusIcon } from '../components/CampusIcon';
 import { SchoolHeroIllustration } from '../components/SchoolHeroIllustration';
-import { SkeletonBlock, SkeletonRows } from '../components/Shared';
+import { SkeletonRows } from '../components/Shared';
 
 import type { TimetableItem, SchoolPage } from '../types';
 import type { ApiStudent } from '../api';
@@ -55,6 +55,7 @@ type Shortcut = {
 type Props = {
     timetable: TimetableItem[];
     loading: boolean;
+    hasError?: boolean;
     unreadMessages: number;
     canViewTransport: boolean;
     selectedStudent: ApiStudent | null;
@@ -217,6 +218,7 @@ function ShortcutCard({
 export function HomeScreen({
     timetable,
     loading,
+    hasError = false,
     unreadMessages,
     canViewTransport,
     selectedStudent,
@@ -357,6 +359,7 @@ export function HomeScreen({
 
             <Animated.View
                 style={{
+                    marginTop: 16,
                     transform: [{ translateY: heroTranslate }],
                 }}
             >
@@ -600,7 +603,7 @@ export function HomeScreen({
                 <View style={styles.homeClassList}>
                     <SkeletonRows count={2} variant="course" />
                 </View>
-            ) : (
+            ) : hasError ? null : (
                 <View style={styles.homeEmptyClasses}>
                     <View style={styles.homeEmptyIcon}>
                         <CampusIcon

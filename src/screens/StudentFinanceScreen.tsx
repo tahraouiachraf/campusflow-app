@@ -6,15 +6,15 @@ import type { StudentFinance } from '../types';
 import { styles } from '../theme';
 import { money } from '../api';
 import { initials } from '../utils';
-import { Metric, Panel, SkeletonBlock, SkeletonRows } from '../components/Shared';
+import { FinanceLoadingSkeleton, Metric, Panel } from '../components/Shared';
 import { EmptyState } from '../components/EmptyState';
 
-export function StudentFinanceScreen({ student, finance, loading, receiptBusy, onSaveReceipt, onShareReceipt }: { student: ApiStudent; finance: StudentFinance | null; loading: boolean; receiptBusy: string | null; onSaveReceipt: (payment: StudentFinance['payments']['items'][number]) => void; onShareReceipt: (payment: StudentFinance['payments']['items'][number]) => void }) {
+export function StudentFinanceScreen({ student, finance, loading, hasError = false, receiptBusy, onSaveReceipt, onShareReceipt }: { student: ApiStudent; finance: StudentFinance | null; loading: boolean; hasError?: boolean; receiptBusy: string | null; onSaveReceipt: (payment: StudentFinance['payments']['items'][number]) => void; onShareReceipt: (payment: StudentFinance['payments']['items'][number]) => void }) {
   const { width } = useWindowDimensions();
   const language = useLanguage();
   const narrow = width < 390;
-  if (!finance && loading) return <View style={{ gap: 18 }}><View style={[styles.panel, { gap: 12 }]}><SkeletonBlock width="56%" height={18}/><SkeletonBlock width="72%" height={12}/><SkeletonRows count={3}/></View><View style={{ flexDirection: 'row', gap: 12 }}>{[0, 1, 2].map(item => <View key={item} style={[styles.panel, { flex: 1, gap: 12 }]}><SkeletonBlock width="70%" height={11}/><SkeletonBlock width="85%" height={17}/></View>)}</View><View style={[styles.panel, { gap: 14 }]}><SkeletonBlock width="44%" height={16}/><SkeletonRows count={3}/></View></View>;
-  if (!finance) return <Panel title={t(language,'Dossier financier')}><EmptyState icon="payments" title="Aucune donnée financière à afficher." /></Panel>;
+  if (!finance && loading) return <FinanceLoadingSkeleton />;
+  if (!finance) return <Panel title={t(language,'Dossier financier')}>{hasError ? null : <EmptyState icon="payments" title="Aucune donnée financière à afficher." />}</Panel>;
 
   return <>
     <View style={styles.panel}><View style={styles.studentProfile}><View style={styles.studentProfileAvatar}><Text style={styles.studentProfileInitial}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View><View style={{ flex: 1, minWidth: 0 }}><Text style={styles.studentProfileName} numberOfLines={2}>{student.first_name} {student.last_name}</Text><Text style={styles.studentProfileMeta} numberOfLines={2}>{student.classroom ?? t(language,'Classe non définie')} · {student.reference}</Text></View></View></View>

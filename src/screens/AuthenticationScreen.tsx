@@ -1,33 +1,11 @@
 
-import React, { useRef, useState } from 'react';
-
-import {
-  ActivityIndicator,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 
-import Svg, {
-  Defs,
-  LinearGradient as SvgGradient,
-  Stop,
-  Path,
-  Rect,
-  Circle,
-  G,
-  Text as SvgText,
-} from 'react-native-svg';
-
 import { Text, useLanguage, t } from '../i18n';
-import { brandGradient, C, styles } from '../theme';
+import { C, getLoginPalette, styles } from '../theme';
 import { CampusIcon } from '../components/CampusIcon';
 
 /* =========================================================
@@ -242,709 +220,147 @@ export function LoginScreen({
   const { width } = useWindowDimensions();
   const compact = width < 360;
   const inputScale = Math.max(0.9, Math.min(1.08, width / 390));
-
+  const palette = getLoginPalette(darkMode);
   const passwordRef = useRef<TextInput>(null);
-
+  const brandProgress = useRef(new Animated.Value(0)).current;
+  const formProgress = useRef(new Animated.Value(0)).current;
+  const buttonScale = useRef(new Animated.Value(1)).current;
+  const usernameFocus = useRef(new Animated.Value(0)).current;
+  const passwordFocus = useRef(new Animated.Value(0)).current;
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [focusedField, setFocusedField] = useState<'username' | 'password' | null>(null);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const disabled = busy || !username.trim() || !password;
 
-  const [focusedField, setFocusedField] = useState<
-    'username' | 'password' | null
-  >(null);
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(enabled => { if (mounted) setReduceMotion(enabled); }).catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => { mounted = false; subscription.remove(); };
+  }, []);
 
-  const disabled =
-    busy || !username.trim() || !password;
-
-  const handleLogin = () => {
-    if (!disabled) {
-      login();
+  useEffect(() => {
+    if (reduceMotion) {
+      brandProgress.setValue(1);
+      formProgress.setValue(1);
+      return;
     }
+    brandProgress.setValue(0);
+    formProgress.setValue(0);
+    const entrance = Animated.parallel([
+      Animated.timing(brandProgress, { toValue: 1, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.timing(formProgress, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+    ]);
+    entrance.start();
+    return () => entrance.stop();
+  }, [brandProgress, formProgress, reduceMotion]);
+
+  useEffect(() => {
+    Animated.timing(usernameFocus, { toValue: focusedField === 'username' ? 1 : 0, duration: reduceMotion ? 0 : 190, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    Animated.timing(passwordFocus, { toValue: focusedField === 'password' ? 1 : 0, duration: reduceMotion ? 0 : 190, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [focusedField, passwordFocus, usernameFocus]);
+
+  const handleLogin = () => { if (!disabled) login(); };
+  const animateButton = (value: number, duration: number) => Animated.timing(buttonScale, { toValue: value, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  const usernameFieldStyle = {
+    borderColor: usernameFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.border, palette.primary] }),
+    backgroundColor: usernameFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.field, palette.focusField] }),
+  };
+  const passwordFieldStyle = {
+    borderColor: passwordFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.border, palette.primary] }),
+    backgroundColor: passwordFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.field, palette.focusField] }),
   };
 
-  return (
-    <KeyboardAvoidingView
-      style={styles.loginViewport}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <LinearGradient
-        colors={darkMode ? ['#0B1422', '#111C2B', '#14233A'] : ['#EAF3FF', '#F5F9FE', '#EDF5FF']}
-        locations={[0, 0.5, 1]}
-        style={styles.loginViewport}
-      >
-        <ScrollView
-          contentContainerStyle={styles.loginRoot}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          showsVerticalScrollIndicator={false}
-          contentInsetAdjustmentBehavior="automatic"
-        >
-          {/* TOP DECORATIVE WAVES */}
+  return <KeyboardAvoidingView style={loginStyles.viewport} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <LinearGradient colors={[...palette.background]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} style={loginStyles.viewport}>
+      <View pointerEvents="none" style={[loginStyles.decorCircleLarge, { backgroundColor: palette.decoration }]} />
+      <View pointerEvents="none" style={[loginStyles.decorCircleSmall, { backgroundColor: palette.decoration }]} />
+      <ScrollView contentContainerStyle={[loginStyles.scroll, { paddingHorizontal: compact ? 16 : 22 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="automatic">
+        <View style={loginStyles.body}>
+          <Animated.View style={[loginStyles.brand, { opacity: brandProgress, transform: [{ translateY: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }]}>
+            <View style={loginStyles.brandRow}>
+              <Image source={require('../../assets/campusflow-icon.png')} style={loginStyles.brandIcon} resizeMode="contain" accessibilityLabel="CampusFlow" />
+              <Text style={loginStyles.brandName}><Text style={{ color: palette.title }}>Campus</Text><Text style={loginStyles.brandFlow}>Flow</Text></Text>
+            </View>
+            <Text style={[loginStyles.brandSub, { color: palette.secondary }]}>{language === 'fr' ? 'ESPACE SCOLAIRE' : 'SCHOOL SPACE'}</Text>
+          </Animated.View>
 
-          <LoginTopWaves darkMode={darkMode} />
-
-          <View style={styles.loginBody}>
-
-            {/* CAMPUSFLOW BRAND */}
-
-            <View style={styles.loginBrand}>
-              {darkMode ? <View style={styles.loginDarkBrand}>
-                <Image source={require('../../assets/campusflow-icon.png')} style={styles.loginDarkBrandIcon} resizeMode="contain" accessibilityLabel="CampusFlow" />
-                <Text style={styles.loginDarkBrandText}><Text style={[styles.loginDarkBrandCampus, { color: '#FFFFFF' }]}>Campus</Text><Text style={[styles.loginDarkBrandFlow, { color: '#1688EB' }]}>Flow</Text></Text>
-              </View> : <Image
-                source={require('../../assets/campusflow-wordmark.png')}
-                style={styles.loginBrandImage}
-                resizeMode="contain"
-                accessibilityLabel="CampusFlow"
-              />}
-
-              {/* <Text style={styles.loginBrandSub}>
-                {t(language, 'ESPACE FAMILLE')}
-              </Text> */}
+          <Animated.View style={{ opacity: formProgress, transform: [{ translateY: formProgress.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
+            <View style={loginStyles.welcome}>
+              <Text style={[loginStyles.welcomeTitle, { color: palette.title }]}>{t(language, 'Bienvenue 👋')}</Text>
+              <Text style={[loginStyles.welcomeText, { color: palette.secondary }]}>{t(language, 'Accédez à votre espace scolaire')}</Text>
             </View>
 
-            {/* WELCOME */}
-
-            <View style={styles.loginWelcome}>
-              <Text style={styles.loginWelcomeTitle}>
-                {t(language, 'Bienvenue 👋')}
-              </Text>
-
-              <Text style={styles.loginWelcomeText}>
-                {t(language, 'Accédez à votre espace scolaire')}
-              </Text>
-            </View>
-
-            {/* LOGIN FORM */}
-
-            <View style={styles.loginForm}>
-
-              {/* USERNAME */}
-
-              <View style={styles.loginFieldGroup}>
-                <View style={styles.loginLabelRow}>
-                  <CampusIcon
-                    name="profile"
-                    size={22}
-                    color={C.blue}
-                  />
-
-                  <Text style={styles.loginFieldLabel}>
-                    {t(language, 'Identifiant')}
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.loginField,
-                    focusedField === 'username' &&
-                      styles.loginFieldFocused,
-                  ]}
-                >
-                  <TextInput
-                    accessibilityLabel={t(language, 'Identifiant')}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete="username"
-                    textContentType="username"
-                    value={username}
-                    onChangeText={setUsername}
-                    style={[styles.loginInput, { fontSize: 15 * inputScale, minHeight: compact ? 46 : 50 }]}
-                    placeholder={t(
-                      language,
-                      'Identifiant (e-mail ou CIN)',
-                    )}
-                    placeholderTextColor="#8493A8"
-                    returnKeyType="next"
-                    onFocus={() => setFocusedField('username')}
-                    onBlur={() => setFocusedField(null)}
-                    onSubmitEditing={() =>
-                      passwordRef.current?.focus()
-                    }
-                  />
-                </View>
+            <View style={[loginStyles.form, { backgroundColor: palette.card, borderColor: palette.border, shadowColor: palette.shadow }]}>
+              <View style={loginStyles.fieldGroup}>
+                <Text style={[loginStyles.fieldLabel, { color: palette.title }]}>{t(language, 'Identifiant')}</Text>
+                <Animated.View style={[loginStyles.field, usernameFieldStyle]}>
+                  <CampusIcon name="profile" size={20} color={palette.primary} />
+                  <TextInput accessibilityLabel={t(language, 'Identifiant')} autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" value={username} onChangeText={setUsername} style={[loginStyles.input, { color: palette.title, fontSize: 15 * inputScale }]} placeholder={t(language, 'Identifiant (e-mail ou CIN)')} placeholderTextColor={palette.placeholder} returnKeyType="next" onFocus={() => setFocusedField('username')} onBlur={() => setFocusedField(null)} onSubmitEditing={() => passwordRef.current?.focus()} />
+                </Animated.View>
               </View>
 
-              {/* PASSWORD */}
-
-              <View style={styles.loginFieldGroup}>
-                <View style={styles.loginLabelRow}>
-                  <CampusIcon
-                    name="lock"
-                    size={22}
-                    color={C.blue}
-                  />
-
-                  <Text style={styles.loginFieldLabel}>
-                    {t(language, 'Mot de passe')}
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.loginField,
-                    focusedField === 'password' &&
-                      styles.loginFieldFocused,
-                  ]}
-                >
-                  <TextInput
-                    ref={passwordRef}
-                    accessibilityLabel={t(language, 'Mot de passe')}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    secureTextEntry={!passwordVisible}
-                    autoComplete="current-password"
-                    textContentType="password"
-                    value={password}
-                    onChangeText={setPassword}
-                    style={[styles.loginInput, { fontSize: 15 * inputScale, minHeight: compact ? 46 : 50 }]}
-                    placeholder={t(language, 'Votre mot de passe')}
-                    placeholderTextColor="#8493A8"
-                    returnKeyType="go"
-                    onFocus={() => setFocusedField('password')}
-                    onBlur={() => setFocusedField(null)}
-                    onSubmitEditing={handleLogin}
-                  />
-
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={t(
-                      language,
-                      passwordVisible
-                        ? 'Masquer le mot de passe'
-                        : 'Afficher le mot de passe',
-                    )}
-                    onPress={() =>
-                      setPasswordVisible(value => !value)
-                    }
-                    activeOpacity={0.7}
-                    style={styles.loginPasswordToggle}
-                  >
-                    <CampusIcon
-                      name={passwordVisible ? 'eyeOff' : 'eye'}
-                      size={22}
-                      color="#526783"
-                    />
+              <View style={loginStyles.fieldGroup}>
+                <Text style={[loginStyles.fieldLabel, { color: palette.title }]}>{t(language, 'Mot de passe')}</Text>
+                <Animated.View style={[loginStyles.field, passwordFieldStyle]}>
+                  <CampusIcon name="lock" size={20} color={palette.primary} />
+                  <TextInput ref={passwordRef} accessibilityLabel={t(language, 'Mot de passe')} autoCapitalize="none" autoCorrect={false} secureTextEntry={!passwordVisible} autoComplete="current-password" textContentType="password" value={password} onChangeText={setPassword} style={[loginStyles.input, { color: palette.title, fontSize: 15 * inputScale }]} placeholder={t(language, 'Votre mot de passe')} placeholderTextColor={palette.placeholder} returnKeyType="go" onFocus={() => setFocusedField('password')} onBlur={() => setFocusedField(null)} onSubmitEditing={handleLogin} />
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe')} onPress={() => setPasswordVisible(value => !value)} activeOpacity={0.7} style={loginStyles.passwordToggle}>
+                    <CampusIcon name={passwordVisible ? 'eyeOff' : 'eye'} size={21} color={palette.secondary} />
                   </TouchableOpacity>
-                </View>
+                </Animated.View>
               </View>
 
-              {/* ERROR MESSAGE */}
+              {!!error && <View style={[loginStyles.errorBox, { borderColor: darkMode ? '#8B4654' : '#F0C5CB', backgroundColor: darkMode ? '#3A2732' : '#FFF2F3' }]}><Text accessibilityRole="alert" style={[loginStyles.errorText, { color: darkMode ? '#FFC2CC' : '#A83142' }]}>{error}</Text></View>}
 
-              {!!error && (
-                <View style={styles.authErrorBox}>
-                  <Text
-                    accessibilityRole="alert"
-                    style={styles.error}
-                  >
-                    {error}
-                  </Text>
-                </View>
-              )}
+              <Pressable accessibilityRole="button" accessibilityState={{ disabled, busy }} disabled={disabled} onPress={handleLogin} onPressIn={() => !reduceMotion && animateButton(0.98, 110)} onPressOut={() => !reduceMotion && animateButton(1, 190)}>
+                <Animated.View style={{ transform: [{ scale: buttonScale }] }}>
+                  <LinearGradient colors={[...(disabled && !busy ? palette.buttonDisabled : palette.button)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={loginStyles.button}>
+                    {busy ? <><ActivityIndicator size="small" color="#FFFFFF" /><Text style={loginStyles.buttonText}>{t(language, 'Se connecter')}</Text></> : <><Text style={loginStyles.buttonText}>{t(language, 'Se connecter')}</Text><View style={loginStyles.buttonArrow}><CampusIcon name="next" size={20} color="#FFFFFF" /></View></>}
+                  </LinearGradient>
+                </Animated.View>
+              </Pressable>
 
-              {/* LOGIN BUTTON */}
-
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityState={{ disabled, busy }}
-                disabled={disabled}
-                onPress={handleLogin}
-                activeOpacity={0.85}
-                style={[styles.loginButton, { minHeight: compact ? 58 : 64 }]}
-              >
-                <LinearGradient
-                  colors={
-                    disabled && !busy
-                      ? ['#91B9EA', '#7DA5DC']
-                    : brandGradient
-                  }
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0.8, y: 1 }}
-                  style={[styles.loginButtonGradient, { minHeight: compact ? 58 : 64 }]}
-                >
-                  {busy ? (
-                    <ActivityIndicator
-                      size="small"
-                      color={C.white}
-                    />
-                  ) : (
-                    <>
-                      <LoginArrowIcon />
-
-                      <Text style={styles.loginButtonText}>
-                        {t(language, 'Se connecter')}
-                      </Text>
-                    </>
-                  )}
-                </LinearGradient>
-              </TouchableOpacity>
-
-              {/* SECURITY MESSAGE */}
-
-              <View style={styles.loginSecureNote}>
-                <CampusIcon
-                  name="shield"
-                  size={19}
-                  color="#16A34A"
-                />
-
-                <Text style={styles.loginSecureText}>
-                  {t(
-                    language,
-                    'Vos accès sont transmis de façon sécurisée.',
-                  )}
-                </Text>
+              <View style={loginStyles.secureNote}>
+                <CampusIcon name="shield" size={19} color={palette.secure} />
+                <Text style={[loginStyles.secureText, { color: palette.secondary }]}>{t(language, 'Vos accès sont transmis de façon sécurisée.')}</Text>
               </View>
             </View>
 
-            {/* SCHOOL ILLUSTRATION */}
 
-            <View style={darkMode ? styles.loginIllustrationDark : undefined}><SchoolIllustration /></View>
-          </View>
-
-          {/* BOTTOM DECORATIVE WAVES */}
-
-          <LoginBottomWaves darkMode={darkMode} />
-        </ScrollView>
-      </LinearGradient>
-    </KeyboardAvoidingView>
-  );
+          </Animated.View>
+        </View>
+      </ScrollView>
+    </LinearGradient>
+  </KeyboardAvoidingView>;
 }
 
-/* =========================================================
-   LOGIN ICON
-========================================================= */
-
-function LoginArrowIcon() {
-  return (
-    <Svg
-      width={24}
-      height={24}
-      viewBox="0 0 24 24"
-      fill="none"
-      accessible={false}
-    >
-      <Path
-        d="M10 4H18C19.1 4 20 4.9 20 6V18C20 19.1 19.1 20 18 20H10"
-        stroke="#FFFFFF"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      <Path
-        d="M3 12H15M10 7L15 12L10 17"
-        stroke="#FFFFFF"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-/* =========================================================
-   TOP WAVES
-========================================================= */
-
-function LoginTopWaves({ darkMode = false }: { darkMode?: boolean }) {
-  return (
-    <View
-      pointerEvents="none"
-      accessible={false}
-      style={styles.loginTopWaves}
-    >
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 400 120"
-        preserveAspectRatio="none"
-      >
-        <Defs>
-          <SvgGradient
-            id="topBlue"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="0%"
-          >
-            <Stop offset="0%" stopColor="#0098F5" />
-            <Stop offset="55%" stopColor="#0875DD" />
-            <Stop offset="100%" stopColor="#0043C8" />
-          </SvgGradient>
-
-          <SvgGradient
-            id="topLight"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="0%"
-          >
-            <Stop offset="0%" stopColor={darkMode ? '#172B48' : '#DCEEFF'} />
-            <Stop offset="100%" stopColor={darkMode ? '#24446C' : '#86BDF4'} />
-          </SvgGradient>
-        </Defs>
-
-        <Path
-          d="M0 0H400V55C320 115 255 64 185 53C100 35 45 72 0 120Z"
-          fill="url(#topLight)"
-        />
-
-        <Path
-          d="M0 0H400V30C305 18 290 65 205 49C120 34 85 5 0 79Z"
-          fill="url(#topBlue)"
-        />
-      </Svg>
-    </View>
-  );
-}
-
-/* =========================================================
-   BOTTOM WAVES
-========================================================= */
-
-function LoginBottomWaves({ darkMode = false }: { darkMode?: boolean }) {
-  return (
-    <View
-      pointerEvents="none"
-      accessible={false}
-      style={styles.loginBottomWaves}
-    >
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 400 100"
-        preserveAspectRatio="none"
-      >
-        <Defs>
-          <SvgGradient
-            id="bottomBlue"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="0%"
-          >
-            <Stop offset="0%" stopColor={darkMode ? '#172B48' : '#DCEEFF'} />
-            <Stop offset="50%" stopColor={darkMode ? '#24446C' : '#80B9F3'} />
-            <Stop offset="100%" stopColor="#0878E7" />
-          </SvgGradient>
-        </Defs>
-
-        <Path
-          d="M0 100C75 20 120 40 185 60C265 84 320 -12 400 18V100Z"
-          fill={darkMode ? '#14233A' : '#C4DFFB'}
-        />
-
-        <Path
-          d="M0 100C95 42 145 50 215 65C285 80 340 12 400 34V100Z"
-          fill="url(#bottomBlue)"
-        />
-      </Svg>
-    </View>
-  );
-}
-
-/* =========================================================
-   PROFESSIONAL SCHOOL ILLUSTRATION
-========================================================= */
-
-function SchoolIllustration() {
-  const language = useLanguage();
-
-  return (
-    <View
-      accessible={false}
-      style={styles.loginIllustration}
-    >
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 360 190"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        <Defs>
-          <SvgGradient
-            id="schoolSky"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
-          >
-            <Stop offset="0%" stopColor="#E7F3FF" />
-            <Stop offset="100%" stopColor="#D5E8FC" />
-          </SvgGradient>
-
-          <SvgGradient
-            id="schoolRoof"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
-          >
-            <Stop offset="0%" stopColor="#65A7F5" />
-            <Stop offset="100%" stopColor="#2468CD" />
-          </SvgGradient>
-
-          <SvgGradient
-            id="schoolDoor"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
-          >
-            <Stop offset="0%" stopColor="#A5D0FF" />
-            <Stop offset="100%" stopColor="#69A9F4" />
-          </SvgGradient>
-
-          <SvgGradient
-            id="schoolTree"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="100%"
-          >
-            <Stop offset="0%" stopColor="#A0D991" />
-            <Stop offset="100%" stopColor="#6EBB65" />
-          </SvgGradient>
-        </Defs>
-
-        {/* SOFT SKY BACKGROUND */}
-
-        <Path
-          d="M15 155C-10 103 28 42 78 25C130 5 150 54 191 40C230 28 265 -5 308 28C350 60 370 116 340 163Z"
-          fill="url(#schoolSky)"
-        />
-
-        {/* CLOUDS */}
-
-        <G fill="#FFFFFF" opacity={0.85}>
-          <Rect x={65} y={47} width={56} height={10} rx={5} />
-          <Circle cx={88} cy={45} r={10} />
-          <Circle cx={102} cy={48} r={7} />
-
-          <Rect x={258} y={51} width={57} height={11} rx={6} />
-          <Circle cx={278} cy={48} r={12} />
-          <Circle cx={295} cy={51} r={8} />
-        </G>
-
-        {/* SCHOOL FLAG */}
-
-        <Path
-          d="M180 23V54"
-          stroke="#285EA6"
-          strokeWidth={2.5}
-          strokeLinecap="round"
-        />
-
-        <Path
-          d="M181 24C190 20 194 30 204 26L198 34L204 39C193 42 189 33 181 38Z"
-          fill="#438CE7"
-        />
-
-        {/* SCHOOL SIDE BUILDINGS */}
-
-        <Rect
-          x={76}
-          y={98}
-          width={208}
-          height={72}
-          rx={2}
-          fill="#F8FCFF"
-          stroke="#C7DDF6"
-          strokeWidth={1.5}
-        />
-
-        <Rect
-          x={71}
-          y={94}
-          width={218}
-          height={7}
-          rx={2}
-          fill="#4D91E9"
-        />
-
-        {/* MAIN SCHOOL BUILDING */}
-
-        <Rect
-          x={118}
-          y={77}
-          width={124}
-          height={94}
-          rx={2}
-          fill="#FFFFFF"
-        />
-
-        {/* ROOF */}
-
-        <Path
-          d="M106 80L180 43L254 80Z"
-          fill="url(#schoolRoof)"
-        />
-
-        <Path
-          d="M180 43L254 80H180Z"
-          fill="#286ED0"
-          opacity={0.3}
-        />
-
-        <Rect
-          x={105}
-          y={78}
-          width={150}
-          height={4}
-          rx={2}
-          fill="#3B82DE"
-        />
-
-        {/* SCHOOL SIGN */}
-
-        <Rect
-          x={137}
-          y={87}
-          width={86}
-          height={22}
-          rx={5}
-          fill="#FFF0C4"
-        />
-
-        <SvgText
-          x={180}
-          y={102}
-          fontSize={12}
-          fontWeight="bold"
-          fill="#123761"
-          textAnchor="middle"
-        >
-          {t(language, 'ÉCOLE')}
-        </SvgText>
-
-        {/* WINDOWS */}
-
-        {[88, 132, 211, 255].map((x, index) => (
-          <G key={index}>
-            <Rect
-              x={x}
-              y={119}
-              width={19}
-              height={30}
-              rx={1}
-              fill="#8EC2FA"
-            />
-
-            <Path
-              d={`M${x} 134H${x + 19}`}
-              stroke="#FFFFFF"
-              strokeWidth={3}
-            />
-
-            <Path
-              d={`M${x + 2} 121L${x + 16} 121L${x + 2} 135Z`}
-              fill="#FFFFFF"
-              opacity={0.17}
-            />
-          </G>
-        ))}
-
-        {/* MAIN DOOR */}
-
-        <Path
-          d="M163 170V143C163 119 197 119 197 143V170Z"
-          fill="url(#schoolDoor)"
-        />
-
-        <Path
-          d="M180 143V170"
-          stroke="#69A4E8"
-          strokeWidth={1.5}
-        />
-
-        <Circle
-          cx={185}
-          cy={154}
-          r={1.5}
-          fill="#FFFFFF"
-        />
-
-        {/* FOUNDATION */}
-
-        <Rect
-          x={71}
-          y={168}
-          width={218}
-          height={5}
-          rx={2}
-          fill="#7FADE1"
-        />
-
-        {/* LEFT TREE */}
-
-        <G>
-          <Rect
-            x={44}
-            y={130}
-            width={6}
-            height={43}
-            rx={2}
-            fill="#AC8256"
-          />
-
-          <Circle cx={47} cy={111} r={21} fill="url(#schoolTree)" />
-          <Circle cx={33} cy={123} r={15} fill="#91D084" />
-          <Circle cx={59} cy={125} r={17} fill="#7BC66F" />
-
-          <Path
-            d="M47 151V117M47 138L36 126M47 138L58 126"
-            stroke="#64A957"
-            strokeWidth={3}
-            strokeLinecap="round"
-          />
-        </G>
-
-        {/* RIGHT TREE */}
-
-        <G>
-          <Rect
-            x={310}
-            y={130}
-            width={6}
-            height={43}
-            rx={2}
-            fill="#AC8256"
-          />
-
-          <Circle cx={313} cy={108} r={22} fill="url(#schoolTree)" />
-          <Circle cx={299} cy={121} r={16} fill="#91D084" />
-          <Circle cx={325} cy={123} r={18} fill="#7BC66F" />
-
-          <Path
-            d="M313 151V116M313 137L302 125M313 137L324 125"
-            stroke="#64A957"
-            strokeWidth={3}
-            strokeLinecap="round"
-          />
-        </G>
-
-        {/* GROUND */}
-
-        <Rect
-          x={12}
-          y={170}
-          width={336}
-          height={16}
-          rx={8}
-          fill="#9AD78D"
-        />
-
-        {/* SMALL BUSHES */}
-
-        <G fill="#76C16C">
-          <Circle cx={70} cy={170} r={8} />
-          <Circle cx={82} cy={167} r={10} />
-          <Circle cx={94} cy={171} r={7} />
-
-          <Circle cx={267} cy={170} r={8} />
-          <Circle cx={279} cy={166} r={11} />
-          <Circle cx={291} cy={170} r={8} />
-        </G>
-      </Svg>
-    </View>
-  );
-}
+const loginStyles = StyleSheet.create({
+  viewport: { flex: 1 },
+  scroll: { flexGrow: 1, justifyContent: 'center', paddingTop: 26, paddingBottom: 28 },
+  body: { width: '100%', maxWidth: 440, alignSelf: 'center' },
+  decorCircleLarge: { position: 'absolute', width: 190, height: 190, borderRadius: 95, top: -112, right: -66 },
+  decorCircleSmall: { position: 'absolute', width: 82, height: 82, borderRadius: 41, top: 30, right: 18 },
+  brand: { alignItems: 'center', marginBottom: 30 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11 },
+  brandIcon: { width: 52, height: 52, borderRadius: 16 },
+  brandName: { fontSize: 29, lineHeight: 36, fontWeight: '800', letterSpacing: -0.8 },
+  brandFlow: { color: '#1688EB' },
+  brandSub: { marginTop: 7, fontSize: 10, lineHeight: 14, fontWeight: '700', letterSpacing: 2.6 },
+  welcome: { marginBottom: 18 },
+  welcomeTitle: { fontSize: 28, lineHeight: 35, fontWeight: '700', letterSpacing: -0.4 },
+  welcomeText: { fontSize: 14, lineHeight: 20, marginTop: 4 },
+  form: { width: '100%', padding: 20, borderRadius: 24, borderWidth: 1, gap: 0, shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, elevation: 3 },
+  fieldGroup: { marginBottom: 20, gap: 8 },
+  fieldLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700' },
+  field: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1 },
+  input: { flex: 1, minWidth: 0, minHeight: 54, paddingVertical: 10, paddingHorizontal: 0 },
+  passwordToggle: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -7, borderRadius: 10 },
+  errorBox: { paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderRadius: 12, marginTop: -5, marginBottom: 14 },
+  errorText: { fontSize: 12, lineHeight: 18, fontWeight: '600' },
+  button: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 18, borderRadius: 16, overflow: 'hidden' },
+  buttonText: { color: '#FFFFFF', fontSize: 16, lineHeight: 22, fontWeight: '600', textAlign: 'center' },
+  buttonArrow: { position: 'absolute', right: 18 },
+  secureNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 },
+  secureText: { flexShrink: 1, textAlign: 'center', fontSize: 11, lineHeight: 16 },
+});
