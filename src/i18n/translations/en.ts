@@ -289,6 +289,12 @@ Object.assign(en, {
   'Vie scolaire':'School life',
   'Vue d’ensemble':'Overview',
   'Bienvenue sur CampusFlow':'Welcome to CampusFlow',
+  'Retrouvez toutes les informations scolaires et familiales dans une seule application.':'Find all school and family information in one app.',
+  'Passer':'Skip',
+  'Suivez la scolarité de vos enfants':'Follow your children’s school progress',
+  'Consultez les emplois du temps, les notes, les absences et toutes les informations importantes.':'Check timetables, grades, absences and all important updates.',
+  'Restez connecté avec votre école':'Stay connected with your school',
+  'Échangez avec l’établissement, consultez les paiements et recevez les notifications en temps réel.':'Talk with the school, check payments and receive real-time notifications.',
   'Retrouvez les informations de votre école et de votre famille dans une seule application.':'Find your school and family information in one app.',
   'Suivez la vie scolaire':'Keep up with school life',
   'Consultez les emplois du temps, les résultats, les présences et les informations de vos enfants.':'View your children’s timetables, grades, attendance and school updates.',
@@ -298,6 +304,7 @@ Object.assign(en, {
   'Accédez à votre espace scolaire':'Sign in to your school account',
   'Identifiant (e-mail ou CIN)':'Username (email or ID number)',
   'Vos accès sont transmis de façon sécurisée.':'Your sign-in details are transmitted securely.',
+  '© CampusFlow — Tous droits réservés.':'© CampusFlow — All rights reserved.',
   'ÉCOLE':'SCHOOL'
 });
 Object.assign(en, {
@@ -428,6 +435,11 @@ Object.assign(en, {
   'élève':'student',
   'élèves':'students',
   'Services scolaires':'School services',
+  'Emploi du temps de la semaine':'This week’s timetable',
+  'Dernier suivi d’assiduité':'Latest attendance',
+  'Calendrier des présences':'Attendance calendar',
+  'Suivez la scolarité de vos enfants et restez informé au quotidien.':'Follow your children’s school life and stay informed every day.',
+  'Consultez les emplois du temps, les présences et les informations scolaires de vos enfants.':'View your children’s timetables, attendance and school information.',
   'Réessayer':'Try again',
   'emploi du temps':'timetable',
 });

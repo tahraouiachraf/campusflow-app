@@ -53,3 +53,14 @@ L’onglet **Portail** ouvre l’application web configurée dans les paramètre
 - Fait pendant le contrôle : reset du scroll partagé au changement d’onglet/sous-page dans `MobileApp.tsx`, pour éviter qu’une vue (ex. Vie scolaire) hérite de l’offset de la précédente. Contrôle visuel Android sombre confirmé.
 - À faire : parcourir les autres écrans, formulaires, modales et erreurs sur petits/grands écrans; vérifier français/anglais, iOS, iPad, technologies d’assistance et réduction d’animations.
 - Statut : en cours, pas de déclaration de conformité responsive globale.
+
+## Navigation et Vie scolaire — progression au 2026-12-07
+
+- Fait dans le code : BottomNavigation garde Home, Enfants, Vie scolaire, Messages et Profil; l’icône Vie scolaire est le chapeau de diplômé. Paiements reste un accès de Menu/Home/dossier enfant, jamais un sixième onglet.
+- Fait dans le code : ajout de Paiements au Menu; l’ouverture va directement au dossier financier si l’enfant est déjà sélectionné ou unique, et demande le choix d’un enfant si plusieurs profils ne sont pas encore sélectionnés.
+- Fait dans le code : Notes mobile contrôlées par `MOBILE_FEATURES.grades = false`; raccourcis masqués, route protégée, requête API retirée. Les composants/modèles restent disponibles et le portail web n’est pas modifié.
+- Fait dans le code : cartes Messages et Notes redondantes retirées du hub Vie scolaire; un aperçu montre jusqu’à trois cours récurrents et un événement d’assiduité si l’API a fourni ces éléments.
+- Fait dans le code : calendrier d’assiduité mensuel rendu à partir des événements réellement reçus; jours sans événement restent non classés. Références aux résultats enlevées des textes Home/onboarding.
+- Vérifié : TypeScript, export Expo Android et diff check réussis.
+- À vérifier : l’émulateur n’a pas chargé ce bundle et ne répond plus aux commandes `input`/`activity`; relancer l’émulateur/app avant captures et essais de clic. Les parcours multi-enfants, iOS, FR/EN, clair/sombre et états métier restent ouverts. Voir `NAV-SCH-01` dans `docs/TASKS.md`.
+- Limite des APIs actuelles : l’emploi du temps expose des jours/heures récurrents, mais pas de dates de semaine ni de fuseau horaire établissement; une navigation entre semaines datées n’est donc pas ajoutée. Les écrans n’inventent pas ces données.

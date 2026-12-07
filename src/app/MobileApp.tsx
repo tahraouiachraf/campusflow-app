@@ -28,14 +28,14 @@ import { OnboardingScreen } from '@/features/onboarding/screens/OnboardingScreen
 import { MenuScreen } from '@/features/menu/screens';
 import { createAndShareReceiptPdf, saveReceiptPdf } from '@/services/receiptPdf';
 import * as SecureStore from 'expo-secure-store';
-import { DEFAULT_SERVER_URL } from '@/config/app';
+import { DEFAULT_SERVER_URL, MOBILE_FEATURES } from '@/config/app';
 import { STORAGE_KEYS } from '@/config/storageKeys';
 import { getActiveBottomTab } from '@/navigation/activeTab';
 import { authenticate, endSession, fetchAccessibleSchools, fetchCurrentUser, updatePassword } from '@/features/auth/services/authApi';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { fetchSchoolMessages, fetchTimetable, fetchTransportStudents, fetchUnreadMessages } from '@/features/school/services/schoolApi';
 import { fetchStudents } from '@/features/students/services/studentsApi';
-import { fetchStudentAttendance, fetchStudentFinance } from '@/features/finance/services/studentFinanceApi';
+import { fetchStudentAttendance, fetchStudentFinance, fetchStudentGrades } from '@/features/finance/services/studentFinanceApi';
 
 type StoredSession = { serverUrl: string; token: string };
 let notificationsModulePromise: Promise<typeof import('expo-notifications') | null> | null = null;
@@ -127,9 +127,9 @@ function MobileAppShell() {
   const [schoolDataLoading, setSchoolDataLoading] = useState(false);
   const [receiptBusy, setReceiptBusy] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<AttendanceItem[]>([]);
+  const [grades, setGrades] = useState<GradeItem[]>([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [attendanceError, setAttendanceError] = useState('');
-  const [grades, setGrades] = useState<GradeItem[]>([]);
   const [timetable, setTimetable] = useState<TimetableItem[]>([]);
   const [transportRows, setTransportRows] = useState<TransportItem[]>([]);
   const [messages, setMessages] = useState<MessageItem[]>([]);
@@ -150,7 +150,8 @@ function MobileAppShell() {
   const school = schools.find(item => item.id === schoolId) ?? null;
   const year = school?.current_year ?? null;
   const activeMenuDestination: BottomTab = getActiveBottomTab(tab, schoolPage);
-  const safeAreaEdges: ('top' | 'bottom')[] = token && !menuOpen && !portalOpen && !showSettings ? ['top'] : ['top', 'bottom'];
+  const headerVisible = Boolean(token && !portalOpen && !showSettings);
+  const safeAreaEdges: ('top' | 'bottom')[] = headerVisible ? (menuOpen ? ['bottom'] : []) : ['top', 'bottom'];
   const monthKey = useMemo(() => currentSchoolMonth(year), [year?.id, year?.starts_on, year?.ends_on]);
 
   useEffect(() => { if (monthKey && !attendanceMonth) setAttendanceMonth(monthKey); }, [monthKey, attendanceMonth]);
@@ -491,9 +492,13 @@ function MobileAppShell() {
     const load = async () => {
       const results = await Promise.allSettled([
         fetchStudentFinance(serverUrl, school.id, selectedStudent.enrollment_id, year.id, token),
+        MOBILE_FEATURES.grades
+          ? fetchStudentGrades(serverUrl, school.id, selectedStudent.enrollment_id, year.id, token)
+          : Promise.resolve({ grades: [] as GradeItem[] }),
       ]);
       if (!alive) return;
       if (results[0].status === 'fulfilled') setStudentFinance(results[0].value);
+      if (results[1].status === 'fulfilled') setGrades(results[1].value.grades);
       const failed = results.find(result => result.status === 'rejected');
       if (failed?.status === 'rejected') {
         if (failed.reason instanceof ApiError && failed.reason.status === 401) expireSession();
@@ -630,7 +635,7 @@ function MobileAppShell() {
     await AsyncStorage.setItem(STORAGE_KEYS.onboardingCompleted, 'true').catch(() => undefined);
     setOnboardingComplete(true);
   };
-  if (!onboardingComplete) return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['top', 'bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} /><OnboardingScreen darkMode={darkMode} onDone={() => { void completeOnboarding(); }} /></SafeAreaView></SafeAreaProvider>;
+  if (!onboardingComplete) return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} translucent backgroundColor="transparent" /><OnboardingScreen darkMode={darkMode} onDone={() => { void completeOnboarding(); }} /></SafeAreaView></SafeAreaProvider>;
 
   const openPayments = () => {
     setMenuOpen(false);
@@ -644,6 +649,7 @@ function MobileAppShell() {
       setStudentPage('finance');
       return;
     }
+    setStudentQuery('');
     setStudentPage('list');
   };
 
@@ -659,7 +665,7 @@ function MobileAppShell() {
   };
 
   return <SafeAreaProvider><SafeAreaView style={styles.root} edges={safeAreaEdges}>
-    <StatusBar style={darkMode ? "light" : "dark"} />
+    <StatusBar style={headerVisible || darkMode ? 'light' : 'dark'} translucent={headerVisible} backgroundColor={headerVisible ? 'transparent' : undefined} />
     {token && menuOpen && !portalOpen && !showSettings ? <MenuScreen name={user?.name || ''} schoolName={school?.name || ''} avatarUrl={user?.avatar_url} activeDestination={activeMenuDestination} unreadCount={unreadMessagesCount} darkMode={darkMode} onToggleDarkMode={toggleDarkMode} language={language} changeLanguage={setLanguage} close={() => setMenuOpen(false)} navigate={navigateFromMenu} logout={() => { void logout(); }} /> : <AppLayout
       header={token ? <AppHeader schoolName={school?.name || ''} yearName={year?.name || ''} unreadMessages={unreadMessagesCount} showActions={!showSettings} darkMode={darkMode} onMenu={() => setMenuOpen(true)} onMessages={() => navigateFromMenu('messages')} /> : null}
       navigation={token && !portalOpen && !showSettings ? <BottomNavigation activeTab={activeMenuDestination} onTabPress={navigateFromMenu} unreadMessages={unreadMessagesCount} darkMode={darkMode} /> : null}
@@ -669,11 +675,11 @@ function MobileAppShell() {
       : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} darkMode={darkMode} />
         : portalOpen ? <View style={styles.portalWrap}><TouchableOpacity style={styles.portalBack} onPress={() => setPortalOpen(false)}><Text style={styles.portalBackText}>‹  Retour à l’application</Text></TouchableOpacity><WebView key={serverUrl} source={{ uri: serverUrl }} startInLoadingState renderLoading={() => <View style={{ flex: 1 }}><ScreenLoadingSkeleton /></View>} /> </View>
           : <>
-            <View style={[styles.screenHeader, compact && { paddingHorizontal: 12 }, (tab === 'home' || tab === 'school' && schoolPage === 'home') && { display: 'none' }]}>{tab !== 'home' && !(tab === 'school' && schoolPage === 'messages' && !schoolPageOpenedFromHome) && !(tab === 'students' && studentPage === 'list') ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Retour à l’écran précédent')} style={styles.roundButton} onPress={() => { if (tab === 'school' && schoolPage !== 'home') { if (schoolPageOpenedFromHome) setTab('home'); else setSchoolPage('home'); setSchoolPageOpenedFromHome(false); } else if (tab === 'students' && studentPage === 'finance') setStudentPage('list'); else setTab('home'); }}><CampusIcon name="back" size={20} color={C.blue}/></TouchableOpacity> : null}<View style={{ flex: 1, minWidth: 0 }}><Text style={styles.pageTitle} numberOfLines={2}>{tab === 'students' ? studentPage === 'finance' ? t(language,'Dossier financier') : t(language,'Mes enfants') : tabTitle(tab, schoolPage)}</Text>{tab === 'students' && studentPage === 'list' ? <Text style={styles.listMeta} numberOfLines={2}>{t(language,'Consultez les dossiers scolaires de vos enfants')}</Text> : tab === 'school' && schoolPage === 'messages' ? <Text style={styles.listMeta} numberOfLines={2}>{t(language,'Restez en contact avec votre établissement')}</Text> : null}</View>{tab === 'students' && studentPage === 'list' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="children" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : tab === 'school' && schoolPage === 'home' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="schoolLife" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : tab === 'school' && schoolPage === 'messages' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="message" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : null}</View>
+            <View style={[styles.screenHeader, tab === 'school' && schoolPage === 'messages' && { paddingHorizontal: responsive.pageGutter }, compact && { paddingHorizontal: 12 }, (tab === 'home' || tab === 'school' && schoolPage === 'home') && { display: 'none' }]}>{tab !== 'home' && !(tab === 'school' && schoolPage === 'messages' && !schoolPageOpenedFromHome) && !(tab === 'students' && studentPage === 'list') ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Retour à l’écran précédent')} style={styles.roundButton} onPress={() => { if (tab === 'school' && schoolPage !== 'home') { if (schoolPageOpenedFromHome) setTab('home'); else setSchoolPage('home'); setSchoolPageOpenedFromHome(false); } else if (tab === 'students' && studentPage === 'finance') setStudentPage('list'); else setTab('home'); }}><CampusIcon name="back" size={20} color={C.blue}/></TouchableOpacity> : null}<View style={{ flex: 1, minWidth: 0 }}><Text style={styles.pageTitle} numberOfLines={2}>{tab === 'students' ? studentPage === 'finance' ? t(language,'Dossier financier') : t(language,'Mes enfants') : tabTitle(tab, schoolPage)}</Text>{tab === 'students' && studentPage === 'list' ? <Text style={styles.listMeta} numberOfLines={2}>{t(language,'Consultez les dossiers scolaires de vos enfants')}</Text> : tab === 'school' && schoolPage === 'messages' ? <Text style={styles.listMeta} numberOfLines={2}>{t(language,'Restez en contact avec votre établissement')}</Text> : null}</View>{tab === 'students' && studentPage === 'list' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="children" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : tab === 'school' && schoolPage === 'home' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="schoolLife" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : tab === 'school' && schoolPage === 'messages' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="message" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : null}</View>
             {schools.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schoolPicker}>{schools.map(item => <TouchableOpacity key={item.id} style={[styles.schoolChip, item.id === schoolId && styles.schoolChipActive]} onPress={() => { setSchoolId(item.id); setSelectedStudent(null); }}><Text style={[styles.schoolChipText, item.id === schoolId && styles.schoolChipTextActive]}>{item.name}</Text></TouchableOpacity>)}</ScrollView> : null}
             {screenError && !(tab === 'students' && studentPage === 'list' && !students.length && studentsError) ? <View style={[styles.errorBanner, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}><Text style={[styles.error, { flex: 1, minWidth: 0, marginTop: 0 }]}>{screenError}</Text><TouchableOpacity accessibilityRole="button" onPress={() => setRetryKey(value => value + 1)} style={styles.secondaryButton}><Text style={styles.secondaryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Fermer')} onPress={() => setScreenError('')}><Text style={styles.error}>×</Text></TouchableOpacity></View> : null}
             {!year ? <View style={[styles.content, { flex: 1, paddingHorizontal: responsive.pageGutter }]}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView key={`${tab}-${tab === 'school' ? schoolPage : tab === 'students' ? studentPage : 'main'}`} style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.pageGutter, paddingBottom: responsive.sectionGap + 40 }]} keyboardShouldPersistTaps="handled" refreshControl={tab === 'students' && studentPage === 'list' ? <RefreshControl refreshing={studentsRefreshing} onRefresh={refreshStudents} tintColor={darkMode ? '#60A5FA' : C.blue} colors={[darkMode ? '#60A5FA' : C.blue]} /> : undefined}>
-              {tab === 'home' && <HomeScreen timetable={timetable} loading={schoolDataLoading} hasError={Boolean(screenError)} unreadMessages={unreadMessagesCount} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} openStudents={() => { setTab('students'); setStudentPage('list'); }} openProfile={() => setTab('profile')} openPayments={openPayments} openMessages={() => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage('messages'); }} openSchoolPage={page => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage(page); }} />}
+              {tab === 'home' && <HomeScreen timetable={timetable} loading={schoolDataLoading} hasError={Boolean(screenError)} unreadMessages={unreadMessagesCount} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} students={students} studentTotal={studentsTotal} studentsLoading={studentsLoading} yearName={year?.name ?? ''} darkMode={darkMode} onStudentSelect={setSelectedStudent} openStudents={() => { setTab('students'); setStudentPage('list'); }} openProfile={() => setTab('profile')} openPayments={openPayments} openMessages={() => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage('messages'); }} openSchoolPage={page => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage(page); }} />}
               {tab === 'students' && (studentPage === 'finance' && selectedStudent
                 ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} loading={studentFinanceLoading} hasError={Boolean(screenError)} receiptBusy={receiptBusy} onSaveReceipt={payment => handlePaymentReceipt(payment, 'save')} onShareReceipt={payment => handlePaymentReceipt(payment, 'share')} />
                 : <StudentsScreen rows={students} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPagination && studentPagination.current_page < studentPagination.last_page)} loadMore={loadMoreStudents} total={studentsTotal} select={student => { setSelectedStudent(student); setStudentPage('finance'); }} hasError={Boolean(studentsError)} errorText={studentsError} darkMode={darkMode} retry={() => setRetryKey(value => value + 1)} />)}

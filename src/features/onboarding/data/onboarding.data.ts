@@ -1,31 +1,27 @@
 export type OnboardingStep = {
   title: string;
-  subtitle: string;
   description: string;
   pill: string;
-  illustration: 'family' | 'school' | 'messages';
+  illustration: 'welcome' | 'school-life' | 'communication';
 };
 
 export const onboardingSteps: OnboardingStep[] = [
   {
     title: 'Bienvenue sur CampusFlow',
-    subtitle: 'VOTRE ESPACE FAMILLE',
-    description: 'Retrouvez les informations de votre école et de votre famille dans une seule application.',
+    description: 'Retrouvez toutes les informations scolaires et familiales dans une seule application.',
     pill: 'Votre espace scolaire',
-    illustration: 'family',
+    illustration: 'welcome',
   },
   {
-    title: 'Suivez la vie scolaire',
-    subtitle: 'LE QUOTIDIEN DE VOS ENFANTS',
-    description: 'Consultez les emplois du temps, les résultats, les présences et les informations de vos enfants.',
+    title: 'Suivez la scolarité de vos enfants',
+    description: 'Consultez les emplois du temps, les notes, les absences et toutes les informations importantes.',
     pill: 'Un suivi clair au quotidien',
-    illustration: 'school',
+    illustration: 'school-life',
   },
   {
-    title: 'Restez en lien avec l’école',
-    subtitle: 'UNE ÉCOLE TOUJOURS À VOS CÔTÉS',
-    description: 'Retrouvez les messages de l’établissement et consultez les informations de paiement disponibles.',
+    title: 'Restez connecté avec votre école',
+    description: 'Échangez avec l’établissement, consultez les paiements et recevez les notifications en temps réel.',
     pill: 'Tout reste à portée de main',
-    illustration: 'messages',
+    illustration: 'communication',
   },
 ];

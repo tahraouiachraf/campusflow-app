@@ -24,7 +24,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, activeDestination, unr
     const [languageExpanded, setLanguageExpanded] = useState(false);
     const responsive = useResponsive();
     return <View style={[s.root, darkMode && s.darkRoot]}>
-        <BrandHeader darkMode={darkMode} action={<MenuToggleButton open onPress={close} />} />
+        <BrandHeader darkMode={darkMode} action={<MenuToggleButton open onPress={close} darkMode={darkMode} />} />
         <ScrollView contentContainerStyle={[s.scroll, { paddingHorizontal: responsive.pageGutter, paddingTop: responsive.compact ? 18 : 25 }]} showsVerticalScrollIndicator={false}>
             <Text style={[s.pageTitle, darkMode && s.darkText]}>{t(language, 'Menu')}</Text>
             <Text style={[s.pageIntro, darkMode && s.darkMuted]}>{t(language, 'Accédez rapidement à votre espace CampusFlow.')}</Text>

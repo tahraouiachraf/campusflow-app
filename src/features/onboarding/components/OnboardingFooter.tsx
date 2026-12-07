@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { CampusIcon } from '@/components/CampusIcon';
 import { Text, t, useLanguage } from '@/i18n';
 import type { OnboardingPalette } from '@/theme';
@@ -21,8 +22,9 @@ export function OnboardingFooter({ active, lastIndex, styles, palette, reduceMot
     </Pressable> : null}
     <Animated.View style={[{ flex: 1, transform: [{ scale }] }]}>
       <Pressable accessibilityRole="button" onPress={onContinue} onPressIn={() => pressScale(0.98)} onPressOut={() => pressScale(1)} style={styles.nextButton}>
+        <LinearGradient pointerEvents="none" colors={[...palette.buttonGradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <Text style={styles.nextText}>{t(language, isLast ? 'Commencer' : 'Suivant')}</Text>
-        <CampusIcon name="next" size={19} color="#FFFFFF" />
+        <CampusIcon name={isLast ? 'check' : 'next'} size={19} color="#FFFFFF" />
       </Pressable>
     </Animated.View>
   </View>;

@@ -68,7 +68,7 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
         <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={styles.retry}><Text style={styles.retryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity>
       </View> : null}
 
-      {!initialLoading && !showError && visibleMessages.length === 0 ? <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
+      {!initialLoading && !showError && visibleMessages.length === 0 ? <View style={styles.emptyWrap}>
         <MessageEmptyState unreadOnly={filter === 'unread'} styles={styles} accent={palette.accent} />
       </View> : null}
 

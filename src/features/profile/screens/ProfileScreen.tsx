@@ -73,27 +73,6 @@ export function ProfileScreen(props: Props) {
         <View style={s.root}>
 
             <UserProfileCard name={user.name || ''} schoolName={schoolName || t(language, 'Aucun établissement sélectionné')} avatarUrl={user.avatar_url} darkMode={darkMode} />
-
-            <Text style={s.sectionTitle}>{t(language, 'Informations personnelles')}</Text>
-            <View style={s.personalCard}>
-                <View style={s.infoRow}>
-                    <View style={[s.infoIcon, { backgroundColor: '#E7F8FC' }]}><CampusIcon name="school" size={21} color="#087EA4" /></View>
-                    <View style={s.infoCopy}>
-                        <Text style={s.infoLabel}>{t(language, 'Établissement')}</Text>
-                        <Text style={s.infoValue} numberOfLines={2}>{schoolName || t(language, 'Aucun établissement sélectionné')}</Text>
-                    </View>
-                </View>
-                {user.email ? <>
-                    <View style={s.infoDivider} />
-                    <View style={s.infoRow}>
-                        <View style={s.infoIcon}><CampusIcon name="message" size={20} color={C.blue} /></View>
-                        <View style={s.infoCopy}>
-                            <Text style={s.infoLabel}>{t(language, 'Adresse e-mail')}</Text>
-                            <Text style={s.infoValue} numberOfLines={2}>{user.email}</Text>
-                        </View>
-                    </View>
-                </> : null}
-            </View>
             {/* ==========================================
                 SÉCURITÉ DU COMPTE
             ========================================== */}

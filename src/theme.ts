@@ -33,14 +33,22 @@ export function getLoadingPalette() {
 }
 
 export function getMenuAccountPalette(darkMode: boolean) {
+  const header = getHeaderPalette(darkMode);
   return darkMode
-    ? { gradient: ['#1C3457', '#142238'] as const, title: '#F1F5F9', subtitle: '#B4C7E0', border: 'rgba(180,199,224,0.22)', decoration: 'rgba(180,199,224,0.06)', decorationStrong: 'rgba(180,199,224,0.10)', avatarRing: 'rgba(241,245,249,0.42)', avatarBackground: 'rgba(96,165,250,0.22)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.12)', chevronBorder: 'rgba(241,245,249,0.24)', shadow: '#07182D' }
-    : { gradient: ['#0869DB', '#003DA5'] as const, title: '#FFFFFF', subtitle: '#C6DAF8', border: 'rgba(255,255,255,0.24)', decoration: 'rgba(255,255,255,0.06)', decorationStrong: 'rgba(255,255,255,0.10)', avatarRing: 'rgba(255,255,255,0.52)', avatarBackground: 'rgba(255,255,255,0.18)', avatarIcon: '#FFFFFF', chevronBackground: 'rgba(255,255,255,0.14)', chevronBorder: 'rgba(255,255,255,0.28)', shadow: '#09264E' };
+    ? { gradient: header.gradient, title: '#F1F5F9', subtitle: '#C4D5EE', border: 'rgba(196,213,238,0.18)', decoration: 'rgba(196,213,238,0.035)', decorationStrong: 'rgba(196,213,238,0.055)', avatarRing: 'rgba(241,245,249,0.34)', avatarBackground: 'rgba(96,165,250,0.16)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.08)', chevronBorder: 'rgba(241,245,249,0.16)', shadow: '#07182D' }
+    : { gradient: header.gradient, title: '#FFFFFF', subtitle: '#D6E5FF', border: 'rgba(255,255,255,0.18)', decoration: 'rgba(255,255,255,0.035)', decorationStrong: 'rgba(255,255,255,0.055)', avatarRing: 'rgba(255,255,255,0.42)', avatarBackground: 'rgba(255,255,255,0.13)', avatarIcon: '#FFFFFF', chevronBackground: 'rgba(255,255,255,0.09)', chevronBorder: 'rgba(255,255,255,0.18)', shadow: '#17376F' };
+}
+
+/** Shared, subdued blue palette for the global header and the StatusBar area behind it. */
+export function getHeaderPalette(darkMode: boolean) {
+  return darkMode
+    ? { gradient: ['#1E3A5F', '#172554'] as const, actionBackground: 'rgba(255,255,255,0.075)', actionBorder: 'rgba(255,255,255,0.16)', metadataBackground: 'rgba(7,18,40,0.17)', metadataBorder: 'rgba(255,255,255,0.13)', wave: 'rgba(255,255,255,0.055)', statusBase: '#1E3A5F' }
+    : { gradient: ['#2563EB', '#1E40AF'] as const, actionBackground: 'rgba(255,255,255,0.12)', actionBorder: 'rgba(255,255,255,0.22)', metadataBackground: 'rgba(10,46,112,0.12)', metadataBorder: 'rgba(255,255,255,0.17)', wave: 'rgba(255,255,255,0.07)', statusBase: '#2563EB' };
 }
 export function getOnboardingPalette(darkMode: boolean) {
   return darkMode
-    ? { background: '#101827', surface: '#192538', softSurface: '#152033', title: '#F1F5F9', muted: '#A4B5CB', accent: '#60A5FA', border: '#2B3B51', heroGradient: ['#132A49', '#1B3456'] as const, heroBorder: '#29486D', decoration: 'rgba(96,165,250,0.08)', decorationLine: 'rgba(180,199,224,0.14)', phoneShadow: '#11223A', phoneNotch: '#344760', iconSurface: '#213754', pillSurface: 'rgba(21,32,51,0.84)', pillText: '#D8E8FF', pillDot: '#60A5FA', track: '#344760', shadow: '#07182D' }
-    : { background: C.canvas, surface: C.white, softSurface: '#F8FAFE', title: C.dark, muted: C.muted, accent: C.blue, border: C.border, heroGradient: brandGradientLight, heroBorder: '#D6E7FA', decoration: 'rgba(255,255,255,0.42)', decorationLine: 'rgba(7,83,200,0.12)', phoneShadow: '#D9E9FB', phoneNotch: '#C6D6E9', iconSurface: '#EAF2FF', pillSurface: 'rgba(255,255,255,0.78)', pillText: '#345477', pillDot: '#1688EB', track: '#D6E0EE', shadow: '#24466F' };
+    ? { background: '#0F172A', surface: '#1E293B', softSurface: '#172338', title: '#F8FAFC', muted: '#CBD5E1', accent: '#60A5FA', border: '#334155', buttonGradient: ['#3B82F6', '#1D4ED8'] as const, decoration: 'rgba(96,165,250,0.07)', decorationLine: 'rgba(191,219,254,0.11)', phoneShadow: '#0B1220', phoneNotch: '#475569', iconSurface: '#213754', pillSurface: 'rgba(30,41,59,0.86)', pillText: '#D8E8FF', pillDot: '#60A5FA', track: '#475569', shadow: '#07111F' }
+    : { background: '#F4F7FC', surface: C.white, softSurface: '#FFFFFF', title: '#0F172A', muted: '#64748B', accent: '#2563EB', border: '#E2E8F0', buttonGradient: ['#2563EB', '#1E40AF'] as const, decoration: 'rgba(37,99,235,0.07)', decorationLine: 'rgba(37,99,235,0.12)', phoneShadow: '#C8D9F2', phoneNotch: '#CBD5E1', iconSurface: '#DBEAFE', pillSurface: 'rgba(255,255,255,0.82)', pillText: '#345477', pillDot: '#2563EB', track: '#D6E0EE', shadow: '#24466F' };
 }
 export type OnboardingPalette = ReturnType<typeof getOnboardingPalette>;
 export function getMessagesPalette(darkMode: boolean) {
@@ -63,8 +71,19 @@ export function getStudentsPalette(darkMode: boolean) {
 export type StudentsPalette = ReturnType<typeof getStudentsPalette>;
 export function getLoginPalette(darkMode: boolean) {
   return darkMode
-    ? { background: ['#132A49', '#101827'] as const, card: '#1B2638', field: '#152033', border: '#344760', title: '#F1F5F9', secondary: '#A4B5CB', placeholder: '#91A3BC', primary: '#60A5FA', focusField: '#1A2A41', button: ['#1688EB', '#0043B8'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(96,165,250,0.06)', illustration: 'rgba(96,165,250,0.10)', shadow: '#07182D', secure: '#56C58A' }
-    : { background: ['#E6F0FF', '#F8FAFF'] as const, card: '#FFFFFF', field: '#F7F9FD', border: '#E2EAF5', title: '#0F2342', secondary: '#64748B', placeholder: '#8493A8', primary: '#0753C8', focusField: '#FFFFFF', button: ['#1688EB', '#0043B8'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(7,83,200,0.045)', illustration: '#EAF2FF', shadow: '#24466F', secure: '#16A34A' };
+    ? { background: getBrandBackgroundPalette(true).base, card: '#1B2636', field: '#151E2D', border: '#334155', title: '#FFFFFF', fieldLabel: '#F1F5F9', inputText: '#FFFFFF', flow: '#60A5FA', secondary: '#AABBD0', placeholder: '#94A3B8', primary: '#60A5FA', focusField: '#192538', button: ['#1688EB', '#0756CD'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(96,165,250,0.06)', illustration: 'rgba(96,165,250,0.10)', shadow: '#07182D', secure: '#56C58A' }
+    : { background: getBrandBackgroundPalette(false).base, card: '#FFFFFF', field: '#F5F8FC', border: '#E2E8F0', title: '#10243E', fieldLabel: '#10243E', inputText: '#10243E', flow: '#1688EB', secondary: '#64748B', placeholder: '#64748B', primary: '#0756CD', focusField: '#FFFFFF', button: ['#1688EB', '#0756CD'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(7,86,205,0.045)', illustration: '#DBEAFE', shadow: '#24466F', secure: '#16A34A' };
+}
+
+/** Color tokens for the reusable animated brand backdrop used by auth and onboarding. */
+const brandBackgroundPalettes = {
+  light: { base: ['#E2EEFF', '#F8FAFF', '#FFFFFF', '#EAF3FF'], orb: ['#60A5FA55', '#0756CD14'], small: ['#1688EB30', '#60A5FA12'], ring: '#60A5FA55', glow: '#60A5FA18', dot: '#1688EB66' },
+  dark: { base: ['#142E56', '#111B2D', '#101727', '#16325A'], orb: ['#2563EB55', '#0756CD18'], small: ['#1688EB40', '#60A5FA12'], ring: '#60A5FA44', glow: '#2563EB25', dot: '#60A5FA88' },
+} as const;
+
+export function getBrandBackgroundPalette(darkMode: boolean) {
+  const p = brandBackgroundPalettes[darkMode ? 'dark' : 'light'];
+  return { ...p, gradient: p.base, circle: p.small[0], circleStrong: p.orb[0], particle: p.dot };
 }
 
 const lightStyles = StyleSheet.create({
@@ -752,6 +771,9 @@ function darkenStyle(style: Record<string, unknown>) {
     const value = result[key];
     if (typeof value !== 'string') continue;
     const normalized = value.toUpperCase();
+    // White foregrounds on brand buttons and banners must stay white.
+    if (key === 'color' && (normalized === '#FFFFFF' || normalized === '#FFF')) continue;
+    if (key === 'color' && normalized === '#10243E') { result[key] = '#FFFFFF'; continue; }
     if (colorMap[normalized]) {
       result[key] = key === 'backgroundColor' ? resolveIconBackground(colorMap[normalized]) : colorMap[normalized];
       continue;
