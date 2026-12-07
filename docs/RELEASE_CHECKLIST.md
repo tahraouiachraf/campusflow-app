@@ -65,6 +65,16 @@
 - [ ] Vérifier mémoire, réactivité, tailles des listes et taille de l’application installée.
 - [ ] Captures visuelles Android et iOS, avec configuration et appareils consignés.
 
+## Navigation et Vie scolaire
+
+- [x] BottomNavigation à cinq destinations : Accueil, Enfants, Vie scolaire, Messages et Profil; aucun onglet Paiements ajouté.
+- [x] Paiements reste accessible depuis Home, Menu et le dossier de l’enfant; choix de l’enfant requis si plusieurs profils n’ont pas encore été sélectionnés.
+- [x] Notes masquées dans les accès mobiles et requête API désactivée via le drapeau `MOBILE_FEATURES.grades`.
+- [x] Le hub Vie scolaire conserve l’aperçu fourni par les données disponibles; aucun cours ou événement artificiel ajouté.
+- [x] Le calendrier mensuel d’assiduité ne marque que les dates d’événements retournées; les jours sans données restent neutres.
+- [ ] Valider en appareil les parcours Paiements et sélection enfant, le rendu Light/Dark, FR/EN, tailles responsive et navigation retour.
+- [ ] Compléter les essais iOS, accessibilité et non-régression; l’émulateur Android doit être redémarré/réinstallé avant la capture, car les services d’entrée système étaient indisponibles.
+
 ## Go / No-Go final
 
 - [ ] **GO Google Play** — uniquement après AAB de production signé, tests appareils, sécurité/confidentialité, métadonnées et déclarations vérifiés.

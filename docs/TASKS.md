@@ -214,3 +214,88 @@
 - Non validé : audit exhaustif des valeurs locales restantes, toutes les grilles/formulaires/modales individuellement, FR/EN à chaque format, iPhone SE/iPad physique, VoiceOver/TalkBack et réduction animations.
 - Captures Android disponibles dans le dossier temporaire de cette session : `campusflow-responsive-compact.png`, `campusflow-responsive-standard.png`, `campusflow-responsive-tablet-loaded.png`, `campusflow-responsive-font-large.png`, `campusflow-responsive-dark-home.png`, `campusflow-responsive-dark-menu.png`, `campusflow-school-scroll-fixed.png` (capture Vie scolaire après correction du scroll).
 - Prochaine action : auditer et corriger les écrans restants pour grilles, formulaires et modales; compléter ensuite la matrice iOS/Android, clair/sombre, FR/EN et accessibilité. RWD-01 reste ouvert.
+
+## Correction navigation et Vie scolaire — suivi au 2026-12-07
+
+| ID | Description | Priorité | État | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| NAV-SCH-01 | Garder cinq onglets et Vie scolaire; masquer Notes mobile et appels API; préserver accès paiement; simplifier le hub Vie scolaire; aperçu d’horaires et calendrier d’assiduité basé sur les données disponibles | Haute | 🧪 En cours de vérification | Accueil, Menu, onboarding, Vie scolaire, emploi du temps, assiduité, paiement, BottomNavigation | `src/config/app.ts`, `src/components/CampusIcon.tsx`, `src/features/home/screens/HomeScreen.tsx`, `src/features/menu/screens/MenuScreen.tsx`, `src/features/onboarding/components/OnboardingIllustration.tsx`, `src/features/onboarding/data/onboarding.data.ts`, `src/features/school/screens/SchoolScreen.tsx`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts` | `npm run typecheck`, `npx expo export --platform android` et `git diff --check` réussis; sources confirment cinq onglets, icône GraduationCap, routes Paiements, suppression de l’appel notes et calendrier bâti sur événements reçus | L’émulateur conserve l’ancien bundle et les services `input`/`activity` sont indisponibles; vérifier le rendu et les clics Menu/Accueil → Paiements après redémarrage/réinstallation; vérifier élève unique/multiple, FR/EN, Light/Dark et iOS. |
+
+### Checklist de la correction
+
+- [x] Conserver Vie scolaire comme troisième onglet; aucune entrée Paiements dans BottomNavigation.
+- [x] Garder les cinq onglets existants et leur synchronisation active selon la route réellement affichée.
+- [x] Utiliser l’icône GraduationCap (`school`) pour Vie scolaire.
+- [x] Garder le hub Vie scolaire, son titre, son sous-titre, sa carte élève et les cartes de services.
+- [x] Ne pas afficher le bouton Retour sur le hub; le shell le masque, les sous-pages gardent leur retour.
+- [x] Retirer Notes des raccourcis Home et Vie scolaire; ajouter le drapeau `MOBILE_FEATURES.grades` pour pouvoir réactiver.
+- [x] Bloquer la route Notes lorsqu’elle est masquée sans supprimer son écran ni son modèle.
+- [x] Ne plus appeler l’API de notes lorsqu’elle est masquée.
+- [x] Ne pas ajouter une seconde carte Messages au hub; l’onglet Messages et le badge restent en place.
+- [x] Ajouter Paiements au Menu et conserver le raccourci Home et l’ouverture du dossier financier depuis la liste d’enfants.
+- [x] Ouvrir directement la fiche financière quand l’enfant est déjà choisi ou qu’un seul est lié; avec plusieurs enfants sans sélection, demander le choix nécessaire.
+- [x] Garder la sélection d’enfant en mémoire lors des changements d’écran et nettoyer les données liées au changement de profil via les scopes existants.
+- [x] Montrer les cours récurrents réels disponibles et le dernier événement d’assiduité dans l’aperçu du hub; aucune donnée fictive/semaine inventée.
+- [x] Ajouter un calendrier mensuel d’assiduité avec marqueurs seulement sur les événements retournés; jours inconnus laissés neutres.
+- [x] Retirer la promesse « Résultats » des textes visibles Home/onboarding et remplacer l’illustration résultats par un accès scolaire disponible.
+- [ ] Vérifier visuellement les nouveaux changements sur émulateur/appareil et tester les clics vers Paiements.
+- [ ] Parcourir cas zéro/un/multiples élèves et confirmer les états sans mélange de données.
+- [ ] Vérifier mode clair/sombre, français/anglais, petits/grands écrans et iOS.
+- [ ] Parcourir emploi du temps, assiduité, transport, erreurs, actualisation et permissions sur appareil.
+- [ ] Ajouter/exécuter tests fonctionnels de non-régression pour activeTab, sélection enfant, accès paiement et Notes masquées.
+
+- Dernière action réalisée : calendrier mensuel d’assiduité réel, textes onboarding/Home alignés, suppression de l’état Notes et de son appel API dans le shell; `npm run typecheck`, export Android et `git diff --check` réussis.
+- Blocage actuel : l’émulateur est passé hors ligne (`emulator-5554 offline`); sa capture montre l’ancien bundle. Les commandes d’entrée Android répondaient que les services `input` et `activity` sont absents.
+- Prochaine action : redémarrer/réinstaller l’émulateur quand il est de nouveau en ligne, refaire les captures réelles, puis poursuivre les parcours.
+
+## Fond animé Login — suivi au 2026-12-07
+
+| ID | Description | Priorité | État | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| AUTH-BG-01 | Ajouter un arrière-plan de marque réutilisable, responsive, animé en natif, Light/Dark, respectant la réduction du mouvement et l’état AppState; l’utiliser au Login et discrètement dans l’onboarding | Haute | 🧪 En cours de test | Login, onboarding | `src/components/AnimatedBrandBackground.tsx`, `src/features/auth/screens/AuthenticationScreen.tsx`, `src/features/onboarding/screens/OnboardingScreen.tsx`, `src/theme.ts`, `docs/TASKS.md` | TypeScript, diff et export Android réussis; fond Light inspecté sur l’émulateur | Contraste Dark vérifié dans la palette; capture Dark et réduction mouvement non vérifiées visuellement sur appareil; iOS non disponible. |
+| AUTH-LOGIN-02 | Harmoniser le Login Light/Dark selon la maquette fournie, renforcer la hiérarchie et la lisibilité, ajouter copyright FR/EN; laisser les liens légaux en attente selon la décision utilisateur | Haute | 🧪 En cours de test | Login | `src/features/auth/screens/AuthenticationScreen.tsx`, `src/theme.ts`, `src/i18n/translations/en.ts`, `docs/TASKS.md` | `npm run typecheck` réussi; `npx expo export --platform android` réussi; champs, carte et palettes contrôlés dans le code; capture Light antérieure examinée | Dernière capture émulateur après redémarrage est restée blanche (Expo Go n’a pas rechargé le bundle); rendu Dark, clavier petit écran, iOS et réduction mouvement non vérifiés sur appareil. Les liens confidentialité/conditions/aide sont volontairement en attente, sans URL fictive. |
+
+- Dernière action Login : palette mise à jour, Campus/Welcome blanc en Dark, labels à 600, valeurs saisies adaptées, bouton aligné sur le bleu CampusFlow, copyright FR/EN ajouté. Le `Text` partagé conserve les couleurs explicites; `makeThemeStyleSheet` n’est pas utilisé par ces styles Login et n’était pas la cause.
+- Checklist Login : [x] arrière-plan Light/Dark et cercles/anneaux/halo animés; [x] logo centré et animé; [x] titres Campus/Welcome et textes Login pilotés par la palette; [x] champs/bouton conservés et adaptés au thème; [x] composant partagé avec onboarding; [x] animations natives responsive avec réduction mouvement et AppState; [x] copyright FR/EN; [x] typecheck/export Android. [ ] capture et parcours Dark; [ ] clavier petit écran; [ ] iOS; [ ] test réduction mouvement sur appareil; [ ] liens confidentialité/conditions/aide (bloqués : aucune URL officielle dans le projet local).
+- Dernier contrôle : capture Login Light précédente inspectée; après cette correction, relancer TypeScript/export et refaire la capture. Les liens légaux ne sont pas inventés faute de destination officielle confirmée.
+
+## Profil scolaire dans Home — suivi au 2026-12-07
+
+| ID | Description | Priorité | État | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| HOME-PROFILE-01 | Remplacer la bannière de bienvenue par la carte Profil scolaire partagée; sélectionner l’enfant depuis Home; propager le profil à la Vie scolaire et filtrer les cours avec la classe du profil courant | Haute | 🧪 En cours de test | Accueil, Vie scolaire, emploi du temps, assiduité, notes | `src/components/SchoolProfileCard.tsx`, `src/features/home/screens/HomeScreen.tsx`, `src/features/school/screens/SchoolScreen.tsx`, `src/features/school/components/school.styles.ts`, `src/shared/utils/filterTimetableForStudent.ts`, `src/app/MobileApp.tsx`, `docs/TASKS.md` | `npm run typecheck` réussi; export Android réussi; partage du même setter `selectedStudent` confirmé dans `MobileApp` | Parcours réel de changement d’enfant, parent multi-enfants, élève unique et sous-pages à vérifier sur émulateur; Expo Go est resté blanc après redémarrage. L’endpoint emploi du temps est école-wide; comparer le filtrage local par classe aux données réelles. |
+
+- Dernière action : extraction de la carte en composant partagé; Home réutilise les données et le setter `selectedStudent` déjà portés par `MobileApp`; les pages Vie scolaire, notes et présences continuent d’utiliser cet état global. L’emploi du temps de l’établissement est filtré par la classe du profil courant, sans changement d’API.
+- Prochaine action : relancer typecheck/export; tester le changement de profil depuis Home et vérifier que la carte Vie scolaire, les présences, notes et cours reflètent le même enfant.
+
+## Palette du header et StatusBar — suivi au 2026-12-07
+
+| ID | Description | Priorité | État | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| HDR-PAL-01 | Appliquer les dégradés Light/Dark du header sous la StatusBar, adoucir boutons et vagues, harmoniser la carte Profil scolaire | Haute | 🧪 En cours de vérification | Header authentifié, Menu, Accueil, Vie scolaire, StatusBar | `src/theme.ts`, `src/components/AppHeader.tsx`, `src/components/SchoolProfileCard.tsx`, `src/features/menu/screens/MenuScreen.tsx`, `src/app/MobileApp.tsx`, `docs/TASKS.md` | `npm run typecheck`, export Expo Android et `git diff --check` réussis; `edgeToEdgeEnabled` déjà actif dans `app.json` | Rendu visuel Light/Dark et StatusBar à vérifier sur appareil; iOS non testé. L’émulateur est resté blanc après son redémarrage précédent. |
+
+- Palette centralisée : Light `#2563EB → #1E40AF`; Dark `#1E3A5F → #172554`. La carte Profil scolaire réutilise les mêmes couleurs de dégradé et des décorations atténuées.
+- Le shell authentifié laisse la zone supérieure au dégradé du header; la StatusBar native devient transparente avec icônes blanches. Les écrans sans header global conservent leur Safe Area supérieure.
+- [x] Boutons Notifications/Menu avec fonds translucides et bordures plus discrètes; [x] contraste des palettes et intégration du fond sous StatusBar; [x] TypeScript; [x] export Android; [x] diff check. [ ] Captures Light/Dark sur appareil; [ ] vérification iOS et Dynamic Island.
+
+## Refonte onboarding — suivi au 2026-12-07
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| ONB-01 | Refaire les trois étapes avec illustrations distinctes, palette Light/Dark, transitions Fade+Slide, navigation swipe, footer accessible et contenu FR/EN | Haute | 🧪 En cours de test | Onboarding uniquement | `src/features/onboarding/screens/OnboardingScreen.tsx`, `src/features/onboarding/components/OnboardingHeader.tsx`, `src/features/onboarding/components/OnboardingIllustration.tsx`, `src/features/onboarding/components/OnboardingFooter.tsx`, `src/features/onboarding/styles/onboarding.styles.ts`, `src/features/onboarding/data/onboarding.data.ts`, `src/theme.ts`, `src/i18n/translations/en.ts`, `src/app/MobileApp.tsx`, `assets/onboarding/*.png`, `docs/TASKS.md` | `npm run typecheck` réussi; `npx expo export --platform android` réussi avec les trois assets; revue du code des actions, du swipe et de la réduction du mouvement | Rendu visuel Android/iOS et tests tactiles sur petits/grands appareils à effectuer; l’émulateur précédemment disponible est resté blanc/hors ligne. |
+
+- Réalisé : header compact avec logo et action Passer; trois illustrations 3D locales distinctes; titres/descritions actualisés en FR/EN; palette spécifique claire/sombre; indicateur d’étape, boutons Retour/Suivant/Commencer; transition latérale et swipe; réduction du mouvement; contenu scrollable et footer persistant.
+- Intégration StatusBar : la StatusBar reste transparente pour laisser le fond décoratif se prolonger derrière la zone système; l’écran réserve la Safe Area supérieure et inférieure.
+- Contrôles passés : TypeScript sans erreur; bundle Android Expo exporté avec succès; aucun changement d’API ou de comportement `onDone`.
+- À terminer avant validation visuelle complète : tester les trois étapes et le swipe sur appareil Android, vérifier le contraste Light/Dark et les tailles compactes; vérifier iOS sur appareil/simulateur. Aucun résultat visuel appareil n’est revendiqué dans cette session.
+- Dernière tâche terminée : intégration des changements et export Android réussi. Prochaine action : refaire les essais d’interface quand l’émulateur sera opérationnel.
+
+## Ajustement du screen Messages — suivi au 2026-12-07
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| MSG-UI-01 | Aligner le contenu sur la marge responsive du titre, compacter la carte Inbox et le filtre, rapprocher l’état vide en conservant les comportements existants | Haute | 🧪 En cours de vérification | Messages | `src/features/school/screens/MessagesScreen.tsx`, `src/features/school/components/messages/messages.styles.ts`, `MessageSummaryCard.tsx`, `MessageFilters.tsx`, `MessageEmptyState.tsx`, `src/components/EmptyState.tsx`, `src/app/MobileApp.tsx`, `docs/TASKS.md` | TypeScript réussi; inspection des marges responsives et `git diff --check` en cours | Émulateur ouvert mais écran noir; rendu visuel Light/Dark sur appareil et formats compacts/tablette à confirmer lorsque l’application sera affichable. |
+
+- Modifications : carte Inbox 84 dp minimum, padding 12 dp, icône 44×44 dp; filtre 44 dp avec zone tactile accessible et padding interne 3 dp; illustration réduite et état vide placé à 30 dp après le filtre. Le conteneur Messages n’ajoute plus de marge horizontale interne : il reprend la marge responsive du contenu global (16 dp sur téléphone standard), et l’en-tête de page Messages utilise la même marge responsive.
+- Modes Light/Dark et traductions FR/EN continuent d’utiliser les composants/thèmes existants. Header global et BottomNavigation inchangés.
+- Dernière action : ajustements appliqués; contrôle TypeScript réussi. Prochaine action : terminer `git diff --check` et retester le rendu visuel quand l’émulateur expose l’application.

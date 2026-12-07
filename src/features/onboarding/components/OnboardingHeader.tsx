@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 import { Animated, Image, Pressable, View } from 'react-native';
-import { CampusIcon } from '@/components/CampusIcon';
 import { Text, t, useLanguage } from '@/i18n';
 import type { OnboardingPalette } from '@/theme';
 import type { OnboardingStyles } from '../styles/onboarding.styles';
@@ -23,8 +22,8 @@ export function OnboardingHeader({ styles, palette, reduceMotion, onSkip }: Prop
       </View>
     </View>
     <Animated.View style={{ transform: [{ scale }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t(language, 'Ignorer')} onPress={onSkip} onPressIn={() => pressScale(0.96)} onPressOut={() => pressScale(1)} style={styles.skipButton}>
-        <Text style={[styles.skipText, { color: palette.accent }]}>{t(language, 'Ignorer')}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={t(language, 'Passer')} onPress={onSkip} onPressIn={() => pressScale(0.96)} onPressOut={() => pressScale(1)} style={styles.skipButton}>
+        <Text style={[styles.skipText, { color: palette.accent }]}>{t(language, 'Passer')}</Text>
       </Pressable>
     </Animated.View>
   </View>;

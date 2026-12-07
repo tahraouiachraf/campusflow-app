@@ -1,9 +1,10 @@
 import React, { useRef } from 'react';
 import { Animated, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
-import { C, brandGradient } from '../theme';
+import { C, getHeaderPalette } from '../theme';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 
 type Props = {
@@ -19,9 +20,11 @@ type Props = {
 export function BrandHeader({ action, darkMode = false, schoolName, yearName }: { action?: React.ReactNode; darkMode?: boolean; schoolName?: string; yearName?: string }) {
   const language = useLanguage();
   const responsive = useResponsive();
-  return <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.8 }} style={[s.brandRoot, (schoolName || yearName) && s.brandRootWithMeta, { paddingHorizontal: responsive.pageGutter, paddingVertical: responsive.compact ? 8 : 10, gap: (schoolName || yearName) ? (responsive.compact ? 6 : 9) : 0 }]}>
-    <View pointerEvents="none" style={s.waveBack} />
-    <View pointerEvents="none" style={[s.waveFront, { backgroundColor: darkMode ? '#101827' : '#F3F7FC' }]} />
+  const insets = useSafeAreaInsets();
+  const palette = getHeaderPalette(darkMode);
+  return <LinearGradient colors={[...palette.gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.8 }} style={[s.brandRoot, (schoolName || yearName) && s.brandRootWithMeta, { minHeight: (responsive.compact ? 92 : 98) + insets.top, paddingHorizontal: responsive.pageGutter, paddingTop: insets.top + (responsive.compact ? 8 : 10), paddingBottom: responsive.compact ? 8 : 10, gap: (schoolName || yearName) ? (responsive.compact ? 6 : 9) : 0 }]}>
+    <View pointerEvents="none" style={[s.waveBack, { backgroundColor: palette.wave }]} />
+    <View pointerEvents="none" style={[s.waveFront, { backgroundColor: darkMode ? '#0B1220' : '#F2F6FC' }]} />
     <View style={[s.row, { gap: responsive.compact ? 8 : 11 }]}>
       <View style={[s.logoBadge, responsive.compact && s.logoBadgeCompact]}><Image source={require('../../assets/campusflow-icon.png')} style={responsive.compact ? s.logoCompact : s.logo} resizeMode="contain" accessibilityLabel="CampusFlow" /></View>
       <View style={s.brand}>
@@ -43,18 +46,19 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, d
   const responsive = useResponsive();
   return <View style={[s.root, darkMode && s.rootDark]}>
     <BrandHeader darkMode={darkMode} schoolName={schoolName} yearName={yearName} action={showActions ? <>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} onPress={onMessages} style={[s.action, responsive.compact && s.actionCompact]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} onPress={onMessages} style={[s.action, { backgroundColor: getHeaderPalette(darkMode).actionBackground, borderColor: getHeaderPalette(darkMode).actionBorder }, responsive.compact && s.actionCompact]}>
           <CampusIcon name="bell" size={22} color={C.white} />
           {unreadMessages > 0 ? <View style={s.badge}><Text style={s.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text></View> : null}
         </TouchableOpacity>
-        <MenuToggleButton open={false} onPress={onMenu} compact={responsive.compact} />
+        <MenuToggleButton open={false} onPress={onMenu} compact={responsive.compact} darkMode={darkMode} />
       </> : null} />
   </View>;
 }
 
-export function MenuToggleButton({ open, onPress, compact = false }: { open: boolean; onPress: () => void; compact?: boolean }) {
+export function MenuToggleButton({ open, onPress, compact = false, darkMode = false }: { open: boolean; onPress: () => void; compact?: boolean; darkMode?: boolean }) {
   const language = useLanguage();
   const scale = useRef(new Animated.Value(1)).current;
+  const palette = getHeaderPalette(darkMode);
   const animateScale = (toValue: number) => Animated.spring(scale, {
     toValue,
     speed: 30,
@@ -71,7 +75,7 @@ export function MenuToggleButton({ open, onPress, compact = false }: { open: boo
       onPressIn={() => animateScale(0.94)}
       onPressOut={() => animateScale(1)}
       activeOpacity={1}
-      style={[s.action, compact && s.actionCompact]}
+      style={[s.action, { backgroundColor: palette.actionBackground, borderColor: palette.actionBorder }, compact && s.actionCompact]}
     >
       <CampusIcon name={open ? 'close' : 'menu'} menuOpen={open} size={24} color={C.white} />
     </TouchableOpacity>
@@ -79,12 +83,12 @@ export function MenuToggleButton({ open, onPress, compact = false }: { open: boo
 }
 
 const s = StyleSheet.create({
-  root: { backgroundColor: '#F3F7FC' },
-  rootDark: { backgroundColor: '#101827' },
+  root: { backgroundColor: '#2563EB' },
+  rootDark: { backgroundColor: '#1E3A5F' },
   brandRoot: { minHeight: 92, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, justifyContent: 'center', overflow: 'hidden' },
   brandRootWithMeta: { paddingTop: 10, paddingBottom: 13, gap: 9 },
-  waveBack: { position: 'absolute', bottom: -33, left: -16, width: '108%', height: 48, borderTopLeftRadius: 70, borderTopRightRadius: 90, backgroundColor: 'rgba(255,255,255,0.18)', transform: [{ rotate: '-2deg' }] },
-  waveFront: { position: 'absolute', bottom: -48, left: -20, width: '112%', height: 48, borderTopLeftRadius: 90, borderTopRightRadius: 65, transform: [{ rotate: '1.4deg' }] },
+  waveBack: { position: 'absolute', bottom: -31, left: -16, width: '108%', height: 40, borderTopLeftRadius: 70, borderTopRightRadius: 90, transform: [{ rotate: '-2deg' }] },
+  waveFront: { position: 'absolute', bottom: -45, left: -20, width: '112%', height: 40, borderTopLeftRadius: 90, borderTopRightRadius: 65, opacity: 0.3, transform: [{ rotate: '1.4deg' }] },
   row: { flexDirection: 'row', alignItems: 'center', gap: 11, zIndex: 1 },
   logoBadge: { width: 46, height: 46, borderRadius: 15, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
   logoBadgeCompact: { width: 40, height: 40, borderRadius: 13 },

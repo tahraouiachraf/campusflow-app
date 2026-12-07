@@ -17,7 +17,7 @@ export function MessageEmptyState({ unreadOnly, styles, accent }: { unreadOnly: 
     if (reduceMotion) { progress.setValue(1); return; }
     Animated.spring(progress, { toValue: 1, damping: 18, stiffness: 150, mass: 0.8, useNativeDriver: true }).start();
   }, [progress, reduceMotion]);
-  return <EmptyState icon="mail" large title={unreadOnly ? 'Aucun message non lu' : 'Aucun message pour le moment'} description={unreadOnly ? 'Vous êtes à jour' : 'Les messages de votre établissement apparaîtront ici dès qu’ils seront disponibles.'} illustration={
+  return <EmptyState icon="mail" compact title={unreadOnly ? 'Aucun message non lu' : 'Aucun message pour le moment'} description={unreadOnly ? 'Vous êtes à jour' : 'Les messages de votre établissement apparaîtront ici dès qu’ils seront disponibles.'} illustration={
     <Animated.View style={[styles.art, { opacity: progress, transform: [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] }) }, { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [7, 0] }) }] }]}>
       <View pointerEvents="none" style={[styles.artDot, { top: 7, left: 17 }]} />
       <View pointerEvents="none" style={[styles.artDot, { right: 12, top: 24, width: 8, height: 8 }]} />

@@ -17,14 +17,14 @@ import { Text, useLanguage, t } from '@/i18n';
 import {
     brandGradient,
     C,
-    getHomeWelcomePalette,
     resolveIconBackground,
     styles,
 } from '@/theme';
 
 import { CampusIcon } from '@/components/CampusIcon';
-import { SchoolHeroIllustration } from '@/components/SchoolHeroIllustration';
+import { SchoolProfileCard } from '@/components/SchoolProfileCard';
 import { SkeletonRows } from '@/components/Shared';
+import { filterTimetableForStudent } from '@/shared/utils/filterTimetableForStudent';
 
 import type { TimetableItem, SchoolPage } from '@/types';
 import type { ApiStudent } from '@/api';
@@ -61,6 +61,12 @@ type Props = {
     unreadMessages: number;
     canViewTransport: boolean;
     selectedStudent: ApiStudent | null;
+    students: ApiStudent[];
+    studentTotal: number;
+    studentsLoading: boolean;
+    yearName: string;
+    darkMode: boolean;
+    onStudentSelect: (student: ApiStudent) => void;
 
     openStudents: () => void;
     openProfile: () => void;
@@ -224,6 +230,12 @@ export function HomeScreen({
     unreadMessages,
     canViewTransport,
     selectedStudent,
+    students,
+    studentTotal,
+    studentsLoading,
+    yearName,
+    darkMode,
+    onStudentSelect,
     openStudents,
     openProfile,
     openPayments,
@@ -233,31 +245,7 @@ export function HomeScreen({
     const language = useLanguage();
     const { width } = useWindowDimensions();
 
-    const compactHero = width < 360;
-    const welcomePalette = getHomeWelcomePalette();
     const reducedMotion = useReduceMotion();
-
-    const heroTranslate = useRef(new Animated.Value(0)).current;
-
-    useEffect(() => {
-        if (reducedMotion) {
-            heroTranslate.setValue(0);
-            return;
-        }
-
-        heroTranslate.setValue(8);
-
-        const animation = Animated.timing(heroTranslate, {
-            toValue: 0,
-            duration: 400,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-        });
-
-        animation.start();
-
-        return () => animation.stop();
-    }, [heroTranslate, reducedMotion]);
 
     /* =====================================================
        QUICK ACCESS
@@ -336,7 +324,7 @@ export function HomeScreen({
         },
     ];
 
-    const upcoming = timetable.slice(0, 2);
+    const upcoming = filterTimetableForStudent(timetable, selectedStudent).slice(0, 2);
 
     /* =====================================================
        RESPONSIVE GRID
@@ -355,81 +343,18 @@ export function HomeScreen({
 
     return (
         <>
-            {/* ============================================
-                WELCOME CARD
-            ============================================ */}
-
-            <Animated.View
-                style={{
-                    marginTop: 16,
-                    transform: [{ translateY: heroTranslate }],
-                }}
-            >
-                <LinearGradient
-                    colors={[...welcomePalette.gradient]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={[
-                        styles.homeWelcomeCard,
-                        compactHero && styles.homeWelcomeCardCompact,
-                        welcomePalette.darkMode && styles.homeWelcomeCardDark,
-                        { backgroundColor: welcomePalette.gradient[0], borderColor: welcomePalette.border },
-                    ]}
-                >
-                    <View
-                        pointerEvents="none"
-                        style={[styles.homeWelcomeCircle, { backgroundColor: welcomePalette.decoration }]}
-                    />
-
-                    <View
-                        pointerEvents="none"
-                        style={[styles.homeWelcomeCircleSecondary, { backgroundColor: welcomePalette.decorationSecondary }]}
-                    />
-
-                    <View style={styles.homeWelcomeCopy}>
-                        <Text
-                            style={[
-                                styles.homeWelcomeTitle,
-                                { color: welcomePalette.title },
-                                compactHero &&
-                                    styles.homeWelcomeTitleCompact,
-                            ]}
-                        >
-                            {t(
-                                language,
-                                'Bienvenue sur votre espace scolaire',
-                            )}
-                        </Text>
-
-                        <View style={[styles.homeWelcomeAccent, { backgroundColor: welcomePalette.accent }]} />
-
-                        <Text
-                            style={[
-                                styles.homeWelcomeDescription,
-                                { color: welcomePalette.description },
-                                compactHero &&
-                                    styles.homeWelcomeDescriptionCompact,
-                            ]}
-                        >
-                            {t(
-                                language,
-                                'Suivez votre scolarité, consultez vos résultats et restez informé.',
-                            )}
-                        </Text>
-                    </View>
-
-                    <View
-                        style={[
-                            styles.homeWelcomeArt,
-                            compactHero && styles.homeWelcomeArtCompact,
-                        ]}
-                    >
-                        <SchoolHeroIllustration
-                            compact={compactHero}
-                        />
-                    </View>
-                </LinearGradient>
-            </Animated.View>
+            <View style={{ marginTop: 16, marginBottom: 14 }}>
+                <SchoolProfileCard
+                    student={selectedStudent}
+                    students={students}
+                    total={studentTotal}
+                    yearName={yearName}
+                    darkMode={darkMode}
+                    loading={studentsLoading}
+                    onSelect={onStudentSelect}
+                    onViewAll={openStudents}
+                />
+            </View>
 
             {/* ============================================
                 QUICK ACCESS HEADER

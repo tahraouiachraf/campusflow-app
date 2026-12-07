@@ -19,7 +19,7 @@ export function MessageSummaryCard({ unreadCount, styles, accent }: { unreadCoun
     Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }).start();
   }, [opacity, reduceMotion]);
   return <Animated.View style={[styles.summary, { opacity, transform: [{ scale: opacity.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] }]}>
-    <Animated.View style={styles.summaryIcon}><CampusIcon name="mail" size={25} color={accent} /></Animated.View>
+    <Animated.View style={styles.summaryIcon}><CampusIcon name="mail" size={22} color={accent} /></Animated.View>
     <Animated.View style={styles.summaryCopy}>
       <Text style={styles.eyebrow}>{t(language, 'Boîte de réception')}</Text>
       <Text style={styles.summaryTitle}>{unreadCount ? t(language, 'Messages non lus') : t(language, 'Vous êtes à jour')}</Text>
