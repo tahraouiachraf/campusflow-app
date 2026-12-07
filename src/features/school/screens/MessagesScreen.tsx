@@ -1,0 +1,83 @@
+import React, { useMemo, useState } from 'react';
+import { AccessibilityInfo, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { Text, t, useLanguage } from '@/i18n';
+import { SkeletonBlock, SkeletonRows } from '@/components/Shared';
+import type { MessageItem } from '@/types';
+import { getMessagesPalette } from '@/theme';
+import { createMessagesStyles } from '../components/messages/messages.styles';
+import { MessageEmptyState } from '../components/messages/MessageEmptyState';
+import { MessageFilters, type MessageFilter } from '../components/messages/MessageFilters';
+import { MessageListItem } from '../components/messages/MessageListItem';
+import { MessageSummaryCard } from '../components/messages/MessageSummaryCard';
+
+type Props = {
+  messages: MessageItem[];
+  unreadCount: number;
+  schoolName: string;
+  loading: boolean;
+  error?: string;
+  refreshing: boolean;
+  canLoadMore: boolean;
+  moreLoading: boolean;
+  darkMode: boolean;
+  onRefresh: () => void;
+  onRetry: () => void;
+  onLoadMore: () => void;
+  filter: MessageFilter;
+  filtering: boolean;
+  onFilterChange: (filter: MessageFilter) => void;
+};
+
+export function MessagesScreen({ messages, unreadCount, schoolName, loading, error, refreshing, canLoadMore, moreLoading, darkMode, onRefresh, onRetry, onLoadMore, filter, filtering, onFilterChange }: Props) {
+  const language = useLanguage();
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const palette = useMemo(() => getMessagesPalette(darkMode), [darkMode]);
+  const styles = useMemo(() => createMessagesStyles(palette), [palette]);
+  React.useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => { mounted = false; sub.remove(); };
+  }, []);
+
+  const visibleMessages = messages;
+  const initialLoading = (loading || filtering) && messages.length === 0 && !refreshing;
+  const showError = Boolean(error) && messages.length === 0 && !initialLoading;
+
+  return <View style={styles.screen}>
+    <ScrollView
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.surface} />}
+    >
+      {!showError ? initialLoading ? <View style={[styles.summary, styles.skeletonCard]}><SkeletonBlock width={54} height={54} radius={18} /><View style={{ flex: 1, gap: 8 }}><SkeletonBlock width="55%" height={10} /><SkeletonBlock width="78%" height={16} /><SkeletonBlock width="42%" height={11} /></View><SkeletonBlock width={34} height={30} /></View> : <MessageSummaryCard unreadCount={unreadCount} styles={styles} accent={palette.accent} /> : null}
+      <MessageFilters value={filter} onChange={onFilterChange} styles={styles} reduceMotion={reduceMotion} disabled={filtering || refreshing || moreLoading} />
+
+      {initialLoading ? <View style={styles.listCard}>
+        <View style={[styles.skeletonCard, { borderWidth: 0 }]}><SkeletonBlock width="45%" height={14} /><SkeletonBlock width="70%" height={12} /></View>
+        <SkeletonRows count={4} variant="message" />
+      </View> : null}
+
+      {showError ? <View accessibilityRole="alert" style={styles.error}>
+        <Text style={styles.errorTitle}>{t(language, 'Impossible de charger les messages.')}</Text>
+        <Text style={styles.errorText}>{error || t(language, 'Vérifiez votre connexion et réessayez.')}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={styles.retry}><Text style={styles.retryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity>
+      </View> : null}
+      {!showError && error && messages.length > 0 ? <View accessibilityRole="alert" style={styles.error}>
+        <Text style={styles.errorText}>{error}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={styles.retry}><Text style={styles.retryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity>
+      </View> : null}
+
+      {!initialLoading && !showError && visibleMessages.length === 0 ? <View style={{ alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 }}>
+        <MessageEmptyState unreadOnly={filter === 'unread'} styles={styles} accent={palette.accent} />
+      </View> : null}
+
+      {!initialLoading && visibleMessages.length > 0 ? <View style={styles.listCard}>
+        {visibleMessages.map((message, index) => <MessageListItem key={message.id} message={message} schoolName={schoolName} styles={styles} accent={palette.accent} isLast={index === visibleMessages.length - 1} />)}
+        {moreLoading ? <View style={styles.listFooter}><SkeletonRows count={2} variant="message" /></View> : null}
+        {canLoadMore && !moreLoading ? <View style={styles.listFooter}><TouchableOpacity accessibilityRole="button" onPress={onLoadMore} style={styles.loadMore}><Text style={styles.loadMoreText}>{t(language, 'Charger la suite')}</Text></TouchableOpacity></View> : null}
+      </View> : null}
+
+    </ScrollView>
+  </View>;
+}

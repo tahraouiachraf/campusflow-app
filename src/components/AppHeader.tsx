@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
 import { C, brandGradient } from '../theme';
+import { useResponsive } from '@/shared/hooks/useResponsive';
 
 type Props = {
   schoolName: string;
@@ -17,11 +18,12 @@ type Props = {
 
 export function BrandHeader({ action, darkMode = false, schoolName, yearName }: { action?: React.ReactNode; darkMode?: boolean; schoolName?: string; yearName?: string }) {
   const language = useLanguage();
-  return <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.8 }} style={[s.brandRoot, (schoolName || yearName) && s.brandRootWithMeta]}>
+  const responsive = useResponsive();
+  return <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.8 }} style={[s.brandRoot, (schoolName || yearName) && s.brandRootWithMeta, { paddingHorizontal: responsive.pageGutter, paddingVertical: responsive.compact ? 8 : 10, gap: (schoolName || yearName) ? (responsive.compact ? 6 : 9) : 0 }]}>
     <View pointerEvents="none" style={s.waveBack} />
     <View pointerEvents="none" style={[s.waveFront, { backgroundColor: darkMode ? '#101827' : '#F3F7FC' }]} />
-    <View style={s.row}>
-      <View style={s.logoBadge}><Image source={require('../../assets/campusflow-icon.png')} style={s.logo} resizeMode="contain" accessibilityLabel="CampusFlow" /></View>
+    <View style={[s.row, { gap: responsive.compact ? 8 : 11 }]}>
+      <View style={[s.logoBadge, responsive.compact && s.logoBadgeCompact]}><Image source={require('../../assets/campusflow-icon.png')} style={responsive.compact ? s.logoCompact : s.logo} resizeMode="contain" accessibilityLabel="CampusFlow" /></View>
       <View style={s.brand}>
         <Text style={s.title}>CampusFlow</Text>
         <Text style={s.subtitle}>{t(language, 'ESPACE FAMILLE')}</Text>
@@ -38,18 +40,19 @@ export function BrandHeader({ action, darkMode = false, schoolName, yearName }: 
 
 export function AppHeader({ schoolName, yearName, unreadMessages, showActions, darkMode = false, onMenu, onMessages }: Props) {
   const language = useLanguage();
+  const responsive = useResponsive();
   return <View style={[s.root, darkMode && s.rootDark]}>
     <BrandHeader darkMode={darkMode} schoolName={schoolName} yearName={yearName} action={showActions ? <>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} onPress={onMessages} style={s.action}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} onPress={onMessages} style={[s.action, responsive.compact && s.actionCompact]}>
           <CampusIcon name="bell" size={22} color={C.white} />
           {unreadMessages > 0 ? <View style={s.badge}><Text style={s.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text></View> : null}
         </TouchableOpacity>
-        <MenuToggleButton open={false} onPress={onMenu} />
+        <MenuToggleButton open={false} onPress={onMenu} compact={responsive.compact} />
       </> : null} />
   </View>;
 }
 
-export function MenuToggleButton({ open, onPress }: { open: boolean; onPress: () => void }) {
+export function MenuToggleButton({ open, onPress, compact = false }: { open: boolean; onPress: () => void; compact?: boolean }) {
   const language = useLanguage();
   const scale = useRef(new Animated.Value(1)).current;
   const animateScale = (toValue: number) => Animated.spring(scale, {
@@ -68,7 +71,7 @@ export function MenuToggleButton({ open, onPress }: { open: boolean; onPress: ()
       onPressIn={() => animateScale(0.94)}
       onPressOut={() => animateScale(1)}
       activeOpacity={1}
-      style={s.action}
+      style={[s.action, compact && s.actionCompact]}
     >
       <CampusIcon name={open ? 'close' : 'menu'} menuOpen={open} size={24} color={C.white} />
     </TouchableOpacity>
@@ -84,11 +87,15 @@ const s = StyleSheet.create({
   waveFront: { position: 'absolute', bottom: -48, left: -20, width: '112%', height: 48, borderTopLeftRadius: 90, borderTopRightRadius: 65, transform: [{ rotate: '1.4deg' }] },
   row: { flexDirection: 'row', alignItems: 'center', gap: 11, zIndex: 1 },
   logoBadge: { width: 46, height: 46, borderRadius: 15, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center' },
+  logoBadgeCompact: { width: 40, height: 40, borderRadius: 13 },
   logo: { width: 37, height: 37, borderRadius: 11 },
+  logoCompact: { width: 32, height: 32, borderRadius: 10 },
   brand: { flex: 1, minWidth: 0 },
   title: { color: C.white, fontSize: 20, fontWeight: '800', letterSpacing: 0.1 },
   subtitle: { color: '#D8E8FF', fontSize: 11, lineHeight: 16, letterSpacing: 1.2, fontWeight: '700' },
   action: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFFFFF20', borderWidth: 1, borderColor: '#FFFFFF35', alignItems: 'center', justifyContent: 'center' },
+  // Keep the 44 pt/dp minimum touch target even on compact devices.
+  actionCompact: { width: 44, height: 44, borderRadius: 14 },
   meta: { minHeight: 24, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#FFFFFF25', paddingTop: 8, zIndex: 1 },
   school: { flex: 1, minWidth: 0, color: '#D8E8FF', fontSize: 12, lineHeight: 17 },
   year: { flexShrink: 0, color: '#FFFFFF', fontSize: 12, lineHeight: 17, fontWeight: '700' },

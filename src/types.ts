@@ -1,4 +1,4 @@
-import type { ApiSchool, ApiStudent } from './api';
+import type { ApiSchool, ApiStudent } from './shared/types/api';
 
 export type Tab = 'home' | 'students' | 'school' | 'finance' | 'reports' | 'profile' | 'portal';
 export type SchoolPage = 'home' | 'timetable' | 'attendance' | 'learning' | 'transport' | 'messages';

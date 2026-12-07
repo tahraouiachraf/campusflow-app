@@ -5,13 +5,14 @@ import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
 import type { CampusIconName } from './CampusIcon';
 import { C, radii } from '../theme';
+import { useResponsive } from '@/shared/hooks/useResponsive';
 
 export type BottomTab = 'home' | 'students' | 'school' | 'messages' | 'profile';
 
 const items: { key: BottomTab; label: string; icon: CampusIconName }[] = [
   { key: 'home', label: 'Accueil', icon: 'home' },
   { key: 'students', label: 'Enfants', icon: 'children' },
-  { key: 'school', label: 'Vie scolaire', icon: 'school' },
+  { key: 'school', label: 'Vie scolaire', icon: 'schoolLife' },
   { key: 'messages', label: 'Messages', icon: 'message' },
   { key: 'profile', label: 'Profil', icon: 'profile' },
 ];
@@ -23,6 +24,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
   darkMode?: boolean;
 }) {
   const language = useLanguage();
+  const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const iconColor = darkMode ? C.navDarkIcon : C.navInactive;
   const indicatorProgress = useRef(new Animated.Value(1)).current;
@@ -62,7 +64,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
             activeOpacity={0.82}
           hitSlop={4}
           onPress={() => onTabPress(item.key)}
-          style={styles.tab}
+          style={[styles.tab, { minHeight: responsive.compact ? 61 : 64, paddingHorizontal: responsive.compact ? 0 : 2 }]}
         >
           {active ? <Animated.View
             pointerEvents="none"
@@ -73,12 +75,12 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
             ]}
           /> : null}
           <View style={styles.iconBox}>
-            <CampusIcon name={item.icon} size={26} color={active ? C.blue : iconColor} />
+            <CampusIcon name={item.icon} size={responsive.compact ? 21 : responsive.tablet ? 24 : 23} color={active ? C.blue : iconColor} />
             {item.key === 'messages' && unreadMessages > 0 ? <View style={[styles.badge, darkMode && styles.badgeDark]}>
               <Text style={styles.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text>
             </View> : null}
           </View>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.label, darkMode && styles.labelDark, active && styles.labelActive, active && darkMode && styles.labelActiveDark]}>{t(language, item.label)}</Text>
+          <Text numberOfLines={2} style={[styles.label, darkMode && styles.labelDark, active && styles.labelActive, active && darkMode && styles.labelActiveDark]}>{t(language, item.label)}</Text>
         </TouchableOpacity>;
       })}
     </View>

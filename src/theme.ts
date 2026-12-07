@@ -1,31 +1,8 @@
 import { Platform, StyleSheet } from 'react-native';
 
-export const C = {
-  green: '#0753C8',
-  blue: '#0753C8',
-  blueDark: '#0043B8',
-  navActive: '#EAF2FF',
-  navActiveDark: '#243B5B',
-  navSelectedDark: '#6FAAFF',
-  navInactive: '#465775',
-  navDarkIcon: '#B7C7DD',
-  navBorder: '#E7EDF7',
-  dark: '#0F2342',
-  text: '#25364E',
-  muted: '#64748B',
-  border: '#E2EAF5',
-  canvas: '#F3F7FC',
-  white: '#FFFFFF',
-  softGreen: '#EAF2FF',
-  danger: '#DC2626',
-};
+import { C, brandGradient, brandGradientLight, cardShadow, radii, spacing, tones, typography } from './theme/tokens';
+export { C, brandGradient, brandGradientLight, radii, spacing, tones, typography } from './theme/tokens';
 
-// Shared geometry keeps the menu, screens, and navigation visually aligned.
-export const spacing = { page: 16, card: 16, section: 24, item: 12 } as const;
-export const radii = { card: 20, control: 14, navTop: 26 } as const;
-
-export const brandGradient = ['#1688EB', '#0753C8', '#0642A8'] as const;
-export const brandGradientLight = ['#EAF4FF', '#D7E9FF'] as const;
 
 const homeWelcomePalettes = {
   light: {
@@ -60,30 +37,35 @@ export function getMenuAccountPalette(darkMode: boolean) {
     ? { gradient: ['#1C3457', '#142238'] as const, title: '#F1F5F9', subtitle: '#B4C7E0', border: 'rgba(180,199,224,0.22)', decoration: 'rgba(180,199,224,0.06)', decorationStrong: 'rgba(180,199,224,0.10)', avatarRing: 'rgba(241,245,249,0.42)', avatarBackground: 'rgba(96,165,250,0.22)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.12)', chevronBorder: 'rgba(241,245,249,0.24)', shadow: '#07182D' }
     : { gradient: ['#0869DB', '#003DA5'] as const, title: '#FFFFFF', subtitle: '#C6DAF8', border: 'rgba(255,255,255,0.24)', decoration: 'rgba(255,255,255,0.06)', decorationStrong: 'rgba(255,255,255,0.10)', avatarRing: 'rgba(255,255,255,0.52)', avatarBackground: 'rgba(255,255,255,0.18)', avatarIcon: '#FFFFFF', chevronBackground: 'rgba(255,255,255,0.14)', chevronBorder: 'rgba(255,255,255,0.28)', shadow: '#09264E' };
 }
+export function getOnboardingPalette(darkMode: boolean) {
+  return darkMode
+    ? { background: '#101827', surface: '#192538', softSurface: '#152033', title: '#F1F5F9', muted: '#A4B5CB', accent: '#60A5FA', border: '#2B3B51', heroGradient: ['#132A49', '#1B3456'] as const, heroBorder: '#29486D', decoration: 'rgba(96,165,250,0.08)', decorationLine: 'rgba(180,199,224,0.14)', phoneShadow: '#11223A', phoneNotch: '#344760', iconSurface: '#213754', pillSurface: 'rgba(21,32,51,0.84)', pillText: '#D8E8FF', pillDot: '#60A5FA', track: '#344760', shadow: '#07182D' }
+    : { background: C.canvas, surface: C.white, softSurface: '#F8FAFE', title: C.dark, muted: C.muted, accent: C.blue, border: C.border, heroGradient: brandGradientLight, heroBorder: '#D6E7FA', decoration: 'rgba(255,255,255,0.42)', decorationLine: 'rgba(7,83,200,0.12)', phoneShadow: '#D9E9FB', phoneNotch: '#C6D6E9', iconSurface: '#EAF2FF', pillSurface: 'rgba(255,255,255,0.78)', pillText: '#345477', pillDot: '#1688EB', track: '#D6E0EE', shadow: '#24466F' };
+}
+export type OnboardingPalette = ReturnType<typeof getOnboardingPalette>;
+export function getMessagesPalette(darkMode: boolean) {
+  return darkMode
+    ? { background: '#101827', surface: '#192538', softSurface: '#152033', selectedSurface: '#213754', title: '#F1F5F9', muted: '#A4B5CB', accent: '#60A5FA', border: '#2B3B51', unreadSurface: '#1B2C43', decoration: 'rgba(96,165,250,0.10)', shadow: '#07182D', error: '#FF9B9B' }
+    : { background: C.canvas, surface: C.white, softSurface: '#F8FAFE', selectedSurface: C.navActive, title: C.dark, muted: C.muted, accent: C.blue, border: C.border, unreadSurface: '#F2F7FF', decoration: 'rgba(7,83,200,0.08)', shadow: '#24466F', error: '#B42332' };
+}
+export type MessagesPalette = ReturnType<typeof getMessagesPalette>;
+export function getSchoolPalette(darkMode: boolean) {
+  return darkMode
+    ? { background: '#101827', surface: '#192538', surfaceSoft: '#152033', border: '#2B3B51', title: '#F1F5F9', muted: '#A4B5CB', accent: '#60A5FA', iconBlueBg: '#203653', iconTealBg: '#173B42', iconAmberBg: '#44391F', iconVioletBg: '#302C4A', success: '#65D6A4', successBg: '#15372F', danger: '#FF9B9B', dangerBg: '#44272F', warning: '#F7BD61', warningBg: '#44351F', info: '#8FC2FF', infoBg: '#1D3450', shadow: '#07182D', error: '#FF9B9B' }
+    : { background: C.canvas, surface: C.white, surfaceSoft: '#F8FAFE', border: C.border, title: C.dark, muted: C.muted, accent: C.blue, iconBlueBg: '#EAF2FF', iconTealBg: '#E6F7F5', iconAmberBg: '#FFF4DB', iconVioletBg: '#EEF1FF', success: '#18855A', successBg: '#E7F6EE', danger: '#B42332', dangerBg: '#FFF0F1', warning: '#A66B0A', warningBg: '#FFF4E2', info: '#0753C8', infoBg: '#EAF2FF', shadow: '#24466F', error: '#B42332' };
+}
+export type SchoolPalette = ReturnType<typeof getSchoolPalette>;
+export function getStudentsPalette(darkMode: boolean) {
+  return darkMode
+    ? { background: '#101827', surface: '#192538', surfaceSoft: '#152033', border: '#2B3B51', title: '#F1F5F9', muted: '#A4B5CB', accent: '#60A5FA', iconSurface: '#213754', shadow: '#07182D', error: '#FF9B9B' }
+    : { background: C.canvas, surface: C.white, surfaceSoft: '#F8FAFE', border: C.border, title: C.dark, muted: C.muted, accent: C.blue, iconSurface: C.navActive, shadow: '#24466F', error: '#B42332' };
+}
+export type StudentsPalette = ReturnType<typeof getStudentsPalette>;
 export function getLoginPalette(darkMode: boolean) {
   return darkMode
     ? { background: ['#132A49', '#101827'] as const, card: '#1B2638', field: '#152033', border: '#344760', title: '#F1F5F9', secondary: '#A4B5CB', placeholder: '#91A3BC', primary: '#60A5FA', focusField: '#1A2A41', button: ['#1688EB', '#0043B8'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(96,165,250,0.06)', illustration: 'rgba(96,165,250,0.10)', shadow: '#07182D', secure: '#56C58A' }
     : { background: ['#E6F0FF', '#F8FAFF'] as const, card: '#FFFFFF', field: '#F7F9FD', border: '#E2EAF5', title: '#0F2342', secondary: '#64748B', placeholder: '#8493A8', primary: '#0753C8', focusField: '#FFFFFF', button: ['#1688EB', '#0043B8'] as const, buttonDisabled: ['#647B98', '#536B8A'] as const, decoration: 'rgba(7,83,200,0.045)', illustration: '#EAF2FF', shadow: '#24466F', secure: '#16A34A' };
 }
-
-// One native sans-serif family across screens; sizes below define the shared type scale.
-export const typography = {
-  family: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }) || 'System',
-  size: { caption: 11, bodySmall: 12, label: 13, body: 14, bodyLarge: 15, section: 17, title: 24, display: 28 },
-};
-
-export const tones: Record<string, { bg: string; fg: string }> = {
-  green: { bg: '#E6F5EE', fg: '#258A62' },
-  blue: { bg: '#E7F1FD', fg: '#0753C8' },
-  amber: { bg: '#FFF4D8', fg: '#BC8B22' },
-  violet: { bg: '#EEF3FA', fg: '#526783' },
-};
-
-const cardShadow = Platform.select({
-  ios: { shadowColor: '#24466F', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
-  android: { elevation: 2 },
-  default: {},
-});
 
 const lightStyles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.canvas },
@@ -158,7 +140,7 @@ const lightStyles = StyleSheet.create({
 
   schoolHubIntro: { fontSize: 13, lineHeight: 20, color: C.muted, marginBottom: 15 },
   schoolServiceGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 11 },
-  schoolServiceCard: { width: '48.3%', minHeight: 128, padding: 13, borderRadius: 17, borderWidth: 1, borderColor: C.border, backgroundColor: C.white },
+  schoolServiceCard: { width: '48.3%', minHeight: 128, padding: 14, borderRadius: radii.card, borderWidth: 1, borderColor: C.border, backgroundColor: C.white, ...cardShadow },
   schoolServiceIcon: { width: 43, height: 43, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   schoolServiceTitle: { color: C.dark, fontSize: 12, lineHeight: 17, fontWeight: '800' },
   schoolServiceSubtitle: { color: C.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
@@ -232,14 +214,14 @@ const lightStyles = StyleSheet.create({
   homeEmptyIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
   homeSectionSubtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
   homeQuickGrid: { width: '100%', marginBottom: 24 },
-  homeQuickCard: { width: '100%', height: 116, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 18, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
+  homeQuickCard: { width: '100%', height: 116, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: radii.card, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
   homeQuickIcon: { width: 52, height: 52, borderRadius: 17, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   homeQuickLabel: { color: C.dark, fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center', maxWidth: '100%' },
   homeQuickBadge: { position: 'absolute', right: -4, top: -4, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3, backgroundColor: '#E53E3E', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.white },
   homeQuickBadgeText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900' },
   homeSeeAll: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 2, paddingLeft: 2 },
   homeSeeAllText: { color: C.blue, fontSize: 11, fontWeight: '800' },
-  homeClassList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 18, paddingHorizontal: 13, overflow: 'hidden', ...cardShadow },
+  homeClassList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: radii.card, paddingHorizontal: 13, overflow: 'hidden', ...cardShadow },
   homeClassRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#EDF1F6', paddingVertical: 10 },
   homeClassRowLast: { borderBottomWidth: 0 },
   homeClassTime: { width: 47, minHeight: 47, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#EAF2FF' },
@@ -259,7 +241,7 @@ const lightStyles = StyleSheet.create({
   studentsSubtitle: { color: C.muted, fontSize: 11, marginTop: 4 },
   studentsCount: { minWidth: 30, height: 28, borderRadius: 10, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   studentsCountText: { color: C.blue, fontWeight: '800', fontSize: 12 },
-  studentsList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 19, paddingHorizontal: 13, overflow: 'hidden' },
+  studentsList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: radii.card, paddingHorizontal: 13, overflow: 'hidden', ...cardShadow },
   studentListRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1F6', paddingVertical: 11 },
   studentAvatarBlue: { backgroundColor: '#E7F1FF' },
   studentAvatarTeal: { backgroundColor: '#E5F5F4' },
@@ -273,7 +255,7 @@ const lightStyles = StyleSheet.create({
   panel: { backgroundColor: C.white, borderRadius: radii.card, borderWidth: 1, borderColor: C.border, padding: spacing.card, marginBottom: spacing.section, ...cardShadow },
   panelHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   sectionHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 12, marginTop: 4 },
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: C.dark, marginBottom: 8 },
+  sectionTitle: { fontSize: 16, lineHeight: 22, fontWeight: '800', color: C.dark, marginBottom: 10 },
   sectionHint: { fontSize: 12, color: C.muted },
 
   welcome: { backgroundColor: C.white, borderRadius: 22, padding: 20, flexDirection: 'row', borderWidth: 1, borderColor: C.border, alignItems: 'center', marginBottom: 20 },
@@ -287,7 +269,7 @@ const lightStyles = StyleSheet.create({
   profileDetails: { borderTopWidth: 1, borderTopColor: C.border, marginTop: 18, paddingTop: 14 },
   profileLabel: { fontSize: 11, color: C.muted, marginTop: 8 },
   profileValue: { fontSize: 14, color: C.dark, fontWeight: '700', marginTop: 4 },
-  profileCard: { width: '100%', backgroundColor: C.white, borderRadius: 21, borderWidth: 1, borderColor: '#DFE9F6', padding: 18, marginBottom: 16, ...cardShadow },
+  profileCard: { width: '100%', backgroundColor: C.white, borderRadius: radii.card, borderWidth: 1, borderColor: '#DFE9F6', padding: 18, marginBottom: 16, ...cardShadow },
   profileIdentity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   profileAvatarFrame: { width: 72, height: 72, padding: 4, borderRadius: 23, backgroundColor: '#E8F2FF', borderWidth: 1, borderColor: '#D5E6FB', overflow: 'hidden' },
   profileAvatarImage: { width: '100%', height: '100%', borderRadius: 19 },
