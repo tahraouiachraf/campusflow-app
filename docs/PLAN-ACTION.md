@@ -45,3 +45,11 @@ npx expo start
 ```
 
 L’onglet **Portail** ouvre l’application web configurée dans les paramètres. Les écrans mobiles lisent les données de l’établissement via l’API v1. Les opérations financières restent en lecture seule dans l’application mobile.
+
+## Responsive — progression au 2026-12-07
+
+- Fait : métriques de breakpoint et hook `useResponsive`; type responsive en paliers dans le composant `Text`; taille d’icônes centralement adaptée; header, navigation, layout tablette, carte utilisateur et EmptyState branchés.
+- Vérifié : TypeScript, export Expo Android et captures émulateur aux dimensions logiques 320×566, 411×914, 768×1024, plus texte système 1.3; clair/sombre vérifiés sur les écrans consignés dans `docs/TASKS.md`.
+- Fait pendant le contrôle : reset du scroll partagé au changement d’onglet/sous-page dans `MobileApp.tsx`, pour éviter qu’une vue (ex. Vie scolaire) hérite de l’offset de la précédente. Contrôle visuel Android sombre confirmé.
+- À faire : parcourir les autres écrans, formulaires, modales et erreurs sur petits/grands écrans; vérifier français/anglais, iOS, iPad, technologies d’assistance et réduction d’animations.
+- Statut : en cours, pas de déclaration de conformité responsive globale.
