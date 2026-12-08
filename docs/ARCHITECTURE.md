@@ -4,7 +4,7 @@
 
 Application React Native 0.81 / Expo SDK 54 / TypeScript strict. L’entrée Expo est index.ts, qui enregistre src/MobileApp.tsx; App.tsx est un simple relais. MobileApp.tsx contient providers, thème/langue, restauration et expiration de session, appels API, navigation par état, chargement des données et notifications. C’est le principal point de couplage.
 
-Le code est réparti entre src/screens, src/components et les modules racine api.ts, types.ts, utils.ts, theme.ts, i18n.tsx. Le seul service dédié est src/services/receiptPdf.ts. Il n’y a pas de bibliothèque de navigation déclarative : les destinations sont pilotées par les états tab, schoolPage, studentPage, menuOpen et showSettings. Aucune suite de tests ni commande lint n’est déclarée dans package.json.
+Le code est organisé par fonctionnalités sous `src/features`, avec les composants transversaux sous `src/components` et `src/shared`. Les façades racine `api.ts`, `types.ts`, `utils.ts`, `theme.ts` et `i18n.tsx` restent utilisées par plusieurs features. Les services métier sont placés près de leur feature; `src/services` contient les services HTTP et PDF communs. Il n’y a pas de bibliothèque de navigation déclarative : les destinations sont pilotées par les états `tab`, `schoolPage`, `studentPage`, `menuOpen` et `showSettings`. Aucune suite de tests ni commande lint n’est déclarée dans `package.json`.
 
 Les changements Git staged et unstaged préexistants ont été inventoriés et doivent rester intacts; aucune réinitialisation ou remise à zéro ne sera utilisée.
 
@@ -48,7 +48,7 @@ Un dossier ne sera ajouté que lorsqu’il reçoit du code réel. Les services m
 | src/theme.ts | src/theme/ avec tokens, palettes et styles, puis barrel src/theme.ts |
 | src/i18n.tsx | src/i18n/LanguageProvider.tsx, translations/fr.ts, translations/en.ts, barrel historique |
 | src/components/Shared.tsx | primitives séparées dans src/shared/components/, barrel temporaire |
-| src/screens/*.tsx | src/features/<feature>/screens/ avec composants/hooks/types propres à la feature |
+| src/screens/*.tsx | Réexports historiques supprimés après vérification de l’absence de consommateurs; les écrans actifs vivent sous src/features/<feature>/screens/ |
 
 ## Risques techniques repérés
 
@@ -63,5 +63,5 @@ Un dossier ne sera ajouté que lorsqu’il reçoit du code réel. Les services m
 
 - Audit structure/configuration : démarré.
 - Documentation : rangée sous docs/ avec README et architecture rédigés.
-- TypeScript, Expo config, export Metro Android après déplacement des écrans, du shell et des services métier, et git diff --check passent. Expo Doctor n’est pas installé dans les dépendances; aucun test runner ou linter n’est déclaré.
-- Les écrans sont maintenant organisés par feature (auth, onboarding, home, menu, profile, students, school, finance, reports), avec façades de compatibilité sous src/screens. Le point d’entrée est sous src/app. Restent à migrer : services métier, séparation session/app shell et contrôleur de transitions de navigation; les types domaine et styles globaux sont partiellement extraits. Expo signale la convention src/app d’Expo Router, mais expo-router est absent et le point d’entrée personnalisé index.ts reste celui utilisé par les exports.
+- Vérifications précédentes : TypeScript, Expo config, export Metro Android et git diff --check. `npx expo-doctor` s’exécute, mais signale deux problèmes de configuration : champ `android.usesCleartextTraffic` non reconnu et propriétés app.json non resynchronisées vers les dossiers natifs. Aucun test runner ni linter n’est déclaré.
+- Les écrans sont organisés par feature (auth, onboarding, home, menu, profile, students, school, finance, reports). Les anciens wrappers `src/screens` ont été supprimés après recherche des imports statiques/dynamiques et routes : aucun consommateur interne n’existait. La façade publique `src/MobileApp.tsx` reste utilisée par `index.ts` et `App.tsx`. Restent à migrer seulement dans un lot dédié : séparation session/app shell et extraction du contrôleur de transitions; les types métier et styles globaux sont partiellement extraits. Expo Doctor signale la convention `src/app` d’Expo Router; `expo-router` n’est pas une dépendance et le bundle continue d’utiliser l’entrée personnalisée `index.ts`.

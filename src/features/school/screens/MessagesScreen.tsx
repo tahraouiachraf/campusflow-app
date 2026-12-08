@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AccessibilityInfo, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text, t, useLanguage } from '@/i18n';
-import { SkeletonBlock, SkeletonRows } from '@/components/Shared';
+import { SkeletonBlock, SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import type { MessageItem } from '@/types';
 import { getMessagesPalette } from '@/theme';
 import { createMessagesStyles } from '../components/messages/messages.styles';
@@ -41,7 +41,7 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
   }, []);
 
   const visibleMessages = messages;
-  const initialLoading = (loading || filtering) && messages.length === 0 && !refreshing;
+  const initialLoading = (loading || filtering) && messages.length === 0 && !refreshing && !error;
   const showError = Boolean(error) && messages.length === 0 && !initialLoading;
 
   return <View style={styles.screen}>
@@ -50,7 +50,7 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.surface} />}
     >
-      {!showError ? initialLoading ? <View style={[styles.summary, styles.skeletonCard]}><SkeletonBlock width={54} height={54} radius={18} /><View style={{ flex: 1, gap: 8 }}><SkeletonBlock width="55%" height={10} /><SkeletonBlock width="78%" height={16} /><SkeletonBlock width="42%" height={11} /></View><SkeletonBlock width={34} height={30} /></View> : <MessageSummaryCard unreadCount={unreadCount} styles={styles} accent={palette.accent} /> : null}
+      {!showError ? initialLoading ? <View style={[styles.summary, styles.skeletonCard]}><SkeletonBlock width={54} height={54} radius={18} /><View style={{ flex: 1, gap: 8 }}><SkeletonBlock width="55%" height={10} /><SkeletonBlock width="78%" height={16} /><SkeletonBlock width="42%" height={11} /></View><SkeletonBlock width={34} height={30} /></View> : <SkeletonFadeIn><MessageSummaryCard unreadCount={unreadCount} styles={styles} accent={palette.accent} /></SkeletonFadeIn> : null}
       <MessageFilters value={filter} onChange={onFilterChange} styles={styles} reduceMotion={reduceMotion} disabled={filtering || refreshing || moreLoading} />
 
       {initialLoading ? <View style={styles.listCard}>
@@ -72,11 +72,11 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
         <MessageEmptyState unreadOnly={filter === 'unread'} styles={styles} accent={palette.accent} />
       </View> : null}
 
-      {!initialLoading && visibleMessages.length > 0 ? <View style={styles.listCard}>
+      {!initialLoading && visibleMessages.length > 0 ? <SkeletonFadeIn style={styles.listCard}>
         {visibleMessages.map((message, index) => <MessageListItem key={message.id} message={message} schoolName={schoolName} styles={styles} accent={palette.accent} isLast={index === visibleMessages.length - 1} />)}
         {moreLoading ? <View style={styles.listFooter}><SkeletonRows count={2} variant="message" /></View> : null}
         {canLoadMore && !moreLoading ? <View style={styles.listFooter}><TouchableOpacity accessibilityRole="button" onPress={onLoadMore} style={styles.loadMore}><Text style={styles.loadMoreText}>{t(language, 'Charger la suite')}</Text></TouchableOpacity></View> : null}
-      </View> : null}
+      </SkeletonFadeIn> : null}
 
     </ScrollView>
   </View>;

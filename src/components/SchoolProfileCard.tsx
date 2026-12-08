@@ -5,14 +5,16 @@ import { CampusIcon } from '@/components/CampusIcon';
 import type { ApiStudent } from '@/api';
 import { Text, t, useLanguage } from '@/i18n';
 import { getMenuAccountPalette } from '@/theme';
+import { SkeletonBlock } from '@/components/Shared';
 
-export function SchoolProfileCard({ student, students, total, yearName, darkMode, loading, onSelect, onViewAll }: {
+export function SchoolProfileCard({ student, students, total, yearName, darkMode, loading, error = false, onSelect, onViewAll }: {
   student: ApiStudent | null;
   students: ApiStudent[];
   total: number;
   yearName: string;
   darkMode: boolean;
   loading: boolean;
+  error?: boolean;
   onSelect: (student: ApiStudent) => void;
   onViewAll: () => void;
 }) {
@@ -41,7 +43,7 @@ export function SchoolProfileCard({ student, students, total, yearName, darkMode
 
   const childMeta = student
     ? `${student.classroom ?? t(language, 'Classe non définie')} · ${yearName || t(language, 'Année non définie')}`
-    : t(language, loading ? 'Chargement des profils scolaires' : 'Choisissez un enfant pour consulter son suivi');
+    : t(language, loading ? 'Chargement des profils scolaires' : error ? 'Profils scolaires indisponibles' : total === 0 ? 'Aucun dossier élève n’est associé à ce compte.' : 'Chargement du profil scolaire');
 
   return <View style={[cardStyles.shadow, { shadowColor: palette.shadow }]}>
     <View style={[cardStyles.card, { borderColor: palette.border }]}>
@@ -49,15 +51,15 @@ export function SchoolProfileCard({ student, students, total, yearName, darkMode
       <View pointerEvents="none" style={[cardStyles.decorLarge, { backgroundColor: palette.decoration }]} />
       <View pointerEvents="none" style={[cardStyles.decorSmall, { backgroundColor: palette.decorationStrong }]} />
       <View style={cardStyles.top}>
-        <View style={cardStyles.avatarRing}><View style={cardStyles.avatarCore}><CampusIcon name="profile" size={29} color={palette.avatarIcon} /></View></View>
+        <View style={cardStyles.avatarRing}>{loading && !error && !student ? <SkeletonBlock width={48} height={48} radius={24} style={{ opacity: 0.48 }} /> : <View style={cardStyles.avatarCore}><CampusIcon name="profile" size={29} color={palette.avatarIcon} /></View>}</View>
         <Animated.View style={[cardStyles.copy, { opacity: selectionMotion, transform: [{ translateY: selectionMotion.interpolate({ inputRange: [0.72, 1], outputRange: [3, 0] }) }] }]}>
           <Text style={cardStyles.eyebrow}>{t(language, 'PROFIL SCOLAIRE')}</Text>
-          <Text style={cardStyles.name} numberOfLines={2}>{student ? `${student.first_name} ${student.last_name}` : t(language, loading ? 'Chargement des profils scolaires' : total === 0 ? 'Aucun enfant associé' : 'Choisissez un enfant')}</Text>
-          <Text style={cardStyles.meta} numberOfLines={2}>{childMeta}</Text>
+          {loading && !error && !student ? <SkeletonBlock width="72%" height={15} radius={7} style={{ opacity: 0.5 }} /> : <Text style={cardStyles.name} numberOfLines={2}>{student ? `${student.first_name} ${student.last_name}` : t(language, error ? 'Profils scolaires indisponibles' : total === 0 ? 'Aucun enfant associé' : 'Chargement du profil scolaire')}</Text>}
+          {loading && !error && !student ? <SkeletonBlock width="54%" height={10} radius={5} style={{ opacity: 0.5 }} /> : <Text style={cardStyles.meta} numberOfLines={2}>{childMeta}</Text>}
         </Animated.View>
-        <View style={cardStyles.count}><Text style={cardStyles.countValue}>{loading && !total ? '—' : total}</Text><Text style={cardStyles.countLabel}>{t(language, total === 1 ? 'élève' : 'élèves')}</Text></View>
+        <View style={cardStyles.count}>{loading && !error && !total ? <SkeletonBlock width={22} height={22} radius={7} style={{ opacity: 0.48 }} /> : <Text style={cardStyles.countValue}>{total}</Text>}<Text style={cardStyles.countLabel}>{t(language, total === 1 ? 'élève' : 'élèves')}</Text></View>
       </View>
-      {total > 1 && students.length ? <View style={cardStyles.selector}>
+      {!loading && !error && total > 1 && students.length > 0 ? <View style={cardStyles.selector}>
         <Text style={cardStyles.selectorLabel}>{t(language, 'Changer de profil scolaire')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={cardStyles.chips}>
           {students.map(item => {
