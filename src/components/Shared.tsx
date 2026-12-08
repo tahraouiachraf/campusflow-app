@@ -226,6 +226,7 @@ const skeletonStyles = StyleSheet.create({
   card: { width: '100%', padding: 16, borderWidth: 1, borderRadius: 20, gap: 14 },
   metrics: { width: '100%', flexDirection: 'row', gap: 10 },
   metricCard: { flex: 1, minWidth: 0, height: 92, padding: 12, justifyContent: 'space-between' },
+  monthSkeleton: { flex: 1, minWidth: 0, minHeight: 148, padding: 12 },
   form: { gap: 14 },
   formField: { gap: 8 },
   studentCard: { flexDirection: 'row', alignItems: 'center', gap: 12 },

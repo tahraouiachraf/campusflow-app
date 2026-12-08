@@ -15,8 +15,8 @@ import { filterTimetableForStudent } from '@/shared/utils/filterTimetableForStud
 import { MessagesScreen } from './MessagesScreen';
 import { SchoolServicesGrid } from '../components/SchoolServiceCard';
 import type { SchoolService } from '../components/SchoolServiceCard';
-import { createSchoolStyles } from '../components/school.styles';
 import { TimetableScreen } from '../components/TimetableScreen';
+import { createSchoolStyles } from '../components/school.styles';
 import { MOBILE_FEATURES } from '@/config/app';
 
 type Props = {

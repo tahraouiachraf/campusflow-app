@@ -83,6 +83,13 @@ export function getStudentFinancePalette(darkMode: boolean) {
       };
 }
 export type StudentFinancePalette = ReturnType<typeof getStudentFinancePalette>;
+export function getFinancePalette(darkMode: boolean) {
+  return darkMode
+    ? { background: '#031529', surface: '#0D233D', surfaceElevated: '#122D4B', border: '#294B70', title: '#FFFFFF', muted: '#B5C5DA', accent: '#60A5FA', accentSoft: '#173B63', success: '#34D399', successSoft: '#103E35', warning: '#FBBF24', warningSoft: '#44351F', danger: '#FCA5A5', dangerSoft: '#44272F', neutral: '#AFC2D9', neutralSoft: '#1A3049', shadow: '#020B18', gradient: ['#1E4D83', '#142E56'] as const, track: '#243B57', field: '#0A1D34' }
+    : { background: '#F6F8FC', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', border: '#E2E8F0', title: '#102043', muted: '#64748B', accent: '#0756E8', accentSoft: '#EAF2FF', success: '#15803D', successSoft: '#E8F7EF', warning: '#B45309', warningSoft: '#FFF4E0', danger: '#B42332', dangerSoft: '#FFF0F1', neutral: '#64748B', neutralSoft: '#F1F5F9', shadow: '#24466F', gradient: ['#2563EB', '#1E40AF'] as const, track: '#E6ECF4', field: '#F8FAFD' };
+}
+export type FinancePalette = ReturnType<typeof getFinancePalette>;
+
 export function getLoginPalette(darkMode: boolean) {
   return darkMode
     ? { background: ['#02152F', '#041D3C'] as const, card: '#0C2949', cardBorder: '#438DC4', field: '#0C2947', border: '#3C6389', title: '#FFFFFF', fieldLabel: '#FFFFFF', inputText: '#FFFFFF', flow: '#00B9EF', secondary: '#B4C7DF', placeholder: '#B4C7DF', primary: '#00C6EF', legalLink: '#FFFFFF', focusField: '#102F50', button: ['#00C6EF', '#078CFF', '#0645F5'] as const, buttonDisabled: ['#436F9F', '#344F91'] as const, shadow: '#06152E', secure: '#56C58A' }
@@ -183,26 +190,6 @@ const lightStyles = StyleSheet.create({
   schoolServiceIcon: { width: 43, height: 43, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   schoolServiceTitle: { color: C.dark, fontSize: 12, lineHeight: 17, fontWeight: '800' },
   schoolServiceSubtitle: { color: C.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
-  timetableRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: '#EAF0F6' },
-  scheduleModeRow: { flexDirection: 'row', padding: 4, marginBottom: 12, borderRadius: 14, backgroundColor: '#EDF4FC' },
-  scheduleModeButton: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
-  scheduleModeButtonActive: { backgroundColor: C.white, shadowColor: '#0F2342', shadowOpacity: 0.08, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
-  scheduleModeText: { color: C.muted, fontSize: 13, fontWeight: '600' },
-  scheduleModeTextActive: { color: C.blue, fontWeight: '800' },
-  scheduleDayList: { gap: 8, paddingBottom: 12 },
-  scheduleDayChip: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: C.border, backgroundColor: C.white },
-  scheduleDayChipActive: { borderColor: C.blue, backgroundColor: '#E6F1FF' },
-  scheduleDayText: { color: C.muted, fontSize: 12, fontWeight: '600' },
-  scheduleDayTextActive: { color: C.blue, fontWeight: '800' },
-  timetableTime: { minWidth: 84, minHeight: 54, paddingHorizontal: 8, borderRadius: 13, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
-  timetableDay: { color: C.blue, fontSize: 11, lineHeight: 16, fontWeight: '800', textAlign: 'center' },
-  timetableHours: { color: '#526783', fontSize: 10, lineHeight: 14, fontWeight: '700', marginTop: 2 },
-  timetableDetails: { flex: 1, minWidth: 0 },
-  timetableMarker: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#F1F6FF', alignItems: 'center', justifyContent: 'center' },
-  timetableEmpty: { minHeight: 184, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 22, borderRadius: 18, backgroundColor: '#F7FAFF', borderWidth: 1, borderColor: '#E3ECFA' },
-  timetableEmptyIcon: { width: 58, height: 58, borderRadius: 19, backgroundColor: '#E5F0FF', alignItems: 'center', justifyContent: 'center', marginBottom: 13 },
-  timetableEmptyTitle: { color: C.dark, fontSize: 15, lineHeight: 21, fontWeight: '800', textAlign: 'center' },
-  timetableEmptyText: { maxWidth: 270, color: C.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 6 },
   homeWelcomeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 22, gap: 12 },
   homeGreeting: { fontSize: 14, color: C.muted, fontWeight: '600' },
   homeName: { fontSize: 23, lineHeight: 30, color: C.dark, fontWeight: '800', marginTop: 2 },
