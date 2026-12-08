@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, Switch, TouchableOpacity, View } from 'react-native';
 import { CampusIcon } from '@/components/CampusIcon';
-import { BrandHeader, MenuToggleButton } from '@/components/AppHeader';
+import { MenuOverlayHeader } from '@/components/AppHeader';
 import { Language, Text, t } from '@/i18n';
 import { C, radii, resolveIconBackground, spacing } from '@/theme';
 import { UserProfileCard } from '@/components/UserProfileCard';
@@ -24,9 +24,8 @@ export function MenuScreen({ name, schoolName, avatarUrl, activeDestination, unr
     const [languageExpanded, setLanguageExpanded] = useState(false);
     const responsive = useResponsive();
     return <View style={[s.root, darkMode && s.darkRoot]}>
-        <BrandHeader darkMode={darkMode} action={<MenuToggleButton open onPress={close} darkMode={darkMode} />} />
+        <MenuOverlayHeader darkMode={darkMode} onClose={close} />
         <ScrollView contentContainerStyle={[s.scroll, { paddingHorizontal: responsive.pageGutter, paddingTop: responsive.compact ? 18 : 25 }]} showsVerticalScrollIndicator={false}>
-            <Text style={[s.pageTitle, darkMode && s.darkText]}>{t(language, 'Menu')}</Text>
             <Text style={[s.pageIntro, darkMode && s.darkMuted]}>{t(language, 'Accédez rapidement à votre espace CampusFlow.')}</Text>
             <UserProfileCard name={name} schoolName={schoolName} avatarUrl={avatarUrl} darkMode={darkMode} onPress={() => navigate('profile')} />
             <Text style={[s.sectionTitle, darkMode && s.darkText]}>{t(language, 'Navigation')}</Text>
@@ -64,7 +63,7 @@ const s = {
     sectionTitle: { color: '#24364E', fontSize: 14, fontWeight: '800' as const, marginBottom: 10 }, linkList: { backgroundColor: C.white, borderRadius: radii.card, borderWidth: 1, borderColor: C.border, overflow: 'hidden' as const, marginBottom: 25 },
     linkRow: { minHeight: 62, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: 13, borderBottomWidth: 1, borderBottomColor: '#EDF1F6' }, linkIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: '#EAF2FF', alignItems: 'center' as const, justifyContent: 'center' as const }, linkLabel: { flex: 1 as const, color: '#253750', fontSize: 13, fontWeight: '700' as const }, badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 5, backgroundColor: C.blue, alignItems: 'center' as const, justifyContent: 'center' as const }, badgeText: { color: C.white, fontSize: 10, fontWeight: '800' as const },
     appearanceTitle: { color: '#50627B', fontSize: 11, fontWeight: '800' as const, letterSpacing: 0.5, textTransform: 'uppercase' as const, marginBottom: 9 }, appearanceCard: { padding: 10, borderRadius: radii.card, backgroundColor: '#F2F5FA', borderWidth: 1, borderColor: '#E9EEF5', marginBottom: spacing.section }, appearanceInner: { borderRadius: 15, backgroundColor: C.white, paddingHorizontal: 12, overflow: 'hidden' as const }, appearanceRow: { minHeight: 62, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12 }, appearanceDivider: { borderBottomWidth: 1, borderBottomColor: '#EDF1F6' }, appearanceLabel: { flex: 1 as const, color: C.dark, fontSize: 13, fontWeight: '700' as const }, languageValue: { color: '#687A92', fontSize: 12 }, languageIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: '#EAF2FF', alignItems: 'center' as const, justifyContent: 'center' as const }, languageChoices: { flexDirection: 'row' as const, gap: 8, paddingTop: 9, paddingBottom: 11, borderTopWidth: 1, borderTopColor: '#EDF1F6' }, languageChoice: { minHeight: 38, flex: 1 as const, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, borderRadius: 11 }, languageChoiceActive: { backgroundColor: C.blue }, languageChoiceText: { color: '#687A92', fontSize: 12, fontWeight: '700' as const }, languageChoiceTextActive: { color: C.white },
-    darkRoot: { backgroundColor: '#101827' }, darkCard: { backgroundColor: '#1B2638', borderColor: '#334155' }, darkInner: { backgroundColor: '#111C2B' }, darkText: { color: '#F1F5FB' }, darkMuted: { color: '#AAB8CB' }, darkLinkRow: { borderBottomColor: '#334155' }, darkDivider: { borderBottomColor: '#334155' }, darkRolePill: { backgroundColor: '#263449' }, darkIconTile: { backgroundColor: '#213754' },
+    darkRoot: { backgroundColor: '#091426' }, darkCard: { backgroundColor: '#101F36', borderColor: '#294363' }, darkInner: { backgroundColor: '#152A46' }, darkText: { color: '#FFFFFF' }, darkMuted: { color: '#B5C5DA' }, darkLinkRow: { borderBottomColor: '#294363' }, darkDivider: { borderBottomColor: '#294363' }, darkRolePill: { backgroundColor: '#17345C' }, darkIconTile: { backgroundColor: '#17345C' },
     logout: { minHeight: 52, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 9, backgroundColor: C.white, borderWidth: 1, borderColor: '#F0DCDD', borderRadius: 15 }, logoutText: { color: '#B3414D', fontSize: 13, fontWeight: '800' as const }, footer: { color: '#9AA6B4', textAlign: 'center' as const, fontSize: 10, marginTop: 22 },
 };
 

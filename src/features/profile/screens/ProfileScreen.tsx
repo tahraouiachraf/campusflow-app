@@ -11,7 +11,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text, useLanguage, t } from '@/i18n';
 import type { UserProfile } from '@/types';
-import { brandGradient, C, makeThemeStyleSheet, radii, spacing } from '@/theme';
+import { brandGradient, C, makeThemeStyleSheet } from '@/theme';
 import { CampusIcon } from '@/components/CampusIcon';
 import { UserProfileCard } from '@/components/UserProfileCard';
 

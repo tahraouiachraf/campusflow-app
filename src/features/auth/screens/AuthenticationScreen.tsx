@@ -7,7 +7,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Text, useLanguage, t } from '@/i18n';
 import { C, getLoginPalette, styles } from '@/theme';
 import { CampusIcon } from '@/components/CampusIcon';
-import { AnimatedBrandBackground } from '@/components/AnimatedBrandBackground';
+import { AnimatedLoginWaveBackground } from '@/components/AnimatedLoginWaveBackground';
+import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /* =========================================================
    TYPES
@@ -225,30 +227,26 @@ export function LoginScreen({
 }: LoginScreenProps) {
   const language = useLanguage();
   const { width, height } = useWindowDimensions();
-  const compact = width < 360;
-  const short = height < 720;
+  const insets = useSafeAreaInsets();
+  const compact = width < 375;
+  const short = height < 820;
   const inputScale = Math.max(0.9, Math.min(1.08, width / 390));
-  const palette = {
-    ...getLoginPalette(darkMode),
-    title: darkMode ? '#FFFFFF' : '#10243E',
-    secondary: darkMode ? '#B5C5D9' : '#52647D',
-    fieldLabel: darkMode ? '#F1F5F9' : '#10243E',
-    inputText: darkMode ? '#FFFFFF' : '#10243E',
-    placeholder: darkMode ? '#AABBD0' : '#64748B',
-    flow: darkMode ? '#60A5FA' : '#0875D1',
-    card: darkMode ? '#1B2636' : '#FFFFFF',
-    field: darkMode ? '#151E2D' : '#F5F8FC',
-    border: darkMode ? '#334155' : '#DFE8F3',
-    focusField: darkMode ? '#1B2C43' : '#F0F6FF',
-    primary: darkMode ? '#93C5FD' : '#0756CD',
-  };
+  const palette = getLoginPalette(darkMode);
   const fr = language === 'fr';
+  const privacyUrl = getValidLegalUrl(privacyPolicyUrl) ?? getConfiguredLegalUrl('privacyPolicy');
+  const termsUrl = getValidLegalUrl(termsOfUseUrl) ?? getConfiguredLegalUrl('termsOfUse');
+  const validSupportUrl = getValidLegalUrl(supportUrl) ?? getConfiguredLegalUrl('support');
+  const legalLinks = [
+    { label: fr ? 'Politique de confidentialité' : 'Privacy Policy', url: privacyUrl },
+    { label: fr ? 'Conditions d’utilisation' : 'Terms of Use', url: termsUrl },
+  ];
   const openLegal = async (url?: string) => {
     try {
-      if (!url || !/^https:\/\/[^\s]+$/i.test(url)) throw new Error('Missing HTTPS URL');
-      await Linking.openURL(url);
+      const validUrl = getValidLegalUrl(url);
+      if (!validUrl) throw new Error('Missing HTTPS URL');
+      await Linking.openURL(validUrl);
     } catch {
-      Alert.alert(fr ? 'Lien indisponible' : 'Link unavailable', fr ? 'Veuillez contacter votre établissement.' : 'Please contact your school.');
+      Alert.alert(t(language, 'Lien indisponible'), t(language, 'Veuillez contacter votre établissement.'));
     }
   };
   const passwordRef = useRef<TextInput>(null);
@@ -302,25 +300,23 @@ export function LoginScreen({
   };
 
   return <View style={[loginStyles.viewport, { backgroundColor: palette.background[0] }]}>
-    <AnimatedBrandBackground darkMode={darkMode} />
+    <AnimatedLoginWaveBackground darkMode={darkMode} />
     <KeyboardAvoidingView style={loginStyles.viewport} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView contentContainerStyle={[loginStyles.scroll, { paddingHorizontal: compact ? 16 : 22, paddingTop: short ? 12 : 28 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="automatic">
+      <ScrollView contentContainerStyle={[loginStyles.scroll, { paddingHorizontal: compact ? 16 : 22, paddingTop: Math.max(insets.top + (short ? 4 : 10), short ? 10 : 24), paddingBottom: Math.max(insets.bottom, 10) }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never">
         <View style={loginStyles.body}>
-          <Animated.View style={[loginStyles.brand, { marginBottom: short ? 20 : 34 }, { opacity: brandProgress, transform: [{ translateY: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] }]}>
-            <View style={loginStyles.brandRow}>
-              <View style={loginStyles.logoHalo}><Image source={require('../../../../assets/campusflow-icon.png')} style={loginStyles.brandIcon} resizeMode="contain" accessibilityLabel="CampusFlow" /></View>
-              <NativeText style={[loginStyles.brandName, { color: palette.title }]}>Campus<NativeText style={{ color: palette.flow }}>Flow</NativeText></NativeText>
-            </View>
+          <Animated.View style={[loginStyles.brand, { marginBottom: short ? 18 : 24 }, { opacity: brandProgress, transform: [{ translateY: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}>
+            <Image source={require('../../../../assets/campusflow-icon.png')} style={[loginStyles.brandIcon, { width: compact ? 64 : 72, height: compact ? 64 : 72, borderRadius: compact ? 19 : 21 }]} resizeMode="contain" accessibilityLabel="CampusFlow" />
+            <NativeText style={[loginStyles.brandName, { color: palette.title, fontSize: compact ? 29 : 32 }]}>Campus<NativeText style={{ color: palette.flow }}>Flow</NativeText></NativeText>
             <Text style={[loginStyles.brandSub, { color: palette.secondary }]}>{language === 'fr' ? 'ESPACE SCOLAIRE' : 'SCHOOL SPACE'}</Text>
           </Animated.View>
 
           <Animated.View style={{ opacity: formProgress, transform: [{ translateY: formProgress.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
             <View style={loginStyles.welcome}>
-              <NativeText accessibilityRole="header" style={[loginStyles.welcomeTitle, { color: palette.title }]}>{fr ? 'Bienvenue' : 'Welcome'}</NativeText>
-              <Text style={[loginStyles.welcomeText, { color: palette.secondary }]}>{t(language, 'Accédez à votre espace scolaire')}</Text>
+              <NativeText accessibilityRole="header" style={[loginStyles.welcomeTitle, { color: palette.title }]}>{t(language, 'Bienvenue 👋')}</NativeText>
+              <Text style={[loginStyles.welcomeText, { color: palette.secondary }]}>{t(language, 'Connectez-vous à votre espace scolaire')}</Text>
             </View>
 
-            <View style={[loginStyles.form, { backgroundColor: palette.card, borderColor: palette.border, shadowColor: palette.shadow }]}>
+            <View style={[loginStyles.form, { backgroundColor: palette.card, borderColor: palette.cardBorder, shadowColor: palette.shadow, padding: compact ? 18 : short ? 20 : 22 }]}>
               {!!error && <View style={[loginStyles.errorBox, { borderColor: darkMode ? '#70404B' : '#F1CED2', backgroundColor: darkMode ? '#30232D' : '#FFF5F5' }]}>
                 <View style={[loginStyles.errorIcon, { backgroundColor: darkMode ? '#57313D' : '#FCE4E6' }]}><Text style={[loginStyles.errorIconText, { color: darkMode ? '#FFADB9' : '#B83B4B' }]}>!</Text></View>
                 <Text accessibilityRole="alert" style={[loginStyles.errorText, { color: darkMode ? '#FFD0D6' : '#9D2F3D' }]}>{t(language, error)}</Text>
@@ -329,7 +325,7 @@ export function LoginScreen({
                 <Text style={[loginStyles.fieldLabel, { color: palette.fieldLabel }]}>{t(language, 'Identifiant')}</Text>
                 <Animated.View style={[loginStyles.field, usernameFieldStyle]}>
                   <CampusIcon name="profile" size={20} color={palette.primary} />
-                  <TextInput accessibilityLabel={t(language, 'Identifiant')} autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" value={username} onChangeText={setUsername} style={[loginStyles.input, { color: palette.inputText, fontSize: 16 * inputScale }]} placeholder={t(language, 'Identifiant (e-mail ou CIN)')} placeholderTextColor={palette.placeholder} returnKeyType="next" onFocus={() => setFocusedField('username')} onBlur={() => setFocusedField(null)} onSubmitEditing={() => passwordRef.current?.focus()} />
+                  <TextInput accessibilityLabel={t(language, 'Identifiant')} autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" value={username} onChangeText={setUsername} style={[loginStyles.input, { color: palette.inputText, fontSize: 15 * inputScale }]} placeholder={t(language, 'Identifiant (e-mail ou CIN)')} placeholderTextColor={palette.placeholder} returnKeyType="next" onFocus={() => setFocusedField('username')} onBlur={() => setFocusedField(null)} onSubmitEditing={() => passwordRef.current?.focus()} />
                 </Animated.View>
               </View>
 
@@ -337,7 +333,7 @@ export function LoginScreen({
                 <Text style={[loginStyles.fieldLabel, { color: palette.fieldLabel }]}>{t(language, 'Mot de passe')}</Text>
                 <Animated.View style={[loginStyles.field, passwordFieldStyle]}>
                   <CampusIcon name="lock" size={20} color={palette.primary} />
-                  <TextInput ref={passwordRef} accessibilityLabel={t(language, 'Mot de passe')} autoCapitalize="none" autoCorrect={false} secureTextEntry={!passwordVisible} autoComplete="current-password" textContentType="password" value={password} onChangeText={setPassword} style={[loginStyles.input, { color: palette.inputText, fontSize: 16 * inputScale }]} placeholder={t(language, 'Votre mot de passe')} placeholderTextColor={palette.placeholder} returnKeyType="go" onFocus={() => setFocusedField('password')} onBlur={() => setFocusedField(null)} onSubmitEditing={handleLogin} />
+                  <TextInput ref={passwordRef} accessibilityLabel={t(language, 'Mot de passe')} autoCapitalize="none" autoCorrect={false} secureTextEntry={!passwordVisible} autoComplete="current-password" textContentType="password" value={password} onChangeText={setPassword} style={[loginStyles.input, { color: palette.inputText, fontSize: 15 * inputScale }]} placeholder={t(language, 'Votre mot de passe')} placeholderTextColor={palette.placeholder} returnKeyType="go" onFocus={() => setFocusedField('password')} onBlur={() => setFocusedField(null)} onSubmitEditing={handleLogin} />
                   <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe')} onPress={() => setPasswordVisible(value => !value)} activeOpacity={0.7} style={loginStyles.passwordToggle}>
                     <CampusIcon name={passwordVisible ? 'eyeOff' : 'eye'} size={21} color={palette.secondary} />
                   </TouchableOpacity>
@@ -358,17 +354,21 @@ export function LoginScreen({
               </View>
             </View>
 
-            {!!supportUrl && <Pressable accessibilityRole="link" style={loginStyles.helpLink} onPress={() => void openLegal(supportUrl)}><NativeText style={[loginStyles.linkText, { color: palette.primary }]}>{fr ? "Besoin d’aide ?" : 'Need help?'}</NativeText></Pressable>}
+            {!!validSupportUrl && <Pressable accessibilityRole="link" style={loginStyles.helpLink} onPress={() => void openLegal(validSupportUrl)}><NativeText style={[loginStyles.linkText, { color: palette.primary }]}>{t(language, 'Besoin d’aide ?')}</NativeText></Pressable>}
 
 
           </Animated.View>
         </View>
-        <View style={[loginStyles.footer, { borderColor: palette.border }]}>
+        <View style={loginStyles.footer}>
           <View style={loginStyles.links}>
-            <Pressable accessibilityRole="link" style={loginStyles.legalLink} onPress={() => void openLegal(privacyPolicyUrl)}><NativeText style={[loginStyles.linkText, { color: palette.primary }]}>{fr ? 'Politique de confidentialité' : 'Privacy Policy'}</NativeText></Pressable>
-            <Pressable accessibilityRole="link" style={loginStyles.legalLink} onPress={() => void openLegal(termsOfUseUrl)}><NativeText style={[loginStyles.linkText, { color: palette.primary }]}>{fr ? "Conditions d’utilisation" : 'Terms of Use'}</NativeText></Pressable>
+            {legalLinks.map((link, index) => <React.Fragment key={link.label}>
+              {index > 0 ? <NativeText accessibilityElementsHidden style={[loginStyles.linkSeparator, { color: palette.secondary }]}>|</NativeText> : null}
+              {link.url
+                ? <Pressable accessibilityRole="link" style={loginStyles.legalLink} onPress={() => void openLegal(link.url)}><NativeText style={[loginStyles.linkText, { color: palette.legalLink }]}>{link.label}</NativeText></Pressable>
+                : <NativeText style={[loginStyles.linkText, loginStyles.legalText, { color: palette.legalLink }]}>{link.label}</NativeText>}
+            </React.Fragment>)}
           </View>
-          <NativeText style={[loginStyles.legalFooter, { color: palette.secondary }]}>{fr ? '© CampusFlow — Tous droits réservés.' : '© CampusFlow — All rights reserved.'}</NativeText>
+          <NativeText style={[loginStyles.legalFooter, { color: palette.secondary }]}>{t(language, '© CampusFlow — Tous droits réservés.')}</NativeText>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -377,19 +377,17 @@ export function LoginScreen({
 
 const loginStyles = StyleSheet.create({
   viewport: { flex: 1 },
-  scroll: { flexGrow: 1, paddingBottom: 16 },
-  body: { width: '100%', maxWidth: 440, alignSelf: 'center', flexGrow: 1, justifyContent: 'center', paddingBottom: 24 },
-  brand: { alignItems: 'center' },
-  brandRow: { alignItems: 'center', gap: 12 },
-  logoHalo: { padding: 8, borderRadius: 24, backgroundColor: 'rgba(96,165,250,0.14)', shadowColor: '#1688EB', shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 5 } },
-  brandIcon: { width: 64, height: 64, borderRadius: 18 },
-  brandName: { fontSize: 30, fontWeight: '700', letterSpacing: -1 },
-  brandSub: { marginTop: 7, fontSize: 11, fontWeight: '600', letterSpacing: 2 },
+  scroll: { flexGrow: 1, paddingBottom: 10 },
+  body: { width: '100%', maxWidth: 440, alignSelf: 'center', flexGrow: 0, paddingBottom: 4 },
+  brand: { alignItems: 'center', gap: 4 },
+  brandIcon: { width: 72, height: 72, borderRadius: 21, marginBottom: 4 },
+  brandName: { fontSize: 32, lineHeight: 39, fontWeight: '700', letterSpacing: -1 },
+  brandSub: { marginTop: 4, fontSize: 11, lineHeight: 16, fontWeight: '600', letterSpacing: 3 },
   welcome: { marginBottom: 18 },
-  welcomeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.6 },
-  welcomeText: { fontSize: 15, marginTop: 6 },
-  form: { width: '100%', padding: 20, borderRadius: 24, borderWidth: 1, shadowOpacity: 0.09, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
-  fieldGroup: { marginBottom: 18, gap: 8 },
+  welcomeTitle: { fontSize: 29, lineHeight: 36, fontWeight: '700', letterSpacing: -0.6 },
+  welcomeText: { fontSize: 15, lineHeight: 22, marginTop: 4 },
+  form: { width: '100%', maxWidth: 500, alignSelf: 'center', padding: 22, borderRadius: 24, borderWidth: 1, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 2 },
+  fieldGroup: { marginBottom: 14, gap: 8 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   field: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 13, borderWidth: 1 },
   input: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 10, paddingHorizontal: 0 },
@@ -398,15 +396,17 @@ const loginStyles = StyleSheet.create({
   errorIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   errorIconText: { fontSize: 16, fontWeight: '700' },
   errorText: { flex: 1, fontSize: 13, fontWeight: '500' },
-  button: { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 42, borderRadius: 14 },
+  button: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 42, borderRadius: 16, marginTop: 2 },
   buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', textAlign: 'center', flexShrink: 1 },
   buttonArrow: { position: 'absolute', right: 14 },
   secureNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 16 },
   secureText: { flexShrink: 1, textAlign: 'center', fontSize: 12 },
   helpLink: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
-  footer: { width: '100%', maxWidth: 440, alignSelf: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
-  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 12 },
-  legalLink: { minHeight: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 },
+  footer: { width: '100%', maxWidth: 440, alignSelf: 'center', marginTop: 'auto', paddingTop: 8 },
+  links: { minHeight: 42, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 10 },
+  legalLink: { minHeight: 42, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3 },
+  legalText: { paddingHorizontal: 3 },
+  linkSeparator: { fontSize: 12 },
   linkText: { fontSize: 13, fontWeight: '500', textAlign: 'center' },
-  legalFooter: { textAlign: 'center', fontSize: 11, marginTop: 4 },
+  legalFooter: { textAlign: 'center', fontSize: 11, lineHeight: 16, marginTop: 12 },
 });

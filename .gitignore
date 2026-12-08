@@ -4,3 +4,17 @@ dist/
 web-build/
 *.jks
 *.keystore
+.DS_Store
+*.log
+npm-debug.log*
+
+# Generated native build artifacts (keep the native project files tracked)
+/android/.gradle/
+/android/app/build/
+/android/app/.cxx/
+/android/local.properties
+/ios/Pods/
+/ios/build/
+/ios/DerivedData/
+/ios/**/xcuserdata/
+*.xcuserstate

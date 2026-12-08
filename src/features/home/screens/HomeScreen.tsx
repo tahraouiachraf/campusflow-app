@@ -22,8 +22,9 @@ import {
 } from '@/theme';
 
 import { CampusIcon } from '@/components/CampusIcon';
+import { EmptyState } from '@/components/EmptyState';
 import { SchoolProfileCard } from '@/components/SchoolProfileCard';
-import { SkeletonRows } from '@/components/Shared';
+import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { filterTimetableForStudent } from '@/shared/utils/filterTimetableForStudent';
 
 import type { TimetableItem, SchoolPage } from '@/types';
@@ -64,6 +65,8 @@ type Props = {
     students: ApiStudent[];
     studentTotal: number;
     studentsLoading: boolean;
+    studentError: boolean;
+    studentsResolved: boolean;
     yearName: string;
     darkMode: boolean;
     onStudentSelect: (student: ApiStudent) => void;
@@ -233,6 +236,8 @@ export function HomeScreen({
     students,
     studentTotal,
     studentsLoading,
+    studentError,
+    studentsResolved,
     yearName,
     darkMode,
     onStudentSelect,
@@ -344,16 +349,17 @@ export function HomeScreen({
     return (
         <>
             <View style={{ marginTop: 16, marginBottom: 14 }}>
-                <SchoolProfileCard
+                {studentsResolved && !studentError && studentTotal === 0 ? <EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /> : <SchoolProfileCard
                     student={selectedStudent}
                     students={students}
                     total={studentTotal}
                     yearName={yearName}
                     darkMode={darkMode}
-                    loading={studentsLoading}
+                    loading={studentsLoading || !studentsResolved}
+                    error={studentError}
                     onSelect={onStudentSelect}
                     onViewAll={openStudents}
-                />
+                />}
             </View>
 
             {/* ============================================
@@ -472,7 +478,7 @@ export function HomeScreen({
             ============================================ */}
 
             {upcoming.length > 0 ? (
-                <View style={styles.homeClassList}>
+                <SkeletonFadeIn style={styles.homeClassList}>
                     {upcoming.map(item => (
                         <TouchableOpacity
                             key={item.id}
@@ -525,8 +531,8 @@ export function HomeScreen({
                             </View>
                         </TouchableOpacity>
                     ))}
-                </View>
-            ) : loading ? (
+                </SkeletonFadeIn>
+            ) : loading && !hasError ? (
                 <View style={styles.homeClassList}>
                     <SkeletonRows count={2} variant="course" />
                 </View>
