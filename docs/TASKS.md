@@ -399,3 +399,14 @@
 - Réalisé : Safe Area, KeyboardAvoidingView et ScrollView conservés; le footer s’ancre au bas de l’espace disponible et le contenu reste défilable sur les écrans courts/clavier.
 - Vérifié : typecheck standard et strict, exports Expo Android/iOS (1010 modules chacun), diff check, références de l’ancienne illustration absentes; captures réelles du formulaire vide enregistrées dans `docs/screenshots/` et inspectées en Light/Dark sur l’émulateur Android.
 - Limites : l’aperçu Dark a utilisé une surcharge temporaire de la prop, immédiatement restaurée; la préférence enregistrée elle-même, le login, le clavier et une compilation native iOS/Android ne sont pas inclus dans cette vérification visuelle.
+
+## Finitions du Login — 2026-12-08
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| LOGIN-FINISH-01 | Affiner les vagues, les surfaces du formulaire, les champs, le bouton désactivé et le footer Light/Dark en restant fidèle à la maquette | Haute | 🧪 En cours de vérification | Authentification | `src/features/auth/screens/AuthenticationScreen.tsx`, `src/components/AnimatedLoginWaveBackground.tsx`, `src/theme.ts`, `docs/TASKS.md` | `npm run typecheck`, exports Expo Android/iOS avec `--no-bytecode`, `git diff --check` | Captures d’écran après retouche Light/Dark et vérification visuelle Android/iOS |
+
+- Réalisé : palette claire recentrée sur le blanc; dégradé désactivé du bouton rendu plus visible; carte et ombre allégées; inputs à 54 dp et rayon 14 dp; hauteur des liens légaux réduite avec copyright espacé de 12 dp.
+- Réalisé : vagues supérieures et inférieures redessinées en courbes Bézier superposées; gradients préservés; contours nettement atténués; aucun cercle de logo ni illustration basse ajoutés.
+- Vérifié : `npm run typecheck` réussi; exports JS Expo Android et iOS réussis (1 010 modules chacun); `git diff --check` sans erreur de whitespace (avertissements de conversion LF/CRLF uniquement).
+- En cours : l’émulateur s’est retrouvé minimisé et le contrôle UI n’a pas pu le réactiver; captures d’écran après retouche et comparaison visuelle Android/iOS restent à faire. Aucun changement de logique d’authentification.

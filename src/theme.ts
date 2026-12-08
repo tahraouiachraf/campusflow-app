@@ -86,13 +86,13 @@ export type StudentFinancePalette = ReturnType<typeof getStudentFinancePalette>;
 export function getLoginPalette(darkMode: boolean) {
   return darkMode
     ? { background: ['#02152F', '#041D3C'] as const, card: '#0C2949', cardBorder: '#438DC4', field: '#0C2947', border: '#3C6389', title: '#FFFFFF', fieldLabel: '#FFFFFF', inputText: '#FFFFFF', flow: '#00B9EF', secondary: '#B4C7DF', placeholder: '#B4C7DF', primary: '#00C6EF', legalLink: '#FFFFFF', focusField: '#102F50', button: ['#00C6EF', '#078CFF', '#0645F5'] as const, buttonDisabled: ['#436F9F', '#344F91'] as const, shadow: '#06152E', secure: '#56C58A' }
-    : { background: ['#F8FAFF', '#F0F5FC', '#F8FAFF'] as const, card: '#FFFFFF', cardBorder: '#E5EDF7', field: '#F2F6FC', border: '#D0E0F5', title: '#0B1B3F', fieldLabel: '#0B1B3F', inputText: '#0B1B3F', flow: '#0756FF', secondary: '#647A99', placeholder: '#647A99', primary: '#0756FF', legalLink: '#0756FF', focusField: '#FFFFFF', button: ['#00C6EF', '#078CFF', '#0645F5'] as const, buttonDisabled: ['#8CCCE9', '#8CAAF5'] as const, shadow: '#315B91', secure: '#16A34A' };
+      : { background: ['#FFFFFF', '#F8FAFF', '#FFFFFF'] as const, card: '#FFFFFF', cardBorder: '#E7EDF6', field: '#F7F9FD', border: '#D9E3F1', title: '#0B1B3F', fieldLabel: '#0B1B3F', inputText: '#0B1B3F', flow: '#0756FF', secondary: '#647A99', placeholder: '#647A99', primary: '#0756FF', legalLink: '#0756FF', focusField: '#FFFFFF', button: ['#00C6EF', '#078CFF', '#0645F5'] as const, buttonDisabled: ['#61B7DC', '#6489E5'] as const, shadow: '#315B91', secure: '#16A34A' };
 }
 
 export function getLoginWavePalette(darkMode: boolean) {
   return darkMode
     ? { background: ['#02152F', '#041D3C'] as const, wave: '#063E83', waveSecondary: '#0756BA', highlight: '#009DFF', light: false }
-    : { background: ['#F8FAFF', '#F0F5FC'] as const, wave: '#DCEEFF', waveSecondary: '#A8D8FA', highlight: '#72B8F5', light: true };
+      : { background: ['#FFFFFF', '#F8FAFF', '#FFFFFF'] as const, wave: '#DCEEFF', waveSecondary: '#A8D8FA', highlight: '#72B8F5', light: true };
 }
 
 /** Color tokens for the reusable animated brand backdrop used by auth and onboarding. */

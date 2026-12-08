@@ -316,7 +316,7 @@ export function LoginScreen({
               <Text style={[loginStyles.welcomeText, { color: palette.secondary }]}>{t(language, 'Connectez-vous à votre espace scolaire')}</Text>
             </View>
 
-            <View style={[loginStyles.form, { backgroundColor: palette.card, borderColor: palette.cardBorder, shadowColor: palette.shadow, padding: compact ? 18 : short ? 20 : 22 }]}>
+            <View style={[loginStyles.form, { backgroundColor: palette.card, borderColor: palette.cardBorder, shadowColor: palette.shadow, padding: compact ? 18 : 20 }]}>
               {!!error && <View style={[loginStyles.errorBox, { borderColor: darkMode ? '#70404B' : '#F1CED2', backgroundColor: darkMode ? '#30232D' : '#FFF5F5' }]}>
                 <View style={[loginStyles.errorIcon, { backgroundColor: darkMode ? '#57313D' : '#FCE4E6' }]}><Text style={[loginStyles.errorIconText, { color: darkMode ? '#FFADB9' : '#B83B4B' }]}>!</Text></View>
                 <Text accessibilityRole="alert" style={[loginStyles.errorText, { color: darkMode ? '#FFD0D6' : '#9D2F3D' }]}>{t(language, error)}</Text>
@@ -386,10 +386,10 @@ const loginStyles = StyleSheet.create({
   welcome: { marginBottom: 18 },
   welcomeTitle: { fontSize: 29, lineHeight: 36, fontWeight: '700', letterSpacing: -0.6 },
   welcomeText: { fontSize: 15, lineHeight: 22, marginTop: 4 },
-  form: { width: '100%', maxWidth: 500, alignSelf: 'center', padding: 22, borderRadius: 24, borderWidth: 1, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 2 },
+  form: { width: '100%', maxWidth: 500, alignSelf: 'center', padding: 20, borderRadius: 24, borderWidth: 1, shadowOpacity: 0.045, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
   fieldGroup: { marginBottom: 14, gap: 8 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
-  field: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 13, borderWidth: 1 },
+  field: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1 },
   input: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 10, paddingHorizontal: 0 },
   passwordToggle: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginRight: -8 },
   errorBox: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 12, borderWidth: 1, borderRadius: 12, marginBottom: 16 },
@@ -403,8 +403,8 @@ const loginStyles = StyleSheet.create({
   secureText: { flexShrink: 1, textAlign: 'center', fontSize: 12 },
   helpLink: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   footer: { width: '100%', maxWidth: 440, alignSelf: 'center', marginTop: 'auto', paddingTop: 8 },
-  links: { minHeight: 42, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 10 },
-  legalLink: { minHeight: 42, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3 },
+  links: { minHeight: 28, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 10 },
+  legalLink: { minHeight: 28, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3 },
   legalText: { paddingHorizontal: 3 },
   linkSeparator: { fontSize: 12 },
   linkText: { fontSize: 13, fontWeight: '500', textAlign: 'center' },

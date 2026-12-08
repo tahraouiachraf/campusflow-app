@@ -56,18 +56,18 @@ export function AnimatedLoginWaveBackground({ darkMode = false }: { darkMode?: b
         <Defs>
           <SvgLinearGradient id="loginTopMain" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={palette.wave} stopOpacity={palette.light ? '0.82' : '0.90'} /><Stop offset="1" stopColor={palette.waveSecondary} stopOpacity={palette.light ? '0.18' : '0.24'} /></SvgLinearGradient>
         </Defs>
-        <Path d="M0 0H270C226 48 151 111 0 178Z" fill="url(#loginTopMain)" />
+        <Path d="M0 0H290C268 31 244 52 215 69C164 98 103 119 0 171Z" fill="url(#loginTopMain)" />
       </Svg>
     </AnimatedView>
     <AnimatedView style={[styles.topSecondary, { width: Math.min(width * 0.59, 235), height: Math.min(Math.max(height * 0.20, 146), 184) }, motion(topSecondary, 10)]}>
       <Svg width="100%" height="100%" viewBox="0 0 235 184" preserveAspectRatio="none">
         <Defs><SvgLinearGradient id="loginTopSecondary" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={palette.waveSecondary} stopOpacity={palette.light ? '0.66' : '0.48'} /><Stop offset="1" stopColor={palette.highlight} stopOpacity={palette.light ? '0.06' : '0.13'} /></SvgLinearGradient></Defs>
-        <Path d="M0 0H220C183 43 116 96 0 151Z" fill="url(#loginTopSecondary)" />
+        <Path d="M0 0H235C211 28 184 48 151 63C107 84 61 105 0 145Z" fill="url(#loginTopSecondary)" />
       </Svg>
     </AnimatedView>
     <AnimatedView style={[styles.topAccent, { width: Math.min(width * 0.48, 190), height: Math.min(Math.max(height * 0.16, 116), 154) }, motion(topAccent, 8)]}>
       <Svg width="100%" height="100%" viewBox="0 0 190 154" preserveAspectRatio="none">
-        <Path d="M0 0H170C137 34 82 76 0 115Z" fill={palette.highlight} fillOpacity={palette.light ? 0.10 : 0.22} />
+        <Path d="M0 0H190C170 22 146 39 118 52C82 69 44 87 0 108Z" fill={palette.highlight} fillOpacity={palette.light ? 0.08 : 0.16} />
       </Svg>
     </AnimatedView>
 
@@ -77,13 +77,14 @@ export function AnimatedLoginWaveBackground({ darkMode = false }: { darkMode?: b
           <SvgLinearGradient id="loginBottomMain" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={palette.waveSecondary} stopOpacity={palette.light ? '0.62' : '0.35'} /><Stop offset="1" stopColor={palette.wave} stopOpacity={palette.light ? '0.30' : '0.72'} /></SvgLinearGradient>
           <SvgLinearGradient id="loginBottomSoft" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor={palette.highlight} stopOpacity={palette.light ? '0.16' : '0.28'} /><Stop offset="1" stopColor={palette.waveSecondary} stopOpacity={palette.light ? '0.08' : '0.20'} /></SvgLinearGradient>
         </Defs>
-        <Path d="M0 71C59 82 104 79 153 65C211 49 250 44 300 57C340 68 372 74 400 68V126H0Z" fill="url(#loginBottomSoft)" />
-        <Path d="M0 91C50 102 96 101 151 87C207 73 252 66 303 79C340 89 374 96 400 88V126H0Z" fill="url(#loginBottomMain)" />
+        <Path d="M0 55C47 33 89 28 133 40C178 52 202 75 251 78C307 82 354 56 400 28V126H0Z" fill="url(#loginBottomSoft)" />
+        <Path d="M0 75C48 56 91 50 132 62C178 75 205 94 252 94C309 94 353 72 400 48V126H0Z" fill="url(#loginBottomMain)" />
+        <Path d="M0 91C45 77 88 71 129 80C174 90 204 108 251 108C308 108 357 89 400 70V126H0Z" fill="url(#loginBottomSoft)" opacity={palette.light ? 0.6 : 0.72} />
       </Svg>
     </AnimatedView>
     <AnimatedView style={[styles.bottomAccent, { height: Math.min(Math.max(height * 0.11, 78), 100) }, motion(bottomAccent, 8)]}>
       <Svg width="100%" height="100%" viewBox="0 0 400 100" preserveAspectRatio="none">
-        <Path d="M0 78C57 87 107 86 159 72C213 58 255 54 305 68C343 79 377 84 400 76" fill="none" stroke={palette.highlight} strokeOpacity={palette.light ? 0.38 : 0.52} strokeWidth="1.2" />
+        <Path d="M0 77C51 58 92 54 133 66C178 79 205 98 252 98C308 98 354 76 400 52" fill="none" stroke={palette.highlight} strokeOpacity={palette.light ? 0.12 : 0.22} strokeWidth="0.8" />
       </Svg>
     </AnimatedView>
   </View>;
