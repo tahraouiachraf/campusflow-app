@@ -25,7 +25,6 @@ import { StudentFinanceScreen } from '@/features/finance/screens';
 import { ProfileScreen } from '@/features/profile/screens';
 import { OnboardingScreen } from '@/features/onboarding/screens/OnboardingScreen';
 import { MenuScreen } from '@/features/menu/screens';
-import { createAndShareReceiptPdf, saveReceiptPdf } from '@/services/receiptPdf';
 import * as SecureStore from 'expo-secure-store';
 import { DEFAULT_SERVER_URL, MOBILE_FEATURES } from '@/config/app';
 import { STORAGE_KEYS } from '@/config/storageKeys';
@@ -128,7 +127,6 @@ function MobileAppShell() {
   const [studentFinance, setStudentFinance] = useState<StudentFinance | null>(null);
   const [studentFinanceLoading, setStudentFinanceLoading] = useState(false);
   const [schoolDataLoading, setSchoolDataLoading] = useState(false);
-  const [receiptBusy, setReceiptBusy] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<AttendanceItem[]>([]);
   const [grades, setGrades] = useState<GradeItem[]>([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
@@ -515,30 +513,6 @@ function MobileAppShell() {
     } finally { setMessagesFilterLoading(false); }
   };
 
-  const handlePaymentReceipt = async (payment: StudentFinance['payments']['items'][number], action: 'save' | 'share') => {
-    if (!school || !selectedStudent || payment.cancelled_at || payment.cancellation_reason) return;
-    setReceiptBusy(`${payment.number}:${action}`);
-    const receipt = {
-      schoolName: school.name,
-      studentName: `${selectedStudent.first_name} ${selectedStudent.last_name}`,
-      studentReference: selectedStudent.reference,
-      classroom: selectedStudent.classroom,
-      receiptNumber: payment.number,
-      paidOn: payment.paid_on,
-      amountCents: payment.amount_cents,
-      method: payment.method,
-      reference: payment.reference ?? null,
-    };
-    try {
-      if (action === 'save') await saveReceiptPdf(receipt);
-      else await createAndShareReceiptPdf(receipt);
-    } catch (error) {
-      Alert.alert(t(language, 'Reçu PDF indisponible'), errorMessage(error, language));
-    } finally { setReceiptBusy(null); }
-  };
-
-
-
   useEffect(() => {
     if (!token || !school || !year || !selectedStudent) {
       financeDataScope.current = '';
@@ -705,7 +679,7 @@ function MobileAppShell() {
     await AsyncStorage.setItem(STORAGE_KEYS.onboardingCompleted, 'true').catch(() => undefined);
     setOnboardingComplete(true);
   };
-  if (!onboardingComplete) return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} translucent backgroundColor="transparent" /><OnboardingScreen darkMode={darkMode} onDone={() => { void completeOnboarding(); }} /></SafeAreaView></SafeAreaProvider>;
+  if (!onboardingComplete) return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} translucent backgroundColor="transparent" /><OnboardingScreen onDone={() => { void completeOnboarding(); }} /></SafeAreaView></SafeAreaProvider>;
 
   const openPayments = () => {
     setMenuOpen(false);
@@ -736,17 +710,17 @@ function MobileAppShell() {
     if (destination === 'profile') setTab('profile');
   };
 
-  const studentsListView = <StudentsScreen rows={studentsForScope} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading || studentsPending} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} loadMore={loadMoreStudents} total={studentsTotalForScope} select={student => { setSelectedStudent(student); setStudentQuery(''); setStudentPage('finance'); }} hasError={Boolean(studentsLoadFailed || (studentsError && studentsDataScope === studentScope))} errorText={studentsError} darkMode={darkMode} retry={() => setRetryKey(value => value + 1)} />;
+  const studentsListView = <StudentsScreen rows={studentsForScope} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading || studentsPending} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} loadMore={loadMoreStudents} total={studentsTotalForScope} select={student => { setSelectedStudent(student); setStudentQuery(''); setStudentPage('finance'); }} hasError={Boolean(studentsLoadFailed || (studentsError && studentsDataScope === studentScope))} errorText={studentsError} retry={() => setRetryKey(value => value + 1)} />;
 
   return <SafeAreaProvider><SafeAreaView style={styles.root} edges={safeAreaEdges}>
     <StatusBar style={darkMode || headerVisible ? 'light' : 'dark'} translucent={headerVisible || loginVisible} backgroundColor={headerVisible || loginVisible ? 'transparent' : undefined} />
     {token && menuOpen && !portalOpen && !showSettings ? <MenuScreen name={user?.name || ''} schoolName={school?.name || ''} avatarUrl={user?.avatar_url} activeDestination={activeMenuDestination} unreadCount={unreadMessagesCount} darkMode={darkMode} onToggleDarkMode={toggleDarkMode} language={language} changeLanguage={setLanguage} close={() => setMenuOpen(false)} navigate={navigateFromMenu} logout={() => { void logout(); }} /> : <AppLayout
-      header={token ? <AppHeader userName={user?.name ?? ''} avatarUrl={user?.avatar_url} onProfile={() => setTab('profile')} schoolName={school?.name || ''} yearName={year?.name || ''} unreadMessages={unreadMessagesCount} showActions={!showSettings} darkMode={darkMode} onMenu={() => setMenuOpen(true)} onMessages={() => navigateFromMenu('messages')} /> : null}
-      navigation={token && !portalOpen && !showSettings ? <BottomNavigation activeTab={activeMenuDestination} onTabPress={navigateFromMenu} unreadMessages={unreadMessagesCount} darkMode={darkMode} /> : null}
+      header={token ? <AppHeader userName={user?.name ?? ''} avatarUrl={user?.avatar_url} onProfile={() => setTab('profile')} schoolName={school?.name || ''} yearName={year?.name || ''} unreadMessages={unreadMessagesCount} showActions={!showSettings} onMenu={() => setMenuOpen(true)} onMessages={() => navigateFromMenu('messages')} /> : null}
+      navigation={token && !portalOpen && !showSettings ? <BottomNavigation activeTab={activeMenuDestination} onTabPress={navigateFromMenu} unreadMessages={unreadMessagesCount} /> : null}
     >
 
     {showSettings || !serverUrl ? <SettingsScreen draft={urlDraft} setDraft={setUrlDraft} error={loginError} save={saveServerUrl} forget={serverUrl ? forgetAddress : undefined} back={serverUrl ? () => setShowSettings(false) : undefined} />
-      : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} darkMode={darkMode} />
+      : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} />
         : portalOpen ? <View style={styles.portalWrap}><TouchableOpacity style={styles.portalBack} onPress={() => setPortalOpen(false)}><Text style={styles.portalBackText}>‹  Retour à l’application</Text></TouchableOpacity><WebView key={serverUrl} source={{ uri: serverUrl }} startInLoadingState renderLoading={() => <View style={{ flex: 1 }}><ScreenLoadingSkeleton /></View>} /> </View>
           : <>
             <View style={[styles.screenHeader, tab === 'school' && schoolPage === 'messages' && { paddingHorizontal: responsive.pageGutter }, compact && { paddingHorizontal: 12 }, (tab === 'home' || tab === 'school' && schoolPage === 'home') && { display: 'none' }]}>{tab !== 'home' && !(tab === 'school' && schoolPage === 'messages' && !schoolPageOpenedFromHome) && !(tab === 'students' && studentPage === 'list') ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language,'Retour à l’écran précédent')} style={styles.roundButton} onPress={() => { if (tab === 'school' && schoolPage !== 'home') { if (schoolPageOpenedFromHome) setTab('home'); else setSchoolPage('home'); setSchoolPageOpenedFromHome(false); } else if (tab === 'students' && studentPage === 'finance') setStudentPage('list'); else setTab('home'); }}><CampusIcon name="back" size={20} color={C.blue}/></TouchableOpacity> : null}<View style={{ flex: 1, minWidth: 0 }}><Text style={styles.pageTitle} numberOfLines={2}>{tab === 'students' ? studentPage === 'finance' ? t(language,'Dossier financier') : t(language,'Mes enfants') : tabTitle(tab, schoolPage)}</Text>{tab === 'school' && schoolPage === 'messages' ? <View style={{ width: 28, height: 3, borderRadius: 2, backgroundColor: darkMode ? '#38BDF8' : C.blue, marginTop: 4 }} /> : null}{tab === 'students' && studentPage === 'list' ? <Text style={styles.listMeta} numberOfLines={2}>{t(language,'Consultez les dossiers scolaires de vos enfants')}</Text> : tab === 'school' && schoolPage === 'messages' ? <Text style={styles.listMeta} numberOfLines={2}>{t(language,'Restez en contact avec votre établissement')}</Text> : null}</View>{tab === 'students' && studentPage === 'list' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="children" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : tab === 'school' && schoolPage === 'home' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="schoolLife" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : tab === 'school' && schoolPage === 'messages' ? <View style={[styles.roundButton, { alignItems: 'center', justifyContent: 'center' }]}><CampusIcon name="message" size={22} color={darkMode ? '#60A5FA' : C.blue}/></View> : null}</View>
@@ -755,10 +729,10 @@ function MobileAppShell() {
             {!year ? <View style={[styles.content, { flex: 1, paddingHorizontal: responsive.pageGutter }]}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView key={`${tab}-${tab === 'school' ? schoolPage : tab === 'students' ? studentPage : 'main'}`} style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.pageGutter, paddingBottom: responsive.sectionGap + 40 }]} keyboardShouldPersistTaps="handled" refreshControl={tab === 'students' && studentPage === 'list' ? <RefreshControl refreshing={studentsRefreshing} onRefresh={refreshStudents} tintColor={darkMode ? '#60A5FA' : C.blue} colors={[darkMode ? '#60A5FA' : C.blue]} /> : undefined}>
               {tab === 'home' && <HomeScreen timetable={timetable} loading={schoolDataLoading} hasError={Boolean(screenError)} unreadMessages={unreadMessagesCount} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentError={studentsLoadFailed} studentsResolved={studentsResolved} yearName={year?.name ?? ''} darkMode={darkMode} onStudentSelect={setSelectedStudent} openStudents={openStudents} openProfile={() => setTab('profile')} openPayments={openPayments} openMessages={() => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage('messages'); }} openSchoolPage={page => { setSchoolPageOpenedFromHome(true); setTab('school'); setSchoolPage(page); }} />}
               {tab === 'students' && studentPage === 'finance' ? selectedStudent
-                ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} loading={studentFinanceLoading} hasError={Boolean(screenError)} receiptBusy={receiptBusy} onSaveReceipt={payment => handlePaymentReceipt(payment, 'save')} onShareReceipt={payment => handlePaymentReceipt(payment, 'share')} darkMode={darkMode} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentsError={studentsLoadFailed} yearName={year?.name ?? ''} onStudentSelect={setSelectedStudent} onViewAll={openStudents} />
+                ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} loading={studentFinanceLoading} hasError={Boolean(screenError)} students={studentsForScope} studentTotal={studentsTotalForScope} yearName={year?.name ?? ''} onStudentSelect={setSelectedStudent} />
                 : studentsPending ? <FinanceLoadingSkeleton /> : studentsListView : null}
               {tab === 'students' && studentPage === 'list' ? studentsListView : null}
-              {tab === 'school' && <SchoolScreen page={schoolPage} loading={schoolPage === 'timetable' || schoolPage === 'home' || schoolPage === 'transport' ? schoolDataLoading : schoolPage === 'messages' ? schoolDataLoading || messagesFilterLoading : schoolPage === 'attendance' ? attendanceLoading : studentFinanceLoading} hasError={schoolPage === 'attendance' ? Boolean(attendanceError) : Boolean(screenError)} errorMessage={schoolPage === 'attendance' ? attendanceError : screenError} onRetry={() => setRetryKey(value => value + 1)} setPage={setSchoolPage} openStudents={openStudents} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentsResolved={studentsResolved} studentsError={studentsLoadFailed} canLoadMoreStudents={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} studentsMoreLoading={studentsMoreLoading} loadMoreStudents={loadMoreStudents} onStudentSelect={setSelectedStudent} timetable={timetable} messages={messages} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={attendanceMonth || monthKey} onMonthChange={setAttendanceMonth} yearName={year?.name ?? ''} yearStartsOn={year?.starts_on ?? ''} yearEndsOn={year?.ends_on ?? ''} schoolName={school?.name ?? ''} darkMode={darkMode} messagesError={messagesError} messagesRefreshing={messagesRefreshing} refreshMessages={refreshMessages} retryMessages={refreshMessages} messagesFilter={messagesFilter} changeMessagesFilter={changeMessagesFilter} />}
+              {tab === 'school' && <SchoolScreen page={schoolPage} loading={schoolPage === 'timetable' || schoolPage === 'home' || schoolPage === 'transport' ? schoolDataLoading : schoolPage === 'messages' ? schoolDataLoading || messagesFilterLoading : schoolPage === 'attendance' ? attendanceLoading : studentFinanceLoading} hasError={schoolPage === 'attendance' ? Boolean(attendanceError) : Boolean(screenError)} errorMessage={schoolPage === 'attendance' ? attendanceError : screenError} onRetry={() => setRetryKey(value => value + 1)} setPage={setSchoolPage} openStudents={openStudents} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentsError={studentsLoadFailed} studentsResolved={studentsResolved} canLoadMoreStudents={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} studentsMoreLoading={studentsMoreLoading} loadMoreStudents={loadMoreStudents} onStudentSelect={setSelectedStudent} timetable={timetable} messages={messages} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendance} grades={grades} transport={transportRows} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={attendanceMonth || monthKey} onMonthChange={setAttendanceMonth} yearName={year?.name ?? ''} yearStartsOn={year?.starts_on ?? ''} yearEndsOn={year?.ends_on ?? ''} schoolName={school?.name ?? ''} darkMode={darkMode} messagesError={messagesError} messagesRefreshing={messagesRefreshing} refreshMessages={refreshMessages} retryMessages={refreshMessages} messagesFilter={messagesFilter} changeMessagesFilter={changeMessagesFilter} />}
                             {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} darkMode={darkMode} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
             </ScrollView>}
           </>}

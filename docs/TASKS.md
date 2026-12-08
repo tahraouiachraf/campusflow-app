@@ -410,3 +410,36 @@
 - Réalisé : vagues supérieures et inférieures redessinées en courbes Bézier superposées; gradients préservés; contours nettement atténués; aucun cercle de logo ni illustration basse ajoutés.
 - Vérifié : `npm run typecheck` réussi; exports JS Expo Android et iOS réussis (1 010 modules chacun); `git diff --check` sans erreur de whitespace (avertissements de conversion LF/CRLF uniquement).
 - En cours : l’émulateur s’est retrouvé minimisé et le contrôle UI n’a pas pu le réactiver; captures d’écran après retouche et comparaison visuelle Android/iOS restent à faire. Aucun changement de logique d’authentification.
+## Espacement du footer Login — 2026-12-08
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| LOGIN-FOOTER-GAP-01 | Placer les liens légaux dans le flux immédiatement après le formulaire, avec un espacement compact et responsive; rapprocher le copyright | Haute | ✅ Terminé et vérifié | Authentification | `src/features/auth/screens/AuthenticationScreen.tsx`, `docs/TASKS.md` | `npm run typecheck` réussi; revue du code du flux et des styles | Capture visuelle facultative lorsque l’émulateur sera réactivé |
+
+- Réalisé : suppression de la croissance et du centrage vertical du conteneur principal; le footer n’est plus poussé au bas de l’écran et suit directement le contenu dans le ScrollView.
+- Réalisé : marge responsive de 8 dp sur les écrans courts et 12 dp sur les autres; avec la zone tactile des liens, le texte commence environ 24 à 28 dp après la carte. Copyright placé à 10 dp sous les liens.
+- Les vagues, le formulaire, les couleurs, le logo et la logique d’authentification restent inchangés.
+
+## Refonte Payment Record et suivi mensuel — 2026-12-08
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| PAY-MONTHLY-01 | Remplacer la liste visible des factures et actions PDF par un suivi mensuel dynamique, garder le résumé/statut et l’historique séparés avec filtres et détails par mois | Haute | ✅ Terminé et testé | Dossier financier élève, historique des paiements | `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/finance/monthlyPayments.ts`, `src/components/Shared.tsx`, `src/app/MobileApp.tsx`, `src/types.ts`, `src/theme.ts`, `src/i18n/translations/en.ts`, `src/services/receiptPdf.ts` (supprimé), `docs/TASKS.md`, `docs/PLAN-ACTION.md`, `docs/ARCHITECTURE.md` | `npm run typecheck` réussi; test des 4 statuts et filtres réussi; export Expo Android réussi | Les règlements restent dans l’historique général, car l’API ne fournit pas leur période/facture. Contrôle visuel sur émulateur non réalisé. Les dépendances `expo-print`/`expo-sharing` sont encore listées, leur retrait a échoué avec `EPERM` sur `package.json`; plus aucun service ou appel PDF dans le code |
+
+- Source de vérité confirmée : la facture renvoie `periods`, `issued_on`, `due_on`, items et montants payés/restants affectés par le backend. Les paiements de l’historique ne renvoient pas l’identifiant de facture ni la période associée.
+- Décision de données : regrouper uniquement par période de facture; ne jamais utiliser la date du règlement pour inférer le mois. Les paiements dont l’affectation n’est pas exposée restent dans l’historique général, sans apparaître artificiellement dans un détail mensuel.
+- Réalisé : résumé facturé/réglé/solde, état et progression globaux; carte élève avec année et sélection multi-enfants; onglets Mensualités/Historique; filtres mensuels, grille 2 colonnes, détail en BottomSheet et historique trié du plus récent au plus ancien.
+- Réalisé : regroupement uniquement par période de facture `YYYY-MM`. Les factures annuelles, à périodes multiples, hors année scolaire ou sans période restent visibles dans des groupes explicites; aucun paiement n’est rapproché par sa seule date.
+- Réalisé : suppression des actions d’export PDF et du générateur de reçus de l’application. Le retrait des dépendances npm a échoué avec `EPERM` à l’écriture de `package.json`; ces dépendances ne sont plus utilisées par le code.
+- Vérifié : compilation TypeScript, scénarios payée/partielle/impayée/à venir, filtres et regroupements annuels/multi-périodes, export Expo Android. L’émulateur n’était pas disponible pour une revue visuelle dans cette session.
+## Refonte Timetable — 2026-12-08
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
+|---|---|---:|---|---|---|---|---|
+| TIMETABLE-UI-01 | Refaire l’écran planning avec calendrier hebdomadaire daté, résumé du jour, timeline et états adaptés sans modifier l’API | Haute | 🧪 En cours de vérification | Vie scolaire / Emploi du temps | `src/features/school/components/TimetableScreen.tsx`, `src/features/school/screens/SchoolScreen.tsx`, `src/features/school/components/school.styles.ts`, `src/shared/utils/filterTimetableForStudent.ts`, `src/theme.ts`, `src/i18n/translations/en.ts`, `docs/TASKS.md`, `docs/PLAN-ACTION.md` | `npm run typecheck` et exports Expo Android/iOS réussis | `git diff --check` impossible ici (checkout non reconnu comme worktree); captures Light/Dark et interactions sur appareil restent à faire (`adb` absent); Expo Doctor non installé. |
+
+- Réalisé : titre redondant supprimé; profil scolaire partagé; semaine lundi-dimanche, navigation contrainte aux dates de l’année scolaire, sélection du jour, résumé, durée totale et timeline triée avec matière, enseignant, salle et statut temporel si applicable.
+- Réalisé : squelette conforme à la structure, état vide compact, dates hors année désactivées et filtre de classe normalisé (accents, espaces, ponctuation), sans changement de contrat API.
+- Limite source : le serveur ne donne que des cours hebdomadaires récurrents, sans date de publication, date de validité ni fuseau d’établissement. Les dates affichées sont un calendrier; les cours proviennent du jour récurrent. Aucun statut « planning non publié » n’est inventé.
+- Dernière action : `npm run typecheck` et exports Expo Android/iOS réussis. Prochaine action : revue visuelle et parcours sur appareil dès qu’un émulateur/appareil est accessible; `adb` absent.
+

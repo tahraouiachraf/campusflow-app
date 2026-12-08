@@ -2,7 +2,7 @@ import type { ApiStudent } from '@/api';
 import type { TimetableItem } from '@/types';
 
 function normalizeClassroom(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
 /** The timetable endpoint returns school-wide classes; show only the selected student's classroom. */

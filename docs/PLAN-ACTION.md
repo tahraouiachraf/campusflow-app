@@ -2,7 +2,7 @@
 
 **Emplacement :** `C:\NDev\Projets\reactnative\manahij-app`
 **Technologie :** Expo + React Native + TypeScript  
-**Avancement estimé : 88 %** — parcours natifs branchés sur les API v1, écrans métier séparés, session sécurisée, reçus PDF et alertes locales pour les nouveaux messages pendant l’utilisation ; push en arrière-plan à raccorder au serveur.
+**Avancement estimé : 88 %** — parcours natifs branchés sur les API v1, écrans métier séparés, session sécurisée et alertes locales pour les nouveaux messages pendant l’utilisation ; push en arrière-plan à raccorder au serveur. Le dossier de paiement mobile présente maintenant le suivi par mois et l’historique; les actions et le service de reçus PDF ont été retirés de l’application.
 
 ## Structure du code mobile
 
@@ -19,8 +19,8 @@
 | **Fait** | Projet Expo configuré, identité visuelle Manahij, navigation mobile, écrans Accueil, Élèves, Finances, Rapports financiers et Portail web. |
 | **Fait** | Connexion native à `/api/v1/auth/login`, chargement du profil et des écoles autorisées ; le jeton est conservé dans `expo-secure-store`, vérifié auprès de l’API au redémarrage et supprimé à la déconnexion ou à l’expiration. Le mot de passe n’est jamais enregistré. |
 | **Fait** | Accueil, liste/recherche d’élèves, dossier financier, rapports par période, modes de paiement et annulations avec motif chargés depuis l’API. |
-| **Fait** | Dossier financier d’un élève sur son propre écran : factures, soldes, paiements et motif des paiements annulés. |
-| **Fait** | Reçus PDF récapitulatifs générés depuis les règlements actifs de l’API, enregistrables via l’impression système ou partageables avec le menu natif. Aucun reçu n’est proposé pour un règlement annulé. |
+| **Fait** | Dossier financier par élève : synthèse facturée/réglée/solde, statut global, mensualités en grille de deux colonnes, filtres par état, détail des prestations et historique des règlements, y compris les annulations. Le mois provient uniquement de la période de facture retournée par l’API. |
+| **Fait** | Les exports et le générateur de reçus PDF ont été retirés du parcours mobile conformément au design demandé. Les dépendances `expo-print` et `expo-sharing` restent inutilisées dans les manifestes, en attente de mise à jour possible des fichiers npm. |
 | **Fait** | Notifications locales pour les nouveaux messages détectés pendant que l’application est ouverte, compteur des messages non lus et ouverture directe de la boîte depuis la notification. |
 | **À raccorder** | Notifications push quand l’application est fermée : l’API actuelle ne reçoit pas les jetons des appareils et ne déclenche pas d’envoi. Il faut une route d’enregistrement/révocation des jetons et un service d’envoi côté serveur, plus l’identifiant de projet Expo et sa configuration. |
 | **Fait** | Onglet Vie scolaire avec une page d’accès et des écrans séparés pour l’emploi du temps, les présences, les notes publiées, le transport par mois (selon le rôle) et les messages reçus. Les pages partagent le même en-tête, les mêmes cartes et les mêmes listes. |
@@ -139,3 +139,10 @@ Le projet ne déclare pas de runner unit/integration/E2E ni de lint. Les interac
 | Vérification | ✅ Terminé | TypeScript standard/strict, exports JavaScript Expo Android/iOS et `git diff --check` réussis; captures Light et Dark inspectées sur l’émulateur Android et sauvegardées dans `docs/screenshots/`. |
 
 Le contenu, les API d’authentification, les sessions et le comportement des URL légales restent inchangés. L’aperçu Dark a été rendu avec une surcharge temporaire locale de la prop, puis restaurée; la persistance du choix sombre et les compilations natives Gradle/Xcode restent hors vérification.
+## Timetable — progression au 2026-12-08
+
+- Réalisé : écran planning spécialisé avec calendrier lundi-dimanche, navigation des semaines dans les limites de l’année scolaire, résumé du jour et timeline triée.
+- Réalisé : profil élève réutilisé, matières/enseignants/salles/durées et statuts temporels tirés des lignes API disponibles; skeleton dédié, erreur conservée via le retry existant et EmptyState compact.
+- Vérifié : `npm run typecheck` et exports Expo Android/iOS réussis.
+- À vérifier : contrôle visuel Light/Dark, tailles compactes/tablette et parcours de sélection élève sur appareil Android/iOS. `adb` et Expo Doctor ne sont pas présents dans ce checkout; `git diff --check` est indisponible car Git ne reconnaît pas ce dossier comme worktree.
+- Limite API : les dates du calendrier ne sont pas des dates de cours renvoyées par le serveur; seules les récurrences par jour de semaine sont connues.

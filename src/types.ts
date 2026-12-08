@@ -12,5 +12,22 @@ export type GradeItem = { id: string; score: number | null; comment: string | nu
 export type TransportItem = { enrollment_id: string; student: { name: string; reference: string }; classroom: string | null; monthly_tariff_cents: number | null; route: string | null; stop: string | null; frequency: string | null };
 export type MessageItem = { id: string; subject: string; body: string; sent_at: string; read_at: string | null };
 export type Pagination = { current_page: number; last_page: number; per_page: number; total: number };
-export type StudentFinanceInvoice = { id: string; number: string; status: string; issued_on: string | null; due_on: string | null; total_cents: number; paid_cents: number; discount_cents: number; balance_cents: number; periods: string[]; items: { label: string; quantity: number; unit_cents: number; total_cents: number }[] };
-export type StudentFinance = { academic_year?: { id: string; name: string; starts_on: string; ends_on: string }; summary: { invoiced_cents: number; paid_cents: number; balance_cents: number }; invoices: StudentFinanceInvoice[]; payments: { items: { number: string; paid_on: string; amount_cents: number; method: string; reference?: string | null; cancelled_at?: string | null; cancellation_reason: string | null }[] } };
+export type StudentFinanceInvoice = {
+  id?: string;
+  number: string;
+  status: string;
+  issued_on?: string | null;
+  due_on?: string | null;
+  total_cents: number;
+  paid_cents: number;
+  discount_cents: number;
+  balance_cents: number;
+  periods: string[];
+  items?: { label: string; quantity: number; unit_cents: number; total_cents: number }[];
+};
+export type StudentFinance = {
+  academic_year?: { id: string; name: string; starts_on: string; ends_on: string };
+  summary: { invoiced_cents: number; paid_cents: number; balance_cents: number };
+  invoices: StudentFinanceInvoice[];
+  payments: { items: { number: string; paid_on: string; amount_cents: number; method: string; reference?: string | null; cancelled_at?: string | null; cancellation_reason: string | null }[] };
+};
