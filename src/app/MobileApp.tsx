@@ -204,7 +204,8 @@ function MobileAppShell() {
         if (!alive) return;
         setOnboardingComplete(onboarding === 'true');
         savedUrl = url?.trim() || DEFAULT_SERVER_URL;
-        if (!url?.trim()) await AsyncStorage.setItem(STORAGE_KEYS.serverUrl, savedUrl);
+        if (savedUrl.replace(/\/+$/, '') === 'https://schools.matli.ma') savedUrl = DEFAULT_SERVER_URL;
+        if (savedUrl !== url?.trim()) await AsyncStorage.setItem(STORAGE_KEYS.serverUrl, savedUrl);
         setServerUrl(savedUrl); setUrlDraft(savedUrl);
         if (stored) {
           let session: StoredSession | null = null;
