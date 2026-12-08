@@ -14,7 +14,7 @@ Le screen Menu est la référence graphique unique. Sa mise en œuvre actuelle e
 | Texte secondaire | #64748B | #A4B5CB / #B4C7E0 selon contexte | Menu et palettes |
 | Bordure | #E2EAF5 | #344760 ou #2B3B51 selon composant | Tokens et palettes |
 | Bleu principal | #0753C8 | Accent #60A5FA dans les composants sombres | C.blue, palette de composant |
-| Header | #1688EB → #0753C8 → #0642A8 | Même identité bleue, vague découpée sur #101827 | brandGradient et BrandHeader |
+| Header | #2563EB → #1E40AF | #1E3A5F → #172554 | getHeaderPalette, AppHeader, MenuOverlayHeader et StatusBar transparente |
 | Carte utilisateur | #0869DB → #003DA5 | #1C3457 → #142238 | getMenuAccountPalette |
 | Fond icône active | #EAF2FF | #243B5B | C.navActive et navActiveDark |
 | Échelle typographique | 11, 12, 13, 14, 15, 17, 24, 28 px | Identique, couleurs adaptées | typography.size |

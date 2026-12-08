@@ -75,7 +75,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
             ]}
           /> : null}
           <View style={styles.iconBox}>
-            <CampusIcon name={item.icon} size={responsive.compact ? 21 : responsive.tablet ? 24 : 23} color={active ? C.blue : iconColor} />
+            <CampusIcon name={item.icon} size={responsive.compact ? 21 : responsive.tablet ? 24 : 23} color={active ? (darkMode ? C.navSelectedDark : C.blue) : iconColor} />
             {item.key === 'messages' && unreadMessages > 0 ? <View style={[styles.badge, darkMode && styles.badgeDark]}>
               <Text style={styles.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text>
             </View> : null}
@@ -109,14 +109,14 @@ const styles = StyleSheet.create({
   tab: { position: 'relative', flex: 1, minWidth: 0, minHeight: 58, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 1, overflow: 'visible' },
   activeIndicator: { ...StyleSheet.absoluteFillObject, borderRadius: 16, backgroundColor: C.navActive },
   activeIndicatorDark: { backgroundColor: C.navActiveDark },
-  containerDark: { backgroundColor: '#111C2B', borderColor: '#334155' },
+  containerDark: { backgroundColor: '#101F36', borderColor: '#294363' },
   iconBox: { width: '100%', height: 30, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   label: { width: '100%', color: C.navInactive, fontSize: 10.5, lineHeight: 13, fontWeight: '500', textAlign: 'center', includeFontPadding: false },
-  labelDark: { color: '#AAB8CB' },
+  labelDark: { color: '#B5C5DA' },
   labelActive: { color: C.blue, fontWeight: '600' },
   labelActiveDark: { color: C.navSelectedDark },
   badge: { position: 'absolute', top: -4, right: -5, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, backgroundColor: C.danger, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
-  badgeDark: { borderColor: '#111C2B' },
+  badgeDark: { borderColor: '#101F36' },
   badgeText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900' },
 });
 

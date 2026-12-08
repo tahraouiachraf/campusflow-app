@@ -1,22 +1,22 @@
-import { Platform, StyleSheet } from 'react-native';
+import { Platform } from 'react-native';
 
 export const C = {
-  green: '#0753C8',
-  blue: '#0753C8',
-  blueDark: '#0043B8',
+  green: '#258A62',
+  blue: '#0756E8',
+  blueDark: '#1E40AF',
   navActive: '#EAF2FF',
-  navActiveDark: '#243B5B',
-  navSelectedDark: '#6FAAFF',
-  navInactive: '#465775',
-  navDarkIcon: '#B7C7DD',
-  navBorder: '#E7EDF7',
-  dark: '#0F2342',
+  navActiveDark: '#17345C',
+  navSelectedDark: '#38BDF8',
+  navInactive: '#526783',
+  navDarkIcon: '#C1D0E5',
+  navBorder: '#E2E8F0',
+  dark: '#102043',
   text: '#25364E',
   muted: '#64748B',
-  border: '#E2EAF5',
-  canvas: '#F3F7FC',
+  border: '#E2E8F0',
+  canvas: '#F8FAFD',
   white: '#FFFFFF',
-  softGreen: '#EAF2FF',
+  softGreen: '#E6F5EE',
   danger: '#DC2626',
 };
 
@@ -62,8 +62,8 @@ export function responsiveIconSize(base: number, width: number) {
   return Math.max(14, Math.round(base * iconScale));
 }
 
-export const brandGradient = ['#1688EB', '#0753C8', '#0642A8'] as const;
-export const brandGradientLight = ['#EAF4FF', '#D7E9FF'] as const;
+export const brandGradient = ['#1688EB', '#0756E8', '#1E40AF'] as const;
+export const brandGradientLight = ['#FFFFFF', '#F0F6FF', '#DFEBFF'] as const;
 
 // One native sans-serif family across screens; sizes below define the shared type scale.
 export const typography = {
@@ -75,7 +75,7 @@ export const typography = {
 
 export const tones: Record<string, { bg: string; fg: string }> = {
   green: { bg: '#E6F5EE', fg: '#258A62' },
-  blue: { bg: '#E7F1FD', fg: '#0753C8' },
+  blue: { bg: '#EAF2FF', fg: '#0756E8' },
   amber: { bg: '#FFF4D8', fg: '#BC8B22' },
   violet: { bg: '#EEF3FA', fg: '#526783' },
 };

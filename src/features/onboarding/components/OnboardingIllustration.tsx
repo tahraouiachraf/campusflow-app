@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Image, useWindowDimensions, View } from 'react-native';
+import { Animated, useWindowDimensions, View } from 'react-native';
 import { t, useLanguage } from '@/i18n';
 import type { OnboardingPalette } from '@/theme';
 import type { OnboardingStyles } from '../styles/onboarding.styles';

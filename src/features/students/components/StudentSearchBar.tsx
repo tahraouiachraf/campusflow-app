@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { TextInput, TouchableOpacity, View } from 'react-native';
 import { CampusIcon } from '@/components/CampusIcon';
-import { Text, t, useLanguage } from '@/i18n';
+import { t, useLanguage } from '@/i18n';
 import type { StudentsStyles } from './students.styles';
 
 export function StudentSearchBar({ value, onChange, styles, darkMode }: { value: string; onChange: (value: string) => void; styles: StudentsStyles; darkMode: boolean }) {

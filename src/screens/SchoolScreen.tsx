@@ -1,1 +1,0 @@
-export * from '../features/school/screens/SchoolScreen';

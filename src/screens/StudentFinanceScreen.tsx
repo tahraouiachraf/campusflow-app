@@ -1,1 +1,0 @@
-export * from '../features/finance/screens/StudentFinanceScreen';
