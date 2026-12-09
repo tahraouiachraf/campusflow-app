@@ -76,6 +76,7 @@ type Props = {
     openPayments: () => void;
     openMessages: () => void;
     openSchoolPage: (page: SchoolPage) => void;
+    isStudentAccount?: boolean;
 };
 
 /* =========================================================
@@ -246,6 +247,7 @@ export function HomeScreen({
     openPayments,
     openMessages,
     openSchoolPage,
+    isStudentAccount = false,
 }: Props) {
     const language = useLanguage();
     const { width } = useWindowDimensions();
@@ -278,13 +280,13 @@ export function HomeScreen({
             background: '#E8F8EF',
             action: () => openSchoolPage('attendance'),
         },
-        {
+        ...(!isStudentAccount ? [{
             label: 'Mes enfants',
-            icon: 'children',
+            icon: 'children' as const,
             tint: '#536F99',
             background: '#EDF3FA',
             action: openStudents,
-        },
+        } as Shortcut] : []),
         {
             label: 'Paiements',
             icon: 'payments',
@@ -348,7 +350,7 @@ export function HomeScreen({
 
     return (
         <>
-            <View style={{ marginTop: 16, marginBottom: 14 }}>
+            {!isStudentAccount ? <View style={{ marginTop: 16, marginBottom: 14 }}>
                 {studentsResolved && !studentError && studentTotal === 0 ? <EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /> : <SchoolProfileCard
                     student={selectedStudent}
                     students={students}
@@ -360,13 +362,13 @@ export function HomeScreen({
                     onSelect={onStudentSelect}
                     onViewAll={openStudents}
                 />}
-            </View>
+            </View> : null}
 
             {/* ============================================
                 QUICK ACCESS HEADER
             ============================================ */}
 
-            <View style={styles.homeSectionHeader}>
+            <View style={[styles.homeSectionHeader, { marginTop: 14 }]}> 
                 <View style={styles.homeSectionHeading}>
                     <LinearGradient
                         colors={brandGradient}

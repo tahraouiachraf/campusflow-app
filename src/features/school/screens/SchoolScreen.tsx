@@ -26,14 +26,14 @@ type Props = {
   unreadMessagesCount: number; messageCanLoadMore: boolean; messagesMoreLoading: boolean; loadMoreMessages: () => void;
   attendance: AttendanceItem[]; grades: GradeItem[]; transport: TransportItem[]; selectedStudent: ApiStudent | null;
   canViewTransport: boolean; month: string; onMonthChange: (month: string) => void; yearName: string; yearStartsOn: string; yearEndsOn: string; schoolName?: string;
-  darkMode?: boolean; messagesError?: string; messagesRefreshing?: boolean; refreshMessages?: () => void; retryMessages?: () => void;
+  darkMode?: boolean; isStudentAccount?: boolean; messagesError?: string; messagesRefreshing?: boolean; refreshMessages?: () => void; retryMessages?: () => void;
   messagesFilter?: 'all' | 'unread'; changeMessagesFilter?: (filter: 'all' | 'unread') => void; onRetry?: () => void;
 };
 
 export function SchoolScreen(props: Props) {
   const { page, loading, hasError = false, setPage, openStudents, students, studentTotal, studentsLoading, onStudentSelect,
     timetable, messages, unreadMessagesCount, messageCanLoadMore, messagesMoreLoading, loadMoreMessages, attendance, grades,
-    transport, selectedStudent, canViewTransport, month, onMonthChange, yearName, yearStartsOn, yearEndsOn, schoolName = '', darkMode = false, studentsResolved = true, studentsError = false,
+    transport, selectedStudent, canViewTransport, month, onMonthChange, yearName, yearStartsOn, yearEndsOn, schoolName = '', darkMode = false, isStudentAccount = false, studentsResolved = true, studentsError = false,
     messagesError, messagesRefreshing = false, refreshMessages = () => undefined, retryMessages = () => undefined,
     messagesFilter = 'all', changeMessagesFilter = () => undefined, onRetry = () => undefined } = props;
   const language = useLanguage();
@@ -53,19 +53,19 @@ export function SchoolScreen(props: Props) {
 
   return <View style={s.screen}>
     {page === 'home' ? <View style={s.pageHeading}>
-      <View style={s.headingCopy}><Text style={s.title}>{pageName}</Text><Text style={s.subtitle}>{t(language, 'Retrouvez ici le suivi scolaire de vos enfants.')}</Text></View>
+      <View style={s.headingCopy}><Text style={s.title}>{pageName}</Text><Text style={s.subtitle}>{t(language, isStudentAccount ? 'Suivez votre parcours scolaire.' : 'Retrouvez ici le suivi scolaire de vos enfants.')}</Text></View>
       <View style={s.headingIcon}><CampusIcon name="schoolLife" size={24} color={palette.accent} /></View>
     </View> : null}
 
     {page === 'home' ? <>
-      {studentsResolved && !studentsError && studentTotal === 0 ? <View style={s.surfaceCard}><EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /></View> : <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={studentsError} onSelect={onStudentSelect} onViewAll={openStudents} />}
+      {!isStudentAccount ? (studentsResolved && !studentsError && studentTotal === 0 ? <View style={s.surfaceCard}><EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /></View> : <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={studentsError} onSelect={onStudentSelect} onViewAll={openStudents} />) : null}
       <SectionTitle title="Services scolaires" subtitle="Accédez aux informations essentielles" s={s} />
       <SchoolServicesGrid items={services} styles={s} darkMode={darkMode} />
       {hasError ? <RetryCard message={props.errorMessage ?? t(language, 'Impossible de charger les données scolaires.')} onRetry={onRetry} s={s} /> : null}
       {selectedStudent ? <SchoolHighlights student={selectedStudent} timetable={studentTimetable} attendance={attendance} loading={loading} hasError={hasError} setPage={setPage} darkMode={darkMode} s={s} /> : null}
     </> : null}
 
-    {page === 'timetable' ? <TimetableScreen items={studentTimetable} student={selectedStudent} students={students} studentTotal={studentTotal} studentsReady={studentsResolved} studentLoadError={studentsError} canLoadMoreStudents={props.canLoadMoreStudents} loadingMoreStudents={props.studentsMoreLoading} onLoadMoreStudents={props.loadMoreStudents} onStudentSelect={onStudentSelect} yearStartsOn={yearStartsOn} yearEndsOn={yearEndsOn} loading={loading} error={hasError} errorMessage={props.errorMessage} onRetry={onRetry} darkMode={darkMode} /> : null}
+    {page === 'timetable' ? <TimetableScreen items={studentTimetable} isStudentAccount={isStudentAccount} student={selectedStudent} students={students} studentTotal={studentTotal} studentsReady={studentsResolved} studentLoadError={studentsError} canLoadMoreStudents={props.canLoadMoreStudents} loadingMoreStudents={props.studentsMoreLoading} onLoadMoreStudents={props.loadMoreStudents} onStudentSelect={onStudentSelect} yearStartsOn={yearStartsOn} yearEndsOn={yearEndsOn} loading={loading} error={hasError} errorMessage={props.errorMessage} onRetry={onRetry} darkMode={darkMode} /> : null}
     {page === 'attendance' && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={studentsError} onSelect={onStudentSelect} onViewAll={openStudents} /> : null}
     {page === 'attendance' ? <AttendanceView student={selectedStudent} items={attendance} month={month} yearStartsOn={yearStartsOn} yearEndsOn={yearEndsOn} onMonthChange={onMonthChange} loading={loading} error={hasError} onRetry={onRetry} studentLoading={!studentsResolved && !studentsError || studentsResolved && studentTotal > 0 && !selectedStudent} studentError={studentsError} s={s} darkMode={darkMode} /> : null}
     {page === 'learning' && MOBILE_FEATURES.grades && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={studentsError} onSelect={onStudentSelect} onViewAll={openStudents} /> : null}

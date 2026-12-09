@@ -58,7 +58,7 @@ export function MenuOverlayHeader({ onClose, darkMode = false }: { onClose: () =
     <LinearGradient pointerEvents="none" colors={[...palette.gradient]} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
     <AnimatedHeaderBackground darkMode={darkMode} variant="header" visible animated intensity={0.65} />
     <View style={s.menuOverlayActions}>
-      <Text style={[s.menuOverlayTitle, { color: palette.text, fontSize: responsiveFontSize(22, responsive.width) }]}>{t(language, 'Menu')}</Text>
+      <Text style={[s.menuOverlayTitle, { color: palette.text, fontSize: responsiveFontSize(26, responsive.width) }]}>{t(language, 'Menu')}</Text>
       <MenuToggleButton open onPress={onClose} compact={responsive.compact} darkMode={darkMode} iconColor={palette.icon} />
     </View>
   </View>;
@@ -71,7 +71,6 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, d
   const palette = getHeaderPalette(darkMode);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const badgeScale = useRef(new Animated.Value(0)).current;
-  const initials = userName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]?.toLocaleUpperCase() ?? '').join('');
   const avatarSize = responsive.compact ? 42 : responsive.tablet ? 48 : 46;
 
   useEffect(() => setAvatarFailed(false), [avatarUrl]);
@@ -91,7 +90,7 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, d
     <AnimatedHeaderBackground darkMode={darkMode} variant="header" visible animated intensity={0.8} />
     <View style={[s.appTopRow, { gap: responsive.compact ? 8 : 10 }]}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Ouvrir mon profil')} onPress={onProfile} activeOpacity={0.78} style={[s.avatar, { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, borderColor: palette.avatarBorder, backgroundColor: palette.avatarSurface }]}>
-        {avatarUrl && !avatarFailed ? <Image source={{ uri: avatarUrl }} onError={() => setAvatarFailed(true)} style={{ width: '100%', height: '100%', borderRadius: avatarSize / 2 }} resizeMode="cover" /> : initials ? <Text style={[s.avatarInitials, { color: palette.avatarText, fontSize: responsive.compact ? 14 : 16 }]}>{initials}</Text> : <CampusIcon name="profile" size={23} color={palette.icon} />}
+        {avatarUrl && !avatarFailed ? <Image source={{ uri: avatarUrl }} onError={() => setAvatarFailed(true)} style={{ width: '100%', height: '100%', borderRadius: avatarSize / 2 }} resizeMode="cover" /> : <CampusIcon name="profile" size={23} color={palette.icon} />}
       </TouchableOpacity>
       <View style={s.userCopy}>
         <Text numberOfLines={1} ellipsizeMode="tail" style={[s.userName, { color: palette.text, fontSize: responsiveFontSize(19, responsive.width) }]}>{userName || t(language, 'Mon profil')}</Text>
@@ -135,7 +134,6 @@ const s = StyleSheet.create({
   menuOverlayTitle: { fontWeight: '800', letterSpacing: -0.35 },
   appTopRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 1 },
   avatar: { width: 46, height: 46, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  avatarInitials: { fontWeight: '800', letterSpacing: -0.3 },
   userCopy: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 2 },
   userName: { fontWeight: '700', letterSpacing: -0.4 },
   welcome: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
