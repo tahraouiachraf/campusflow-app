@@ -17,8 +17,8 @@ const items: { key: Destination; label: string; icon: 'home' | 'children' | 'sch
     { key: 'profile', label: 'Mon profil', icon: 'profile', tint: '#375889', background: '#EDF3FA' },
 ];
 
-export function MenuScreen({ name, schoolName, avatarUrl, activeDestination, unreadCount, darkMode, onToggleDarkMode, language, changeLanguage, close, navigate, logout }: {
-    name: string; schoolName: string; avatarUrl?: string | null; activeDestination: Destination; unreadCount: number; darkMode: boolean; onToggleDarkMode: (enabled: boolean) => void; language: Language; changeLanguage: (language: Language) => void;
+export function MenuScreen({ name, schoolName, avatarUrl, activeDestination, unreadCount, darkMode, onToggleDarkMode, language, changeLanguage, close, navigate, logout, isStudentAccount = false }: {
+    name: string; schoolName: string; avatarUrl?: string | null; activeDestination: Destination; unreadCount: number; darkMode: boolean; onToggleDarkMode: (enabled: boolean) => void; language: Language; changeLanguage: (language: Language) => void; isStudentAccount?: boolean;
     close: () => void; navigate: (destination: Destination) => void; logout: () => void;
 }) {
     const [languageExpanded, setLanguageExpanded] = useState(false);
@@ -26,10 +26,9 @@ export function MenuScreen({ name, schoolName, avatarUrl, activeDestination, unr
     return <View style={[s.root, darkMode && s.darkRoot]}>
         <MenuOverlayHeader darkMode={darkMode} onClose={close} />
         <ScrollView contentContainerStyle={[s.scroll, { paddingHorizontal: responsive.pageGutter, paddingTop: responsive.compact ? 18 : 25 }]} showsVerticalScrollIndicator={false}>
-            <Text style={[s.pageIntro, darkMode && s.darkMuted]}>{t(language, 'Accédez rapidement à votre espace CampusFlow.')}</Text>
             <UserProfileCard name={name} schoolName={schoolName} avatarUrl={avatarUrl} darkMode={darkMode} onPress={() => navigate('profile')} />
             <Text style={[s.sectionTitle, darkMode && s.darkText]}>{t(language, 'Navigation')}</Text>
-            <View style={[s.linkList, darkMode && s.darkCard]}>{items.map(item => <TouchableOpacity key={item.key} accessibilityRole="button" accessibilityState={{ selected: activeDestination === item.key }} onPress={() => navigate(item.key)} style={[s.linkRow, darkMode && s.darkLinkRow]}>
+            <View style={[s.linkList, darkMode && s.darkCard]}>{items.filter(item => !(isStudentAccount && item.key === 'students')).map(item => <TouchableOpacity key={item.key} accessibilityRole="button" accessibilityState={{ selected: activeDestination === item.key }} onPress={() => navigate(item.key)} style={[s.linkRow, darkMode && s.darkLinkRow]}>
                 <View style={[s.linkIcon, { backgroundColor: resolveIconBackground(item.background) }]}><CampusIcon name={item.icon} size={21} color={item.tint}/></View><Text style={[s.linkLabel, darkMode && s.darkText]}>{t(language, item.label)}</Text>
                 {item.key === 'messages' && unreadCount > 0 ? <View style={s.badge}><Text style={s.badgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text></View> : null}<CampusIcon name="chevron" size={20} color="#8A98AB"/>
             </TouchableOpacity>)}</View>
@@ -51,7 +50,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, activeDestination, unr
               </View>
             </View>
             <TouchableOpacity accessibilityRole="button" onPress={logout} style={[s.logout, darkMode && s.darkCard]}><CampusIcon name="logout" size={20} color="#C44955"/><Text style={s.logoutText}>{t(language, 'Se déconnecter')}</Text></TouchableOpacity>
-            <Text style={s.footer}>CampusFlow · Espace famille</Text>
+            <Text style={s.footer}>CampusFlow · {t(language, isStudentAccount ? 'Espace élève' : 'Espace famille')}</Text>
         </ScrollView>
     </View>;
 }

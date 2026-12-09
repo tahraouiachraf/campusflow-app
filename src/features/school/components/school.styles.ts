@@ -5,7 +5,7 @@ export function createSchoolStyles(p: SchoolPalette) {
   return StyleSheet.create({
     screen: { gap: 18, paddingBottom: 18 },
     highlightGroup: { gap: 9 },
-    pageHeading: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
+    pageHeading: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12, marginBottom: 2 },
     headingCopy: { flex: 1, minWidth: 0 },
     title: { color: p.title, fontSize: 23, lineHeight: 29, fontWeight: '800' },
     subtitle: { color: p.muted, fontSize: 12, lineHeight: 18, marginTop: 3 },

@@ -17,16 +17,18 @@ const items: { key: BottomTab; label: string; icon: CampusIconName }[] = [
   { key: 'profile', label: 'Profil', icon: 'profile' },
 ];
 
-export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, darkMode = false }: {
+export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, darkMode = false, showStudentsTab = true }: {
   activeTab: BottomTab;
   onTabPress: (tab: BottomTab) => void;
   unreadMessages?: number;
   darkMode?: boolean;
+  showStudentsTab?: boolean;
 }) {
   const language = useLanguage();
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const iconColor = darkMode ? C.navDarkIcon : C.navInactive;
+  const visibleItems = showStudentsTab ? items : items.filter(item => item.key !== 'students');
   const indicatorProgress = useRef(new Animated.Value(1)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
@@ -54,7 +56,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
 
   return <View style={[styles.container, darkMode && styles.containerDark, { paddingBottom: insets.bottom > 0 ? insets.bottom : 6 }]}>
     <View style={styles.row}>
-      {items.map(item => {
+      {visibleItems.map(item => {
         const active = activeTab === item.key;
         return <TouchableOpacity
           key={item.key}

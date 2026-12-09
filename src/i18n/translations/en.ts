@@ -1,6 +1,12 @@
 export const en: Record<string, string> = {
   'ESPACE DE GESTION':'MANAGEMENT SPACE',
   'Espace famille':'Family space',
+  'Espace élève':'Student space',
+  'Suivez votre parcours scolaire.':'Follow your school journey here.',
+  'Aucun cours disponible':'No classes available',
+  'Votre emploi du temps apparaîtra ici dès sa publication.':'Your timetable will appear here once it is published.',
+  'Dossier de paiement indisponible':'Payment record unavailable',
+  'Le dossier financier de cet élève n’est pas disponible pour le moment.':'This student’s payment record is not available right now.',
   'Votre établissement':'Your school',
   'Dossier financier':'Payment record',
   'Situation financière de l’élève':'Student payment overview',

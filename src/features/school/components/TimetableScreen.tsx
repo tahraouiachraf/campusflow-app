@@ -11,10 +11,10 @@ import { getSchoolPalette } from '@/theme';
 import { initials } from '@/utils';
 import { dateKey, durationMinutes, formatDuration, formatSelectedDate, formatWeekRange, intervalMinutes, isoWeekday, mondayOf, parseLocalDate, shortWeekday, timeLabel, timeMinutes } from './timetable.utils';
 
-type Props = { items: TimetableItem[]; student: ApiStudent | null; students: ApiStudent[]; studentTotal: number; studentsReady: boolean; studentLoadError: boolean; canLoadMoreStudents?: boolean; loadingMoreStudents?: boolean; onLoadMoreStudents?: () => void; onStudentSelect: (student: ApiStudent) => void; yearStartsOn: string; yearEndsOn: string; loading: boolean; error: boolean; errorMessage?: string; onRetry: () => void; darkMode: boolean };
+type Props = { items: TimetableItem[]; isStudentAccount?: boolean; student: ApiStudent | null; students: ApiStudent[]; studentTotal: number; studentsReady: boolean; studentLoadError: boolean; canLoadMoreStudents?: boolean; loadingMoreStudents?: boolean; onLoadMoreStudents?: () => void; onStudentSelect: (student: ApiStudent) => void; yearStartsOn: string; yearEndsOn: string; loading: boolean; error: boolean; errorMessage?: string; onRetry: () => void; darkMode: boolean };
 type CourseMarker = 'current' | 'next' | 'ended' | null;
 
-export function TimetableScreen({ items, student, students, studentTotal, studentsReady, studentLoadError, canLoadMoreStudents = false, loadingMoreStudents = false, onLoadMoreStudents, onStudentSelect, yearStartsOn, yearEndsOn, loading, error, errorMessage, onRetry, darkMode }: Props) {
+export function TimetableScreen({ items, isStudentAccount = false, student, students, studentTotal, studentsReady, studentLoadError, canLoadMoreStudents = false, loadingMoreStudents = false, onLoadMoreStudents, onStudentSelect, yearStartsOn, yearEndsOn, loading, error, errorMessage, onRetry, darkMode }: Props) {
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -123,13 +123,14 @@ export function TimetableScreen({ items, student, students, studentTotal, studen
     </ScrollView>
 
     <View style={s.summary}>
-      <View style={s.summaryDate}><Text style={s.summaryTitle} numberOfLines={2}>{formatFullDate(selectedDate)}</Text><Text style={s.summarySubtitle}>{!studentsReady ? t(language, 'Chargement des profils scolaires') : studentLoadError ? t(language, 'Profils scolaires indisponibles') : studentTotal === 0 ? t(language, 'Aucun enfant associé') : dayItems.length ? `${dayItems.length} ${language === 'en' ? t(language, dayItems.length === 1 ? 'Cours' : 'cours') : t(language, 'cours')}${dayMinutes > 0 ? ` · ${formatDuration(dayMinutes, language)}` : ''}` : t(language, 'Aucun cours ce jour-là.')}</Text></View>
+      <View style={s.summaryDate}><Text style={s.summaryTitle} numberOfLines={2}>{formatFullDate(selectedDate)}</Text><Text style={s.summarySubtitle}>{!studentsReady ? t(language, 'Chargement des profils scolaires') : studentLoadError ? t(language, 'Profils scolaires indisponibles') : studentTotal === 0 ? t(language, isStudentAccount ? 'Aucun cours disponible' : 'Aucun enfant associé') : dayItems.length ? `${dayItems.length} ${language === 'en' ? t(language, dayItems.length === 1 ? 'Cours' : 'cours') : t(language, 'cours')}${dayMinutes > 0 ? ` · ${formatDuration(dayMinutes, language)}` : ''}` : t(language, 'Aucun cours ce jour-là.')}</Text></View>
       {selectedKey === todaysKey ? <View style={s.todayMarker}><View style={s.todayMarkerDot} /><Text style={s.todayMarkerText}>{t(language, 'Aujourd’hui')}</Text></View> : null}
     </View>
 
     {(loading || !studentsReady && !studentLoadError) && !error && !items.length ? <View style={s.skeleton}><SkeletonBlock width="100%" height={37} radius={12} /><SkeletonRows count={3} variant="course" /></View> : null}
     {error && !(studentLoadError && !studentTotal) ? <View style={s.errorCard}><View style={s.errorIcon}><CampusIcon name="calendar" size={19} color={palette.danger} /></View><View style={s.errorCopy}><Text style={s.errorTitle}>{t(language, 'Impossible de charger l’emploi du temps.')}</Text><Text style={s.errorText}>{errorMessage || t(language, 'Vérifiez votre connexion et réessayez.')}</Text></View><TouchableOpacity accessibilityRole="button" onPress={onRetry} style={s.retryButton}><Text style={s.retryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity></View> : null}
-    {studentsReady && !studentLoadError && studentTotal === 0 ? <EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /> : null}
+    {studentsReady && !studentLoadError && studentTotal === 0 && !isStudentAccount ? <EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /> : null}
+    {studentsReady && !studentLoadError && studentTotal === 0 && isStudentAccount && !loading && !error && !items.length ? <EmptyState icon="calendar" title="Aucun cours disponible" description={t(language, 'Votre emploi du temps apparaîtra ici dès sa publication.')} /> : null}
     {!error && !loading && items.length > 0 ? <Text style={s.recurringNote}>{t(language, 'Ce planning présente les créneaux hebdomadaires récurrents transmis par l’établissement.')}</Text> : null}
     {!error && !loading && studentsReady && studentTotal > 0 && student && !dayItems.length ? <TimetableEmptyState title={t(language, items.length ? 'Aucun cours prévu ce jour-là.' : 'Aucun créneau reçu')} description={t(language, items.length ? 'Aucun cours n’est prévu pour le jour sélectionné dans les créneaux publiés.' : 'Aucun créneau récurrent n’a été retourné pour la classe de cet élève.')} palette={palette} styles={s} reduceMotion={reduceMotion} /> : null}
 

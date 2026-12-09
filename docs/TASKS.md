@@ -443,3 +443,20 @@
 - Limite source : le serveur ne donne que des cours hebdomadaires récurrents, sans date de publication, date de validité ni fuseau d’établissement. Les dates affichées sont un calendrier; les cours proviennent du jour récurrent. Aucun statut « planning non publié » n’est inventé.
 - Dernière action : `npm run typecheck` et exports Expo Android/iOS réussis. Prochaine action : revue visuelle et parcours sur appareil dès qu’un émulateur/appareil est accessible; `adb` absent.
 
+
+## Correction de l’espace élève — 2026-12-09
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Point restant |
+|---|---|---|---|---|---|---|---|
+| STU-02 | Empêcher l’accès à « Mes enfants » depuis un compte élève et remplacer les initiales de l’avatar du header par l’icône de profil en l’absence de photo | Haute | 🧪 En cours de test | Accueil, Mes enfants, header global | `src/app/MobileApp.tsx`, `src/components/AppHeader.tsx` | `npx tsc --noEmit` exécuté sans erreur visible | Vérification visuelle après rechargement Expo Go non effectuée dans cette session. |
+
+
+
+## Espacement des sections élève — 2026-12-09
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Point restant |
+|---|---|---:|---|---|---|---|---|
+| UI-SPACING-01 | Ajouter une respiration au-dessus de « Accès rapides » et du titre « Vie scolaire » pour les comptes élèves | Basse | 🧪 En cours de vérification | Accueil, Vie scolaire | `src/features/home/screens/HomeScreen.tsx`, `src/features/school/components/school.styles.ts`, `docs/TASKS.md` | TypeScript à exécuter | Capture visuelle sur appareil à confirmer. |
+
+- Réalisé : marge supérieure de 14 dp avant la section Accès rapides et de 12 dp avant l’en-tête Vie scolaire. Les cartes, le contenu et la navigation restent inchangés.
+
