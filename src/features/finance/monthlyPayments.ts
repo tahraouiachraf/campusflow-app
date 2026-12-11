@@ -1,6 +1,6 @@
 import type { StudentFinance, StudentFinanceInvoice } from '@/types';
 
-export type MonthlyPaymentStatus = 'paid' | 'partial' | 'unpaid' | 'upcoming' | 'noInvoice';
+export type MonthlyPaymentStatus = 'paid' | 'partial' | 'unpaid' | 'upcoming' | 'unavailable' | 'overdue' | 'noInvoice';
 export type FinanceFilter = 'all' | 'paid' | 'due';
 export type MonthlyPayment = {
   key: string;
@@ -47,21 +47,25 @@ function totals(invoices: StudentFinanceInvoice[]) {
   }), { totalCents: 0, paidCents: 0, balanceCents: 0 });
 }
 
-function statusForMonth(key: string, invoices: StudentFinanceInvoice[], now: Date): MonthlyPaymentStatus {
-  if (!invoices.length) return key > monthKey(now.getFullYear(), now.getMonth()) ? 'upcoming' : 'noInvoice';
+function isIsoDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function statusForMonth(_key: string, invoices: StudentFinanceInvoice[], now: Date): MonthlyPaymentStatus {
+  if (!invoices.length) return 'noInvoice';
+  if (invoices.some(invoice => !Number.isFinite(invoice.total_cents) || !Number.isFinite(invoice.paid_cents) || !Number.isFinite(invoice.balance_cents))) return 'unavailable';
   const amount = totals(invoices);
   if (amount.totalCents <= 0) return 'noInvoice';
   if (amount.balanceCents <= 0) return 'paid';
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+  const dueDates = invoices.map(invoice => invoice.due_on).filter((date): date is string => Boolean(date && isIsoDate(date)));
+  if (dueDates.some(date => date < today)) return 'overdue';
   if (amount.paidCents > 0) return 'partial';
-
-  const currentKey = monthKey(now.getFullYear(), now.getMonth());
-  if (key > currentKey) return 'upcoming';
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const isDue = key < currentKey || invoices.some(invoice => Boolean(invoice.due_on && invoice.due_on <= today));
-  if (!isDue) return 'upcoming';
+  if (dueDates.length === invoices.length && dueDates.every(date => date > today)) return 'upcoming';
   return 'unpaid';
 }
-
 export function buildMonthlyPayments(finance: StudentFinance, yearName: string, language: 'fr' | 'en', now = new Date()) {
   const startYear = schoolYearStart(yearName, now.getFullYear());
   const schoolYearMonthKeys = new Set(Array.from({ length: 10 }, (_, index) => {
@@ -74,28 +78,26 @@ export function buildMonthlyPayments(finance: StudentFinance, yearName: string, 
   for (const invoice of finance.invoices) {
     if (invoice.status !== 'issued') continue;
     const periods = [...new Set(invoice.periods ?? [])];
-    const monthlyPeriod = periods.length === 1 && /^\d{4}-\d{2}$/.test(periods[0]) ? periods[0] : null;
+    const monthlyPeriod = periods.length === 1 && /^\d{4}-(0[1-9]|1[0-2])$/.test(periods[0]) ? periods[0] : null;
     if (monthlyPeriod && schoolYearMonthKeys.has(monthlyPeriod)) {
       monthInvoices.set(monthlyPeriod, [...(monthInvoices.get(monthlyPeriod) ?? []), invoice]);
     } else {
-      const hasOnlyMonthlyPeriods = periods.length > 1 && periods.every(period => /^\d{4}-\d{2}$/.test(period));
+      const hasOnlyMonthlyPeriods = periods.length > 1 && periods.every(period => /^\d{4}-(0[1-9]|1[0-2])$/.test(period));
       const groupKey = periods.includes('annual') ? 'annual' : monthlyPeriod ? 'outside' : hasOnlyMonthlyPeriods ? 'multiple' : 'unassigned';
       otherInvoices.set(groupKey, [...(otherInvoices.get(groupKey) ?? []), invoice]);
     }
   }
 
-  const months = Array.from({ length: 10 }, (_, index) => {
-    const date = new Date(startYear, 8 + index, 1);
-    const key = monthKey(date.getFullYear(), date.getMonth());
-    const invoices = monthInvoices.get(key) ?? [];
+  const months = [...monthInvoices.entries()].map(([key, invoices]) => {
+    const [year, month] = key.split('-').map(Number);
     return {
       key,
-      label: monthLabel(date.getFullYear(), date.getMonth(), language),
+      label: monthLabel(year, month - 1, language),
       status: statusForMonth(key, invoices, now),
       ...totals(invoices),
       invoices,
     } satisfies MonthlyPayment;
-  });
+  }).sort((a, b) => a.key.localeCompare(b.key));
 
   const nonMonthly: NonMonthlyPaymentGroup[] = [...otherInvoices.entries()].map(([key, invoices]) => ({
     key,
@@ -115,7 +117,7 @@ export function buildMonthlyPayments(finance: StudentFinance, yearName: string, 
 
 export function filterMonthlyPayments(months: MonthlyPayment[], filter: FinanceFilter) {
   if (filter === 'paid') return months.filter(month => month.status === 'paid');
-  if (filter === 'due') return months.filter(month => month.status === 'unpaid' || month.status === 'partial');
+  if (filter === 'due') return months.filter(month => ['unpaid', 'partial', 'upcoming', 'overdue'].includes(month.status) && month.balanceCents > 0);
   return months;
 }
 
@@ -123,7 +125,7 @@ export function getMonthlyFilterCounts(months: MonthlyPayment[]) {
   return {
     all: months.length,
     paid: months.filter(month => month.status === 'paid').length,
-    due: months.filter(month => month.status === 'unpaid' || month.status === 'partial').length,
+    due: months.filter(month => ['unpaid', 'partial', 'upcoming'].includes(month.status) && month.balanceCents > 0).length,
   };
 }
 

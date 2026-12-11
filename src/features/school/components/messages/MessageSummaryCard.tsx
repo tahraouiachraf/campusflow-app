@@ -25,6 +25,6 @@ export function MessageSummaryCard({ unreadCount, styles, accent }: { unreadCoun
       <Text style={styles.summaryTitle}>{unreadCount ? t(language, 'Messages non lus') : t(language, 'Vous êtes à jour')}</Text>
       <Text style={styles.summaryMeta}>{unreadCount} {t(language, unreadCount === 1 ? 'message non lu' : 'messages non lus')}</Text>
     </Animated.View>
-    <Text style={styles.count}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+    <Text numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={`${unreadCount} ${t(language, unreadCount === 1 ? 'message non lu' : 'messages non lus')}`} style={styles.count}>{unreadCount}</Text>
   </Animated.View>;
 }

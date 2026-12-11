@@ -262,3 +262,54 @@ Le champ identifiant accepte e-mail, nom d’utilisateur ou identifiant scolaire
 Le tableau de bord réutilise les sections, cartes, badges, listes et skeletons partagés. La grille d’accès rapide passe à une colonne sur les très petits écrans, deux sur téléphone et trois sur tablette. Les blocs financiers et d’assiduité dépendent du profil élève sélectionné; les messages restent visibles indépendamment. L’aperçu hebdomadaire affiche les jours récurrents et les heures localisées, sans les présenter comme des cours du jour.
 
 Les chargements de l’emploi du temps, des messages, de l’assiduité et des finances sont indépendants. En actualisation, les données existantes restent visibles; une erreur est affichée dans sa carte avec une action Réessayer ciblée. Une erreur sans données montre son état propre au lieu d’un montant nul ou d’une liste vide ambiguë. Les indicateurs d’assiduité distinguent les absences justifiées et non justifiées avec les tons sémantiques partagés.
+
+### Source globale Light/Dark — correctif Phase 06
+
+`MobileApp` est la source de vérité React du thème (`darkMode`). Il restaure la préférence locale `STORAGE_KEYS.darkMode`; en son absence il suit Appearance. Tout choix explicite est persisté et prioritaire sur le système. Le Login et l’onboarding reçoivent ce même booléen comme prop obligatoire; aucun écran ne choisit un thème Light par défaut. Le StatusBar pendant la restauration suit aussi le thème courant. Les styles partagés historiques consultent le cache dérivé de thème de `theme.ts`; ce cache n’est pas une seconde préférence.
+
+## Phase 08 — application des composants scolaires
+
+- Les sous-pages planning/assiduité réutilisent la carte `SchoolProfileCard`; le parent conserve le sélecteur global, l’élève utilise sa variante propre.
+- Sélecteur jour et calendrier mensuel conservent les couleurs sémantiques du `SchoolPalette`; les événements ont libellé et icône en complément de la couleur.
+- Filtres, mois, indicateurs et BottomSheet utilisent les surfaces/bordures/couleurs existantes en Light/Dark; aucun thème parallèle créé.
+- Les états de chargement, vide et erreur sont séparés par service; seuls les contenus en chargement montrent des Skeletons.
+
+## Consolidation Phase 08.1 — états et interactions scolaires
+
+- Pendant une actualisation, conserver le contenu existant de la même portée et présenter l’erreur/reprise dans le bloc concerné.
+- Réserver le skeleton au chargement initial sans données; après une réponse valide vide, utiliser un état vide dédié.
+- Le détail d’un cours s’affiche dans un BottomSheet scrollable, avec retour Android, Safe Area, fermeture au changement de profil scolaire et respect de la réduction des animations.
+- Les commandes de sélection et reprise respectent une zone tactile minimale de 44 dp; les palettes et composants partagés restent la source des couleurs.
+
+
+## Phase 09 — Finance et paiements (2026-12-11)
+
+- **Statut :** 🧪 Implémentation et tests techniques en cours; revue visuelle sur appareil et validation API avec données réelles restent à faire.
+- **Périmètre modifié :** synthèse et mensualités du dossier élève, filtres, détails de factures, historique, gestion d’erreur/réessai et cohérence Light/Dark.
+- **Règles préservées :** aucune modification de route ou contrat API; seuls les mois associés à une facture émise apparaissent; une échéance est déterminée par `due_on`, jamais par la date de paiement; aucun paiement n’est attribué à un mois sans association explicite du serveur; les montants de synthèse restent ceux de l’API.
+- **Fichiers Finance :** `src/features/finance/monthlyPayments.ts`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/finance/verify-finance.cjs`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts`, `package.json`.
+- **Vérifications :** `npm run test:finance` (16 assertions) et `npm run typecheck` réussis; tests de non-régression et exports Expo à exécuter avant clôture.
+- **Limites ouvertes :** les règlements ne portent pas d’association de facture/période dans le contrat mobile documenté; tests de l’API réelle et captures Light/Dark sur appareil indisponibles dans cette étape. Ne pas lancer Phase 10 avant validation de Phase 09.
+
+### Résultats de validation Phase 09 — 2026-12-11
+
+- ✅ `npm run typecheck`.
+- ✅ `npm run test:finance` — 15 assertions, dont filtre « À payer », dates d’échéance et mois civils traversant deux années.
+- ✅ `npm run test:school`, `npm run test:home`, `npm run test:auth`, `npm run test:navigation`.
+- ✅ `npx expo export --platform android` et `npx expo export --platform ios` — 1 015 modules chacun.
+- ✅ `git diff --check` — aucune erreur; seuls les avertissements de conversion LF/CRLF configurés par Git apparaissent.
+- ⏳ Capture et parcours visuels Light/Dark, tests d’API authentifiés et vérification sur appareil restent requis pour passer le statut à terminé.
+## Phase 10 — Messages
+
+- Cartes, filtres, recherche, liste, pagination, erreurs et état vide utilisent les couleurs de la palette Messages dépendante du thème existante; l’écran conserve les composants partagés de recherche, skeleton, tabs et état vide.
+- Un message doit afficher uniquement les champs disponibles de l’API. Ne pas inventer d’expéditeur individuel, de date/heure manquante, d’état lu côté client ou d’action absente du contrat.
+- Les compteurs de navigation utilisent `formatBadgeCount`: zéro n’est pas rendu, 1 à 99 reste exact, au-dessus de 99 devient `99+`. Le nom d’accessibilité conserve le total exact.
+- La recherche est locale aux résultats paginés déjà téléchargés et sa limite doit rester visible.
+
+## Phase 11 — Profil
+
+- Le screen emploie `AppSectionTitle`, `AppCard`, `AppListItem`, `AppDivider`, `UserProfileCard` et `AppFooter`; aucun style de thème parallèle n’est ajouté pour les informations personnelles.
+- Rôle issu du profil autorisé; e-mail seulement si non vide; aucun téléphone/identifiant/avatar/photo fictif. Avatar/photo restent gérés par `UserProfileCard` et `AppAvatar` avec fallback icône.
+- La carte partagée conserve son dégradé Menu en modes Light/Dark. Les panneaux et icônes utilisent les tokens sémantiques des composants; l’action destructive utilise le ton danger.
+- Account a exactement deux lignes : Privacy Policy (chevron uniquement si URL valide) et Log out (danger). Le changement de mot de passe existant reste séparé.
+- Footer `CampusFlow V{version}` centré, `textSecondary`, style 12 dp/500 et marge issue du composant partagé; version native puis Expo, sans constante dans le screen.

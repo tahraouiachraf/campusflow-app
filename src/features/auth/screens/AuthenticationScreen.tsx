@@ -40,7 +40,7 @@ type LoginScreenProps = {
   error: string;
   busy: boolean;
   login: () => void;
-  darkMode?: boolean;
+  darkMode: boolean;
   privacyPolicyUrl?: string;
   termsOfUseUrl?: string;
   supportUrl?: string;
@@ -221,7 +221,7 @@ export function LoginScreen({
   error,
   busy,
   login,
-  darkMode = false,
+  darkMode,
   privacyPolicyUrl,
   supportUrl,
 }: LoginScreenProps) {
