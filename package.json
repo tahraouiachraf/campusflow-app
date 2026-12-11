@@ -13,7 +13,11 @@
     "typecheck": "tsc --noEmit",
     "test:navigation": "node src/navigation/verify-navigation.cjs",
     "test:auth": "node src/features/auth/verify-auth.cjs",
-    "test:home": "node src/features/home/verify-home.cjs"
+    "test:home": "node src/features/home/verify-home.cjs",
+    "test:school": "node src/features/school/verify-school.cjs",
+    "test:finance": "node src/features/finance/verify-finance.cjs",
+    "test:messages": "node src/features/school/verify-messages.cjs",
+    "test:profile": "node src/features/profile/verify-profile.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

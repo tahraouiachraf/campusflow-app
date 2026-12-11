@@ -1,0 +1,62 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const Module = require('node:module');
+const path = require('node:path');
+const ts = require('typescript');
+
+function loadTs(relativePath) {
+  const filename = path.join(__dirname, relativePath);
+  const source = fs.readFileSync(filename, 'utf8');
+  const output = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const loaded = new Module(filename, module);
+  loaded.filename = filename;
+  loaded.paths = Module._nodeModulePaths(path.dirname(filename));
+  loaded._compile(output, filename);
+  return loaded.exports;
+}
+
+let checks = 0;
+const check = (condition, message) => { assert.ok(condition, message); checks += 1; };
+const { resolveMobileAccountProfile } = loadTs('../../shared/utils/accountRoles.ts');
+check(resolveMobileAccountProfile(['parent']) === 'parent', 'parent role is explicit');
+check(resolveMobileAccountProfile(['student']) === 'student', 'student role is explicit');
+check(resolveMobileAccountProfile(['teacher']) === 'unsupported', 'unsupported profile stays restricted');
+check(resolveMobileAccountProfile(['parent', 'student']) === 'unsupported', 'mixed roles stay restricted');
+
+const profile = fs.readFileSync(path.join(__dirname, 'screens/ProfileScreen.tsx'), 'utf8');
+const card = fs.readFileSync(path.join(__dirname, '../../components/UserProfileCard.tsx'), 'utf8');
+const footer = fs.readFileSync(path.join(__dirname, '../../components/AppFooter.tsx'), 'utf8');
+const legal = fs.readFileSync(path.join(__dirname, '../../config/legalLinks.ts'), 'utf8');
+const appConfig = fs.readFileSync(path.join(__dirname, '../../../app.json'), 'utf8');
+const mobile = fs.readFileSync(path.join(__dirname, '../../app/MobileApp.tsx'), 'utf8');
+const roles = fs.readFileSync(path.join(__dirname, '../../shared/utils/accountRoles.ts'), 'utf8');
+const languageProvider = fs.readFileSync(path.join(__dirname, '../../i18n/LanguageProvider.tsx'), 'utf8');
+const english = fs.readFileSync(path.join(__dirname, '../../i18n/translations/en.ts'), 'utf8');
+const routes = fs.readFileSync(path.join(__dirname, '../../navigation/routes.ts'), 'utf8');
+check(/<UserProfileCard name=\{user\.name/.test(profile), 'profile reuses the shared real-data user card');
+const avatarPrimitive = fs.readFileSync(path.join(__dirname, '../../shared/components/AppPrimitives.tsx'), 'utf8');
+check(/fallback = 'icon'/.test(avatarPrimitive) && !/fallback="initials"/.test(card), 'avatar fallback is an icon, not fabricated initials');
+check(/profileType: MobileAccountProfile/.test(profile) && /Compte parent/.test(profile) && /Compte élève/.test(profile), 'role is passed from the centrally resolved account profile');
+check(/const email = user\.email\?\.trim\(\) \|\| ''/.test(profile) && /\{email \?/.test(profile), 'email is displayed only when supplied by the API');
+const personalSection = profile.split("t(language, 'Informations personnelles')")[1]?.split("t(language, 'Sécurité du compte')")[0] ?? '';
+check(!/username|user\.id|schoolName|permission|token/i.test(personalSection), 'personal information avoids username, IDs, permissions, tokens and repeated school');
+check(/AppSectionTitle/.test(profile) && /AppCard/.test(profile) && /AppListItem/.test(profile) && /AppDivider/.test(profile), 'profile sections use shared design primitives');
+const accountSection = profile.split("t(language, 'Compte')")[1]?.split('<AppFooter')[0] ?? '';
+check((accountSection.match(/<AppListItem/g) || []).length === 2, 'Account contains only Privacy Policy and Log out');
+check(/getConfiguredLegalUrl\('privacyPolicy'\)/.test(profile) && /getValidLegalUrl/.test(profile) && /onPress=\{privacyUrl \? openPrivacy : undefined\}/.test(profile), 'Privacy Policy uses the central validated URL and is not interactive without it');
+check(/parsed.protocol !== 'https:'/.test(legal) && /https:\/\/campusflow\.ma\/privacy-policy/.test(appConfig), 'the configured policy URL is the official HTTPS site');
+check(/accessibilityLabel=\{t\(language, accountRole\)\}/.test(profile) && /accessibilityLabel=\{t\(language, 'Adresse e-mail'\)/.test(profile), 'personal rows have meaningful accessibility labels');
+check(/Application\.nativeApplicationVersion \|\| Constants\.expoConfig\?\.version/.test(footer), 'footer prefers installed native version then Expo config');
+check(/APP_NAME\}\{version \? ` V\$\{version\}` : ''\}/.test(footer), 'missing version displays only the app name, with no hard-coded value');
+check(/marginTop: 24/.test(footer) && /typography\.size\.footer/.test(footer) && /getThemeColors\(darkMode\)\.textSecondary/.test(footer), 'application footer follows the validated compact theme style');
+check(/const tokenToRevoke = token[\s\S]*?sessionGenerationRef\.current \+= 1[\s\S]*?activeSessionTokenRef\.current = null[\s\S]*?setToken\(null\); setUser\(null\); setSchools\(\[\]\); setSchoolId\(''\)[\s\S]*?clearStudentScopeData\(\)[\s\S]*?appNavigation\.reset\('home'\)[\s\S]*?SecureStore\.deleteItemAsync\(STORAGE_KEYS\.session\)/.test(mobile), 'logout invalidates the session, clears data and resets navigation locally');
+check(/void endSession\(serverUrlToRevoke, tokenToRevoke\)\.catch\(\(\) => undefined\)/.test(mobile), 'server revocation is attempted without blocking offline logout');
+check(!/removeItem\(STORAGE_KEYS\.(darkMode|language)\)/.test(mobile), 'logout does not remove theme or language preferences');
+check(/AsyncStorage\.setItem\(STORAGE_KEYS\.darkMode, String\(enabled\)\)/.test(mobile) && /AsyncStorage\.getItem\(STORAGE_KEYS\.darkMode\)/.test(mobile), 'theme preference is saved and restored globally');
+check(/AsyncStorage\.setItem\(STORAGE_KEYS\.language, next\)/.test(languageProvider) && /AsyncStorage\.getItem\(STORAGE_KEYS\.language\)/.test(languageProvider), 'language preference survives app restarts independently');
+check(/profile: \{ title: 'Mon profil', showPageHeader: true, bottomTab: 'profile' \}/.test(routes), 'profile route remains synchronized with the Profile tab');
+check(/'Compte parent':'Parent account'/.test(english) && /'Compte élève':'Student account'/.test(english) && /'Se déconnecter':'Log out'/.test(english) && /'Voulez-vous vraiment vous déconnecter \?':'Are you sure you want to log out\?'/.test(english), 'profile role and logout copy are translated into English');
+check(/t\(language, 'Déconnexion'\)[\s\S]*?t\(language, 'Voulez-vous vraiment vous déconnecter \?'\)[\s\S]*?t\(language, 'Annuler'\)[\s\S]*?onPress: logout/.test(profile), 'logout presents a localized confirmation and can be canceled');
+check(/updatePassword\(serverUrl, token, currentPassword, newPassword, passwordConfirmation\)/.test(mobile), 'existing password update API and behavior stay intact');
+check(/grades:\s*false/.test(fs.readFileSync(path.join(__dirname, '../../config/app.ts'), 'utf8')), 'grades feature remains disabled');
+console.log(`Phase 11 profile checks passed: ${checks} assertions.`);

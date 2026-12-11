@@ -18,8 +18,10 @@ export const en: Record<string, string> = {
   'À payer':'To pay',
   'Partiellement réglé':'Partially paid',
   'À régler':'Due',
+  'En retard':'Overdue',
   'À venir':'Upcoming',
   'Aucun appel':'No invoice',
+  'Donnée indisponible':'Data unavailable',
   'Aucun mois réglé.':'No paid months.',
   'Aucun montant à payer.':'Nothing to pay.',
   'Aucune mensualité disponible.':'No monthly payments available.',
@@ -59,6 +61,11 @@ export const en: Record<string, string> = {
   'COMPTE CAMPUSFLOW':'CAMPUSFLOW ACCOUNT',
   'Établissement':'School',
   'Informations personnelles':'Personal information',
+  'Type de compte':'Account type',
+  'Compte parent':'Parent account',
+  'Compte élève':'Student account',
+  'Compte non pris en charge':'Unsupported account',
+  'Déconnexion':'Log out',
   'Aucun établissement sélectionné':'No school selected',
   'Adresse e-mail':'Email address',
   'Sécurité du compte':'Account security',
@@ -72,10 +79,9 @@ export const en: Record<string, string> = {
   'Utilisez au moins 8 caractères, avec des lettres et des chiffres.':'Use at least 8 characters, including letters and numbers.',
   'Les mots de passe ne correspondent pas.':'Passwords do not match.',
   'Modifier le mot de passe':'Change password',
-  'Se déconnecter':'Sign out',
+  'Se déconnecter':'Log out',
   'Compte':'Account',
-  'Confirmer la déconnexion':'Confirm sign out',
-  'Voulez-vous vraiment vous déconnecter ?':'Are you sure you want to sign out?',
+  'Voulez-vous vraiment vous déconnecter ?':'Are you sure you want to log out?',
   'Annuler':'Cancel',
   'Afficher le mot de passe':'Show password',
   'Masquer le mot de passe':'Hide password',
@@ -598,5 +604,31 @@ Object.assign(en, {
   'cours':'classes',
 });
 
-export default en;
 
+
+
+Object.assign(en, {
+  'Intervalle entre les cours':'Interval between classes',
+  'Jour sélectionné':'Selected day',
+  'Mois précédent':'Previous month',
+  'Mois suivant':'Next month',
+  'Période de l’année scolaire':'School year period',
+  'Tous':'All',
+  'Aucun événement ce jour-là':'No events on this day',
+  'Aucun événement n’a été enregistré pour la journée sélectionnée.':'No attendance event was recorded for the selected day.',
+  'Aucun événement enregistré':'No event recorded',
+  'événements':'events',
+});
+Object.assign(en, {
+  'Non justifiée':'Unexcused',
+  'Rechercher un message':'Search messages',
+  'Recherche limitée aux messages déjà chargés':'Search is limited to messages already loaded',
+  'Aucun message ne correspond à la recherche':'No messages match your search',
+  'Aucun message chargé ne correspond. Modifiez la recherche ou chargez la suite.':'No loaded messages match. Change your search or load more.',
+  'Aucun message chargé ne correspond. Essayez une autre recherche.':'No loaded messages match. Try another search.',
+  'Vous avez reçu un nouveau message.':'You received a new message.',
+  'Vous avez reçu plusieurs nouveaux messages.':'You received new messages.',
+  'Messages de l’établissement':'School messages',
+});
+
+export default en;

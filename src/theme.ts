@@ -70,7 +70,7 @@ export function getSchoolPalette(darkMode: boolean) {
   const school = getFeatureColors('school', darkMode);
   return {
     background: c.background, surface: c.surface, surfaceSoft: c.surfaceElevated, border: c.border,
-    title: c.textPrimary, muted: c.textSecondary, accent: c.primary,
+    title: c.textPrimary, muted: c.textSecondary, accent: c.primary, onAccent: c.onPrimary,
     iconBlueBg: c.infoSoft, iconTealBg: school.background, iconAmberBg: c.warningSoft,
     iconVioletBg: c.primarySoft, success: attendance.foreground, successBg: attendance.background,
     danger: c.danger, dangerBg: c.dangerSoft, warning: c.warning, warningBg: c.warningSoft,

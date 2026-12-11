@@ -37,6 +37,7 @@ import { useAppNavigation } from '@/navigation/useAppNavigation';
 import { authenticate, endSession, fetchAccessibleSchools, fetchCurrentUser, updatePassword } from '@/features/auth/services/authApi';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { fetchSchoolMessages, fetchTimetable, fetchTransportStudents, fetchUnreadMessages } from '@/features/school/services/schoolApi';
+import { normalizeUnreadCount } from '@/features/school/components/messages/messages.utils';
 import { fetchStudents } from '@/features/students/services/studentsApi';
 import { fetchStudentAttendance, fetchStudentFinance, fetchStudentGrades } from '@/features/finance/services/studentFinanceApi';
 import { getInitialStudentSelection, resolveMobileAccountProfile } from '@/shared/utils/accountRoles';
@@ -73,9 +74,11 @@ function MobileAppShell() {
   const setLanguage = useSetLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(Appearance.getColorScheme() === 'dark');
+  const hasExplicitThemePreference = useRef(false);
   setThemeMode(darkMode);
 
   const toggleDarkMode = (enabled: boolean) => {
+    hasExplicitThemePreference.current = true;
     setDarkMode(enabled);
     Appearance.setColorScheme(enabled ? 'dark' : 'light');
     void AsyncStorage.setItem(STORAGE_KEYS.darkMode, String(enabled)).catch(() => undefined);
@@ -105,6 +108,11 @@ function MobileAppShell() {
   const [studentsRetryKey, setStudentsRetryKey] = useState(0);
   const [timetableRetryKey, setTimetableRetryKey] = useState(0);
   const [attendanceRetryKey, setAttendanceRetryKey] = useState(0);
+  const [transportRetryKey, setTransportRetryKey] = useState(0);
+  const [transportLoading, setTransportLoading] = useState(false);
+  const [transportError, setTransportError] = useState('');
+  const [transportErrorScope, setTransportErrorScope] = useState('');
+  const [transportRowsScope, setTransportRowsScope] = useState('');
   const [financeRetryKey, setFinanceRetryKey] = useState(0);
   const [students, setStudents] = useState<ApiStudent[]>([]);
   const [studentsTotal, setStudentsTotal] = useState(0);
@@ -125,11 +133,15 @@ function MobileAppShell() {
   const [financeError, setFinanceError] = useState('');
   const [schoolDataLoading, setSchoolDataLoading] = useState(false);
   const [timetableError, setTimetableError] = useState('');
+  const [timetableDataScope, setTimetableDataScope] = useState('');
+  const [timetableErrorScope, setTimetableErrorScope] = useState('');
   const [timetableLoading, setTimetableLoading] = useState(false);
   const [attendance, setAttendance] = useState<AttendanceItem[]>([]);
   const [grades, setGrades] = useState<GradeItem[]>([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [attendanceError, setAttendanceError] = useState('');
+  const [attendanceErrorScope, setAttendanceErrorScope] = useState('');
+  const [attendanceRowsScope, setAttendanceRowsScope] = useState('');
   const [timetable, setTimetable] = useState<TimetableItem[]>([]);
   const [transportRows, setTransportRows] = useState<TransportItem[]>([]);
   const [messages, setMessages] = useState<MessageItem[]>([]);
@@ -148,6 +160,8 @@ function MobileAppShell() {
   const attendanceDataScope = useRef('');
   const [portalOpen, setPortalOpen] = useState(false);
   const seenUnreadMessages = React.useRef(new Map<string, Set<string>>());
+  const unreadRefreshInFlight = React.useRef(new Set<string>());
+  const pushPermissionRequested = React.useRef(new Set<string>());
   const pageScrollRef = useRef<ScrollView>(null);
   const loginInFlightRef = useRef(false);
   const sessionGenerationRef = useRef(0);
@@ -232,11 +246,23 @@ function MobileAppShell() {
   const monthKey = useMemo(() => currentSchoolMonth(year), [year?.id, year?.starts_on, year?.ends_on]);
   const activeSchoolDataScope = user && school && year && isSupportedProfile ? `${user.id}:${school.id}:${year.id}:${profileType}` : '';
   const schoolDataReady = Boolean(activeSchoolDataScope && schoolDataScope.current === activeSchoolDataScope);
-  const activeStudentDataScope = school && year && selectedStudent ? `${school.id}:${year.id}:${selectedStudent.enrollment_id}` : '';
+  const activeStudentDataScope = user && school && year && selectedStudent ? [user.id, school.id, year.id, selectedStudent.enrollment_id].join(':') : '';
   const studentFinanceForContext = activeStudentDataScope && financeDataScope.current === activeStudentDataScope ? studentFinance : null;
   const financeErrorForContext = activeStudentDataScope && financeDataScope.current === activeStudentDataScope ? financeError : '';
   const activeAttendanceDataScope = activeStudentDataScope && (attendanceMonth || monthKey) ? `${activeStudentDataScope}:${attendanceMonth || monthKey}` : '';
-  const attendanceForContext = activeAttendanceDataScope && attendanceDataScope.current === activeAttendanceDataScope ? attendance : [];
+  const attendanceForContext = activeAttendanceDataScope && attendanceRowsScope === activeAttendanceDataScope ? attendance : [];
+  const attendanceReadyForContext = Boolean(activeAttendanceDataScope && attendanceRowsScope === activeAttendanceDataScope);
+  const attendanceLoadingForContext = Boolean(activeAttendanceDataScope && (!attendanceReadyForContext || attendanceLoading));
+  const attendanceErrorForContext = attendanceErrorScope === activeAttendanceDataScope ? attendanceError : '';
+  const timetableReadyForContext = Boolean(activeSchoolDataScope && timetableDataScope === activeSchoolDataScope);
+  const timetableForContext = timetableReadyForContext ? timetable : [];
+  const timetableLoadingForContext = !schoolDataReady || timetableLoading;
+  const timetableErrorForContext = timetableErrorScope === activeSchoolDataScope ? timetableError : '';
+  const activeTransportDataScope = token && schoolId && year?.id && school?.permissions['services.manage'] && monthKey ? `${user?.id}:${schoolId}:${year.id}:${monthKey}` : '';
+  const transportReadyForContext = Boolean(activeTransportDataScope && transportRowsScope === activeTransportDataScope);
+  const transportForContext = transportReadyForContext ? transportRows : [];
+  const transportLoadingForContext = Boolean(activeTransportDataScope && (!transportReadyForContext || transportLoading));
+  const transportErrorForContext = transportErrorScope === activeTransportDataScope ? transportError : '';
   const gradesForContext = activeStudentDataScope && financeDataScope.current === activeStudentDataScope ? grades : [];
 
   useEffect(() => { if (monthKey && !attendanceMonth) setAttendanceMonth(monthKey); }, [monthKey, attendanceMonth]);
@@ -259,10 +285,15 @@ function MobileAppShell() {
         catch { secureStorageAvailable = false; setLoginError('Le stockage sécurisé est indisponible. Connectez-vous de nouveau sur cet appareil.'); }
         setOnboardingComplete(onboarding === 'true');
         if (savedDarkMode === 'true' || savedDarkMode === 'false') {
+          hasExplicitThemePreference.current = true;
           const enabled = savedDarkMode === 'true';
           setDarkMode(enabled);
           setThemeMode(enabled);
           Appearance.setColorScheme(enabled ? 'dark' : 'light');
+        } else {
+          hasExplicitThemePreference.current = false;
+          Appearance.setColorScheme(null);
+          setDarkMode(Appearance.getColorScheme() === 'dark');
         }
         if (savedLanguage === 'fr' || savedLanguage === 'en') setLanguage(savedLanguage);
         savedUrl = url?.trim() || DEFAULT_SERVER_URL;
@@ -313,60 +344,74 @@ function MobileAppShell() {
   }, []);
 
   useEffect(() => {
+    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
+      if (hasExplicitThemePreference.current) return;
+      const enabled = colorScheme === 'dark';
+      setDarkMode(enabled);
+      setThemeMode(enabled);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
     if (!token || !school || !isSupportedProfile) { setUnreadMessagesCount(0); return; }
     let alive = true;
     const generation = sessionGenerationRef.current;
+    const permissionUserKey = user?.id ?? 'unknown-user';
+    const notificationScope = permissionUserKey + ':' + school.id;
     let appIsActive = AppState.currentState === 'active';
     let notificationsAllowed = false;
     let timer: ReturnType<typeof setInterval> | undefined;
 
     const refreshUnread = async () => {
-      if (!appIsActive) return;
+      if (!appIsActive || unreadRefreshInFlight.current.has(notificationScope)) return;
+      unreadRefreshInFlight.current.add(notificationScope);
       try {
         const result = await fetchUnreadMessages(serverUrl, school.id, token);
         if (!alive || generation !== sessionGenerationRef.current) return;
-        setUnreadMessagesCount(result.unread_count);
-        const known = seenUnreadMessages.current.get(school.id);
+        setUnreadMessagesCount(normalizeUnreadCount(result.unread_count));
+        const known = seenUnreadMessages.current.get(notificationScope);
         if (known && notificationsAllowed) {
           const newMessages = result.items.filter(message => !known.has(message.id));
           if (newMessages.length) {
-            const body = newMessages.length === 1
-              ? newMessages[0].subject
-              : `${newMessages.length} nouveaux messages sont arrivés dans votre boîte de réception.`;
             const Notifications = await getNotificationsModule();
-            if (!Notifications) return;
+            if (!alive || generation !== sessionGenerationRef.current || !Notifications) return;
+            const body = t(languageRef.current, newMessages.length === 1 ? 'Vous avez reçu un nouveau message.' : 'Vous avez reçu plusieurs nouveaux messages.');
             await Notifications.scheduleNotificationAsync({
-              content: {
-                title: school.name,
-                body,
-                data: { schoolId: school.id, destination: 'messages' },
-              },
+              content: { title: school.name, body, data: { schoolId: school.id, destination: 'messages' } },
               trigger: { channelId: 'messages' },
             });
           }
         }
-        seenUnreadMessages.current.set(school.id, new Set(result.items.map(message => message.id)));
+        if (alive && generation === sessionGenerationRef.current) seenUnreadMessages.current.set(notificationScope, new Set(result.items.map(message => message.id)));
       } catch (error) {
         if (alive && generation === sessionGenerationRef.current && error instanceof ApiError && error.status === 401) expireSession();
-      }
+      } finally { unreadRefreshInFlight.current.delete(notificationScope); }
     };
 
     const initialize = async () => {
       const Notifications = await getNotificationsModule();
-      if (Notifications) {
+      if (Notifications && alive && generation === sessionGenerationRef.current) {
         try {
           await Notifications.setNotificationChannelAsync('messages', {
-            name: 'Messages de l’établissement',
+            name: t(languageRef.current, 'Messages de l’établissement'),
             importance: Notifications.AndroidImportance.DEFAULT,
             sound: 'default',
           });
           let permission = await Notifications.getPermissionsAsync();
-          if (permission.status !== 'granted') permission = await Notifications.requestPermissionsAsync();
+          const permissionStorageKey = '@campusflow/push-permission-requested/v1/' + permissionUserKey;
+          const alreadyAsked = pushPermissionRequested.current.has(permissionUserKey) || await AsyncStorage.getItem(permissionStorageKey).then(value => value === 'true').catch(() => false);
+          if (permission.status !== 'granted' && permission.canAskAgain && !alreadyAsked) {
+            pushPermissionRequested.current.add(permissionUserKey);
+            await AsyncStorage.setItem(permissionStorageKey, 'true').catch(() => undefined);
+            permission = await Notifications.requestPermissionsAsync();
+          }
           notificationsAllowed = permission.status === 'granted';
         } catch { notificationsAllowed = false; }
       }
+      if (!alive || generation !== sessionGenerationRef.current) return;
       await refreshUnread();
-      timer = setInterval(() => { void refreshUnread(); }, 60_000);
+      if (alive && generation === sessionGenerationRef.current) timer = setInterval(() => { void refreshUnread(); }, 60_000);
     };
 
     const appStateSubscription = AppState.addEventListener('change', nextState => {
@@ -379,24 +424,26 @@ function MobileAppShell() {
       if (timer) clearInterval(timer);
       appStateSubscription.remove();
     };
-  }, [token, serverUrl, schoolId, isSupportedProfile]);
+  }, [token, serverUrl, user?.id, schoolId, isSupportedProfile]);
 
   useEffect(() => {
     let alive = true;
     let subscription: { remove: () => void } | undefined;
     void getNotificationsModule().then(Notifications => {
-      if (!alive || !Notifications || !isSupportedProfile) return;
+      if (!alive || !Notifications || !token || !isSupportedProfile) return;
       subscription = Notifications.addNotificationResponseReceivedListener(response => {
+        if (!token || !isSupportedProfile) return;
         const data = response.notification.request.content.data;
-        const destinationSchoolId = typeof data.schoolId === 'string' ? data.schoolId : '';
-        if (destinationSchoolId && schools.some(item => item.id === destinationSchoolId)) setSchoolId(destinationSchoolId);
+        if (data.destination !== 'messages' || typeof data.schoolId !== 'string') return;
+        const targetSchool = schools.find(item => item.id === data.schoolId);
+        if (!targetSchool) return;
         setPortalOpen(false);
+        if (targetSchool.id !== schoolId) setSchoolId(targetSchool.id);
         appNavigation.navigate('messages', { replace: true });
       });
     }).catch(() => undefined);
     return () => { alive = false; subscription?.remove(); };
-  }, [schools, isSupportedProfile]);
-
+  }, [schools, isSupportedProfile, token, schoolId, appNavigation.navigate]);
   useEffect(() => {
     if (!token || !school) {
       setSchoolDataLoading(false); setTimetableLoading(false); setHomeMessagesLoading(false);
@@ -404,18 +451,19 @@ function MobileAppShell() {
     }
     if (!year || !isSupportedProfile) {
       schoolDataScope.current = '';
-      setTimetable([]); setMessages([]); setMessagePagination(null); setTransportRows([]); setUnreadMessagesCount(0);
-      setSchoolDataLoading(false); setScreenError(''); setMessagesError(''); setTimetableError('');
+      setTimetable([]); setTimetableDataScope(''); setTimetableError(''); setTimetableErrorScope(''); setMessages([]); setMessagePagination(null); setTransportRows([]); setTransportRowsScope(''); setTransportErrorScope(''); setUnreadMessagesCount(0);
+      setSchoolDataLoading(false); setScreenError(''); setMessagesError(''); setTimetableError(''); setTimetableErrorScope(''); setTimetableDataScope('');
       setTimetableLoading(false); setHomeMessagesLoading(false);
       return;
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
-    const scope = `${user?.id}:${school.id}:${year.id}:${profileType}`;
+    const scope = [user?.id, school.id, year.id, profileType].join(':');
     if (schoolDataScope.current !== scope) {
       schoolDataScope.current = scope;
       setMessagesFilter('all');
-      setTimetable([]); setMessages([]); setMessagePagination(null); setTransportRows([]); setAttendance([]); setGrades([]); setStudentFinance(null); setAttendanceError(''); setFinanceError(''); setTimetableError('');
+      setUnreadMessagesCount(0);
+      setTimetable([]); setTimetableDataScope(''); setTimetableError(''); setTimetableErrorScope(''); setMessages([]); setMessagePagination(null); setTransportRows([]); setTransportRowsScope(''); setTransportErrorScope(''); setAttendance([]); setAttendanceRowsScope(''); setAttendanceError(''); setAttendanceErrorScope(''); setGrades([]); setStudentFinance(null); setFinanceError('');
       setMessagesRefreshing(false); setMessagesFilterLoading(false);
       setSelectedStudent(null);
     }
@@ -429,36 +477,61 @@ function MobileAppShell() {
       try {
       const isCurrent = () => alive && generation === sessionGenerationRef.current;
       const timetableRequest = fetchTimetable(serverUrl, school.id, year.id, token)
-        .then(result => { if (isCurrent()) { setTimetable(result.items); setTimetableError(''); } })
+        .then(result => { if (isCurrent()) { setTimetable(result.items); setTimetableDataScope(scope); setTimetableError(''); setTimetableErrorScope(''); } })
         .catch(error => {
           if (!isCurrent()) return;
           if (error instanceof ApiError && error.status === 401) expireSession();
-          else { const message = errorMessage(error, language); setScreenError(message); setTimetableError(message); }
+          else { const message = errorMessage(error, language); setTimetableError(message); setTimetableErrorScope(scope); }
         })
         .finally(() => { if (isCurrent()) setTimetableLoading(false); });
       const messagesRequest = fetchSchoolMessages(serverUrl, school.id, token)
-        .then(result => { if (isCurrent()) { setMessages(result.items); setMessagePagination(result.pagination); setUnreadMessagesCount(result.unread_count); setMessagesError(''); } })
+        .then(result => { if (isCurrent()) { setMessages(result.items); setMessagePagination(result.pagination); setUnreadMessagesCount(normalizeUnreadCount(result.unread_count)); setMessagesError(''); } })
         .catch(error => {
           if (!isCurrent()) return;
           if (error instanceof ApiError && error.status === 401) expireSession();
           else setMessagesError(errorMessage(error, language));
         })
         .finally(() => { if (isCurrent()) setHomeMessagesLoading(false); });
-      if (school.permissions['services.manage'] && monthKey) {
-        try {
-          const result = await fetchTransportStudents(serverUrl, school.id, year.id, monthKey, token);
-          if (alive && generation === sessionGenerationRef.current) setTransportRows(result.items);
-        } catch (error) {
-          if (alive && generation === sessionGenerationRef.current && error instanceof ApiError && error.status === 401) expireSession();
-        }
-      } else setTransportRows([]);
+      if (!school.permissions['services.manage']) setTransportRows([]);
       await Promise.all([timetableRequest, messagesRequest]);
       } finally { if (alive && generation === sessionGenerationRef.current) setSchoolDataLoading(false); }
     };
     void load();
     return () => { alive = false; };
-  }, [token, serverUrl, user?.id, schoolId, profileType, isSupportedProfile, year?.id, monthKey, retryKey]);
+  }, [token, serverUrl, user?.id, schoolId, profileType, isSupportedProfile, year?.id, retryKey]);
 
+  useEffect(() => {
+    if (!token || !school || !year || !isSupportedProfile || !school.permissions['services.manage'] || !monthKey) {
+      setTransportRows([]); setTransportRowsScope(''); setTransportLoading(false); setTransportError(''); setTransportErrorScope('');
+      return;
+    }
+    let alive = true;
+    const generation = sessionGenerationRef.current;
+    const requestedScope = [user?.id, school.id, year.id, monthKey].join(':');
+    if (transportRowsScope !== requestedScope) {
+      setTransportRows([]);
+      setTransportRowsScope('');
+    }
+    setTransportError('');
+    setTransportErrorScope('');
+    setTransportLoading(true);
+    fetchTransportStudents(serverUrl, school.id, year.id, monthKey, token)
+      .then(result => {
+        if (alive && generation === sessionGenerationRef.current) {
+          setTransportRows(result.items);
+          setTransportRowsScope(requestedScope);
+          setTransportError('');
+          setTransportErrorScope('');
+        }
+      })
+      .catch(error => {
+        if (!alive || generation !== sessionGenerationRef.current) return;
+        if (error instanceof ApiError && error.status === 401) expireSession();
+        else { setTransportError(errorMessage(error, language)); setTransportErrorScope(requestedScope); }
+      })
+      .finally(() => { if (alive && generation === sessionGenerationRef.current) setTransportLoading(false); });
+    return () => { alive = false; };
+  }, [token, serverUrl, user?.id, schoolId, year?.id, profileType, isSupportedProfile, monthKey, transportRetryKey]);
   useEffect(() => {
     if (!token || !school || !year || !isSupportedProfile) {
       studentDataScope.current = '';
@@ -475,7 +548,7 @@ function MobileAppShell() {
     const generation = sessionGenerationRef.current;
     setStudentsMoreLoading(false);
     setStudentsRefreshing(false);
-    const scope = studentScope;
+    const scope = [user?.id, school.id, year.id, profileType].join(':');
     if (!studentQuery.trim() && studentsErrorScope === scope) {
       setStudentsError(''); setStudentsErrorScope(''); setStudentsResolvedScope('');
     }
@@ -575,23 +648,26 @@ function MobileAppShell() {
   };
 
   const loadMoreMessages = async () => {
-    if (!token || !school || !messagePagination || messagesMoreLoading || messagePagination.current_page >= messagePagination.last_page) return;
+    if (!token || !school || !year || !messagePagination || messagesMoreLoading || messagePagination.current_page >= messagePagination.last_page) return;
     const generation = sessionGenerationRef.current;
+    const requestedScope = [user?.id, school.id, year.id, profileType].join(':');
+    const isCurrent = () => generation === sessionGenerationRef.current && schoolDataScope.current === requestedScope;
     setMessagesMoreLoading(true);
     try {
       const result = await fetchSchoolMessages(serverUrl, school.id, token, messagePagination.current_page + 1, messagesFilter === 'unread');
-      if (generation !== sessionGenerationRef.current) return;
+      if (!isCurrent()) return;
       setMessages(current => [...current, ...result.items.filter(item => !current.some(existing => existing.id === item.id))]);
       setMessagePagination(result.pagination);
+      setUnreadMessagesCount(normalizeUnreadCount(result.unread_count));
+      setMessagesError('');
     } catch (error) {
-      if (generation !== sessionGenerationRef.current) return;
+      if (!isCurrent()) return;
       if (error instanceof ApiError && error.status === 401) expireSession();
-      else setMessagesError(errorMessage(error, language));
-    } finally { if (generation === sessionGenerationRef.current) setMessagesMoreLoading(false); }
+      else setMessagesError(errorMessage(error, languageRef.current));
+    } finally { if (isCurrent()) setMessagesMoreLoading(false); }
   };
-
   const refreshMessages = async () => {
-    if (!token || !school || messagesRefreshing) return;
+    if (!token || !school || !year || messagesRefreshing) return;
     const generation = sessionGenerationRef.current;
     const requestedScope = `${user?.id}:${school.id}:${year?.id}:${profileType}`;
     const isCurrent = () => generation === sessionGenerationRef.current && schoolDataScope.current === requestedScope;
@@ -602,7 +678,7 @@ function MobileAppShell() {
       if (!isCurrent()) return;
       setMessages(result.items);
       setMessagePagination(result.pagination);
-      setUnreadMessagesCount(result.unread_count);
+      setUnreadMessagesCount(normalizeUnreadCount(result.unread_count));
     } catch (error) {
       if (!isCurrent()) return;
       if (error instanceof ApiError && error.status === 401) expireSession();
@@ -611,44 +687,45 @@ function MobileAppShell() {
   };
 
   const changeMessagesFilter = async (filter: 'all' | 'unread') => {
-    if (!token || !school || filter === messagesFilter || messagesFilterLoading) return;
+    if (!token || !school || !year || filter === messagesFilter || messagesFilterLoading) return;
     const generation = sessionGenerationRef.current;
-    setMessagesFilter(filter);
-    setMessages([]);
-    setMessagePagination(null);
+    const requestedScope = [user?.id, school.id, year.id, profileType].join(':');
+    const isCurrent = () => generation === sessionGenerationRef.current && schoolDataScope.current === requestedScope;
     setMessagesError('');
     setMessagesFilterLoading(true);
     try {
       const result = await fetchSchoolMessages(serverUrl, school.id, token, 1, filter === 'unread');
-      if (generation !== sessionGenerationRef.current) return;
+      if (!isCurrent()) return;
       setMessages(result.items);
       setMessagePagination(result.pagination);
-      setUnreadMessagesCount(result.unread_count);
+      setUnreadMessagesCount(normalizeUnreadCount(result.unread_count));
+      setMessagesFilter(filter);
+      setMessagesError('');
     } catch (error) {
-      if (generation !== sessionGenerationRef.current) return;
+      if (!isCurrent()) return;
       if (error instanceof ApiError && error.status === 401) expireSession();
-      else setMessagesError(errorMessage(error, language));
-    } finally { if (generation === sessionGenerationRef.current) setMessagesFilterLoading(false); }
+      else setMessagesError(errorMessage(error, languageRef.current));
+    } finally { if (isCurrent()) setMessagesFilterLoading(false); }
   };
-
   useEffect(() => {
     if (!token || !school || !year || !selectedStudent) {
       financeDataScope.current = '';
       attendanceDataScope.current = '';
-      setStudentFinance(null); setAttendance([]); setGrades([]); setStudentFinanceLoading(false); setAttendanceLoading(false); return;
+      setStudentFinance(null); setAttendance([]); setAttendanceRowsScope(''); setAttendanceError(''); setAttendanceErrorScope(''); setGrades([]); setStudentFinanceLoading(false); setAttendanceLoading(false); return;
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
-    const scope = `${school.id}:${year.id}:${selectedStudent.enrollment_id}`;
+    const scope = [user?.id, school.id, year.id, selectedStudent.enrollment_id].join(':');
     if (financeDataScope.current !== scope) {
       financeDataScope.current = scope;
-      setStudentFinance(null); setAttendance([]); setGrades([]);
+      setStudentFinance(null); setAttendance([]); setAttendanceRowsScope(''); setAttendanceError(''); setAttendanceErrorScope(''); setGrades([]);
       setFinanceError('');
       setScreenError('');
     }
-    if (attendanceDataScope.current !== `${scope}:${attendanceMonth || monthKey}`) {
-      attendanceDataScope.current = `${scope}:${attendanceMonth || monthKey}`;
-      setAttendance([]); setAttendanceError('');
+const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
+    if (attendanceDataScope.current !== initialAttendanceScope) {
+      attendanceDataScope.current = initialAttendanceScope;
+      setAttendance([]); setAttendanceRowsScope(''); setAttendanceError(''); setAttendanceErrorScope('');
     }
     setFinanceError('');
     setStudentFinanceLoading(true);
@@ -662,7 +739,7 @@ function MobileAppShell() {
       if (!alive || generation !== sessionGenerationRef.current) return;
       if (results[0].status === 'fulfilled') { setStudentFinance(results[0].value); setFinanceError(''); }
       if (results[1].status === 'fulfilled') setGrades(results[1].value.grades);
-      const failed = results.find(result => result.status === 'rejected');
+      const failed = results[1].status === 'rejected' ? results[1] : null;
       if (failed?.status === 'rejected') {
         if (failed.reason instanceof ApiError && failed.reason.status === 401) expireSession();
         else setScreenError(errorMessage(failed.reason, language));
@@ -672,52 +749,64 @@ function MobileAppShell() {
     };
     void load();
     return () => { alive = false; };
-  }, [token, serverUrl, schoolId, year?.id, selectedStudent?.enrollment_id, monthKey, retryKey, financeRetryKey]);
+  }, [token, serverUrl, user?.id, schoolId, year?.id, selectedStudent?.enrollment_id, monthKey, financeRetryKey]);
 
   useEffect(() => {
     if (!token || !school || !year || !selectedStudent || !(attendanceMonth || monthKey)) {
-      setAttendance([]); setAttendanceLoading(false); setAttendanceError(''); return;
+      attendanceDataScope.current = '';
+      setAttendance([]); setAttendanceRowsScope(''); setAttendanceLoading(false); setAttendanceError(''); setAttendanceErrorScope('');
+      return;
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
     const fromMonth = attendanceMonth || monthKey;
-    const scope = `${school.id}:${year.id}:${selectedStudent.enrollment_id}:${fromMonth}`;
-    if (attendanceDataScope.current !== scope) { attendanceDataScope.current = scope; setAttendance([]); setAttendanceError(''); }
+    const requestedDataScope = [user?.id, school.id, year.id, selectedStudent.enrollment_id, fromMonth].join(':');
+    attendanceDataScope.current = requestedDataScope;
+    if (attendanceRowsScope !== requestedDataScope) {
+      setAttendance([]);
+      setAttendanceRowsScope('');
+    }
     const { from, to } = monthDates(fromMonth, year);
     setAttendanceError('');
+    setAttendanceErrorScope('');
     setAttendanceLoading(true);
     const load = async () => {
       try {
         const result = await fetchStudentAttendance(serverUrl, school.id, selectedStudent.enrollment_id, year.id, from, to, token);
-        if (alive && generation === sessionGenerationRef.current) { setAttendance(result.items); setAttendanceError(''); }
+        if (alive && generation === sessionGenerationRef.current) {
+          setAttendance(result.items);
+          setAttendanceRowsScope(requestedDataScope);
+          setAttendanceError('');
+          setAttendanceErrorScope('');
+        }
       } catch (error) {
         if (!alive || generation !== sessionGenerationRef.current) return;
         if (error instanceof ApiError && error.status === 401) expireSession();
-        else setAttendanceError(errorMessage(error, language));
+          else { setAttendanceError(errorMessage(error, language)); setAttendanceErrorScope(requestedDataScope); }
       } finally { if (alive && generation === sessionGenerationRef.current) setAttendanceLoading(false); }
     };
     void load();
     return () => { alive = false; };
-  }, [token, serverUrl, schoolId, year?.id, selectedStudent?.enrollment_id, monthKey, attendanceMonth, retryKey, attendanceRetryKey]);
-
+  }, [token, serverUrl, user?.id, schoolId, year?.id, selectedStudent?.enrollment_id, monthKey, attendanceMonth, attendanceRetryKey]);
   useEffect(() => {
     if (timetableRetryKey === 0 || timetableRetryHandled.current === timetableRetryKey) return;
     timetableRetryHandled.current = timetableRetryKey;
     if (!token || !school || !year || !isSupportedProfile) return;
     let alive = true;
+    const scope = [user?.id, school.id, year.id, profileType].join(':');
     const generation = sessionGenerationRef.current;
     setTimetableLoading(true);
     setTimetableError('');
     void fetchTimetable(serverUrl, school.id, year.id, token)
-      .then(result => { if (alive && generation === sessionGenerationRef.current) setTimetable(result.items); })
+      .then(result => { if (alive && generation === sessionGenerationRef.current) { setTimetable(result.items); setTimetableDataScope(scope); setTimetableErrorScope(''); } })
       .catch(error => {
         if (!alive || generation !== sessionGenerationRef.current) return;
         if (error instanceof ApiError && error.status === 401) expireSession();
-        else setTimetableError(errorMessage(error, languageRef.current));
+        else { setTimetableError(errorMessage(error, languageRef.current)); setTimetableErrorScope(scope); }
       })
       .finally(() => { if (alive && generation === sessionGenerationRef.current) setTimetableLoading(false); });
     return () => { alive = false; };
-  }, [timetableRetryKey, token, schoolId, year?.id, isSupportedProfile, serverUrl]);
+  }, [timetableRetryKey, token, user?.id, schoolId, profileType, year?.id, isSupportedProfile, serverUrl]);
 
   const expireSession = () => {
     const expiredToken = token;
@@ -853,13 +942,13 @@ function MobileAppShell() {
 
   const forgetAddress = async () => { await logout(); await AsyncStorage.removeItem(STORAGE_KEYS.serverUrl); setServerUrl(''); setUrlDraft(''); setShowSettings(true); };
 
-  if (startupLoading) return <SafeAreaProvider><SafeAreaView style={styles.loading} edges={['top', 'bottom']}><StatusBar style="dark" /><ScreenLoadingSkeleton /></SafeAreaView></SafeAreaProvider>;
+  if (startupLoading) return <SafeAreaProvider><SafeAreaView style={styles.loading} edges={['top', 'bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} /><ScreenLoadingSkeleton /></SafeAreaView></SafeAreaProvider>;
 
   const completeOnboarding = async () => {
     await AsyncStorage.setItem(STORAGE_KEYS.onboardingCompleted, 'true').catch(() => undefined);
     setOnboardingComplete(true);
   };
-  if (!onboardingComplete) return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} translucent backgroundColor="transparent" /><OnboardingScreen onDone={() => { void completeOnboarding(); }} /></SafeAreaView></SafeAreaProvider>;
+  if (!onboardingComplete) return <SafeAreaProvider><SafeAreaView style={styles.root} edges={['bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} translucent backgroundColor="transparent" /><OnboardingScreen darkMode={darkMode} onDone={() => { void completeOnboarding(); }} /></SafeAreaView></SafeAreaProvider>;
 
   const openPayments = () => {
     setMenuOpen(false);
@@ -896,20 +985,20 @@ function MobileAppShell() {
     >
 
     {showSettings || !serverUrl ? <SettingsScreen draft={urlDraft} setDraft={setUrlDraft} error={loginError} save={saveServerUrl} forget={serverUrl ? forgetAddress : undefined} back={serverUrl ? () => setShowSettings(false) : undefined} />
-      : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} />
+      : !token ? <LoginScreen username={username} setUsername={setUsername} password={password} setPassword={setPassword} error={loginError} busy={loginBusy} login={login} darkMode={darkMode} />
         : portalOpen ? <View style={styles.portalWrap}><TouchableOpacity style={styles.portalBack} onPress={() => setPortalOpen(false)}><Text style={styles.portalBackText}>‹  Retour à l’application</Text></TouchableOpacity><WebView key={serverUrl} source={{ uri: serverUrl }} startInLoadingState renderLoading={() => <View style={{ flex: 1 }}><ScreenLoadingSkeleton /></View>} /> </View>
           : <>
             {ROUTE_PRESENTATION[route].showPageHeader ? <PageHeader route={route} darkMode={darkMode} onBack={route === 'children' ? undefined : () => { if (appNavigation.canGoBack) appNavigation.back(); else appNavigation.navigate('home', { replace: true }); }} /> : null}
                         {schools.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schoolPicker}>{schools.map(item => <TouchableOpacity key={item.id} style={[styles.schoolChip, item.id === schoolId && styles.schoolChipActive]} onPress={() => { setSchoolId(item.id); setSelectedStudent(null); setStudentQuery(''); }}><Text style={[styles.schoolChipText, item.id === schoolId && styles.schoolChipTextActive]}>{item.name}</Text></TouchableOpacity>)}</ScrollView> : null}
-            {screenError && route !== 'home' && !(route === 'children' && !students.length && studentsError) ? <View style={[styles.errorBanner, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}><Text style={[styles.error, { flex: 1, minWidth: 0, marginTop: 0 }]}>{screenError}</Text><TouchableOpacity accessibilityRole="button" onPress={() => setRetryKey(value => value + 1)} style={styles.secondaryButton}><Text style={styles.secondaryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Fermer')} onPress={() => setScreenError('')}><Text style={styles.error}>×</Text></TouchableOpacity></View> : null}
+            {screenError && route !== 'home' && route !== 'finance' && !['timetable', 'attendance', 'transport'].includes(schoolPage) && !(route === 'children' && !students.length && studentsError) ? <View style={[styles.errorBanner, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}><Text style={[styles.error, { flex: 1, minWidth: 0, marginTop: 0 }]}>{screenError}</Text><TouchableOpacity accessibilityRole="button" onPress={() => setRetryKey(value => value + 1)} style={styles.secondaryButton}><Text style={styles.secondaryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Fermer')} onPress={() => setScreenError('')}><Text style={styles.error}>×</Text></TouchableOpacity></View> : null}
             {!year ? <View style={[styles.content, { flex: 1, paddingHorizontal: responsive.pageGutter }]}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView ref={pageScrollRef} key={route} onScroll={event => appNavigation.recordScroll(event.nativeEvent.contentOffset.y)} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.pageGutter, paddingBottom: responsive.sectionGap + 40 }]} keyboardShouldPersistTaps="handled" refreshControl={route === 'children' ? <RefreshControl refreshing={studentsRefreshing} onRefresh={refreshStudents} tintColor={darkMode ? '#60A5FA' : C.blue} colors={[darkMode ? '#60A5FA' : C.blue]} /> : undefined}>
-              {route === 'home' && (isSupportedProfile ? <HomeScreen isStudentAccount={isStudentAccount} profileType={profileType} timetable={schoolDataReady ? timetable : []} loading={!schoolDataReady || timetableLoading} hasError={Boolean(timetableError)} retryTimetable={() => setTimetableRetryKey(value => value + 1)} unreadMessages={unreadMessagesCount} userName={user?.name} attendance={attendanceForContext} attendanceLoading={attendanceLoading} attendanceError={attendanceError} attendancePeriod={attendanceMonth || monthKey} retryAttendance={() => setAttendanceRetryKey(value => value + 1)} finance={studentFinanceForContext} financeLoading={studentFinanceLoading} financeError={financeErrorForContext} retryFinance={() => setFinanceRetryKey(value => value + 1)} messages={schoolDataReady ? messages : []} messagesLoading={!schoolDataReady || homeMessagesLoading} messagesError={messagesError} retryMessages={refreshMessages} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentError={studentsLoadFailed} studentErrorText={studentsError} retryStudents={() => setStudentsRetryKey(value => value + 1)} studentsResolved={studentsResolved} yearName={year?.name ?? ''} schoolYearAvailable={schoolYearAvailable} schoolName={school?.name ?? ''} avatarUrl={user?.avatar_url} darkMode={darkMode} onStudentSelect={setSelectedStudent} openStudents={openStudents} openProfile={() => appNavigation.navigate('profile')} openPayments={openPayments} openMessages={() => appNavigation.navigate('messages')} openSchoolPage={page => appNavigation.navigate(routeFromSchoolPage(page))} /> : <EmptyState icon="shield" title="Profil non pris en charge" description="Ce type de compte ne dispose pas d’un espace mobile famille ou élève." />)}
+              {route === 'home' && (isSupportedProfile ? <HomeScreen isStudentAccount={isStudentAccount} profileType={profileType} timetable={timetableForContext} loading={timetableLoadingForContext} hasError={Boolean(timetableErrorForContext)} retryTimetable={() => setTimetableRetryKey(value => value + 1)} unreadMessages={unreadMessagesCount} userName={user?.name} attendance={attendanceForContext} attendanceLoading={attendanceLoadingForContext} attendanceError={attendanceErrorForContext} attendancePeriod={attendanceMonth || monthKey} retryAttendance={() => setAttendanceRetryKey(value => value + 1)} finance={studentFinanceForContext} financeLoading={studentFinanceLoading} financeError={financeErrorForContext} retryFinance={() => setFinanceRetryKey(value => value + 1)} messages={schoolDataReady ? messages : []} messagesLoading={!schoolDataReady || homeMessagesLoading} messagesError={messagesError} retryMessages={refreshMessages} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentError={studentsLoadFailed} studentErrorText={studentsError} retryStudents={() => setStudentsRetryKey(value => value + 1)} studentsResolved={studentsResolved} yearName={year?.name ?? ''} schoolYearAvailable={schoolYearAvailable} schoolName={school?.name ?? ''} avatarUrl={user?.avatar_url} darkMode={darkMode} onStudentSelect={setSelectedStudent} openStudents={openStudents} openProfile={() => appNavigation.navigate('profile')} openPayments={openPayments} openMessages={() => appNavigation.navigate('messages')} openSchoolPage={page => appNavigation.navigate(routeFromSchoolPage(page))} /> : <EmptyState icon="shield" title="Profil non pris en charge" description="Ce type de compte ne dispose pas d’un espace mobile famille ou élève." />)}
               {route === 'finance' ? selectedStudent
-                ? <StudentFinanceScreen student={selectedStudent} finance={studentFinance} loading={studentFinanceLoading} hasError={Boolean(screenError)} students={studentsForScope} studentTotal={studentsTotalForScope} yearName={year?.name ?? ''} onStudentSelect={setSelectedStudent} />
+                ? <StudentFinanceScreen student={selectedStudent} finance={studentFinanceForContext} loading={studentFinanceLoading} hasError={Boolean(financeErrorForContext)} errorMessage={financeErrorForContext} onRetry={() => setFinanceRetryKey(value => value + 1)} darkMode={darkMode} scopeKey={activeStudentDataScope} students={studentsForScope} studentTotal={studentsTotalForScope} yearName={year?.name ?? ''} onStudentSelect={setSelectedStudent} />
                 : studentsLoadFailed ? <SchoolProfileState kind="error" darkMode={darkMode} errorMessage={studentsError} onRetry={() => setRetryKey(value => value + 1)} /> : studentsPending ? <FinanceLoadingSkeleton /> : isStudentAccount ? <SchoolProfileState kind={studentsTotalForScope > 1 ? 'student-ambiguous' : 'student-empty'} darkMode={darkMode} /> : studentsListView : null}
               {route === 'children' ? studentsListView : null}
-              {schoolPageFromRoute(route) && <SchoolScreen page={schoolPage} loading={schoolPage === 'timetable' || schoolPage === 'home' || schoolPage === 'transport' ? !schoolDataReady || schoolDataLoading : schoolPage === 'messages' ? !schoolDataReady || schoolDataLoading || messagesFilterLoading : schoolPage === 'attendance' ? attendanceLoading : studentFinanceLoading} hasError={schoolPage === 'attendance' ? Boolean(attendanceError) : Boolean(screenError)} errorMessage={schoolPage === 'attendance' ? attendanceError : screenError} onRetry={() => setRetryKey(value => value + 1)} setPage={setSchoolPage} openStudents={openStudents} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentsError={studentsLoadFailed} studentsResolved={studentsResolved} canLoadMoreStudents={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} studentsMoreLoading={studentsMoreLoading} loadMoreStudents={loadMoreStudents} onStudentSelect={setSelectedStudent} timetable={schoolDataReady ? timetable : []} messages={schoolDataReady ? messages : []} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendanceForContext} grades={gradesForContext} transport={schoolDataReady ? transportRows : []} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={attendanceMonth || monthKey} onMonthChange={setAttendanceMonth} yearName={year?.name ?? ''} yearStartsOn={year?.starts_on ?? ''} yearEndsOn={year?.ends_on ?? ''} schoolName={school?.name ?? ''} darkMode={darkMode} isStudentAccount={isStudentAccount} profileType={profileType} schoolYearAvailable={schoolYearAvailable} studentErrorMessage={studentsError} studentAvatarUrl={user?.avatar_url} messagesError={messagesError} messagesRefreshing={messagesRefreshing} refreshMessages={refreshMessages} retryMessages={refreshMessages} messagesFilter={messagesFilter} changeMessagesFilter={changeMessagesFilter} />}
-                            {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} darkMode={darkMode} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
+              {schoolPageFromRoute(route) && <SchoolScreen page={schoolPage} loading={schoolPage === 'timetable' ? timetableLoadingForContext : schoolPage === 'home' ? !schoolDataReady || schoolDataLoading : schoolPage === 'transport' ? transportLoadingForContext : schoolPage === 'messages' ? !schoolDataReady || schoolDataLoading || messagesFilterLoading : schoolPage === 'attendance' ? attendanceLoadingForContext : studentFinanceLoading} hasError={schoolPage === 'timetable' ? Boolean(timetableErrorForContext) : schoolPage === 'attendance' ? Boolean(attendanceErrorForContext) : schoolPage === 'transport' ? Boolean(transportErrorForContext) : schoolPage === 'messages' ? Boolean(messagesError) : Boolean(screenError)} errorMessage={schoolPage === 'timetable' ? timetableErrorForContext : schoolPage === 'attendance' ? attendanceErrorForContext : schoolPage === 'transport' ? transportErrorForContext : schoolPage === 'messages' ? messagesError : screenError} onRetry={() => setRetryKey(value => value + 1)} setPage={setSchoolPage} openStudents={openStudents} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentsError={studentsLoadFailed} studentsResolved={studentsResolved} canLoadMoreStudents={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} studentsMoreLoading={studentsMoreLoading} loadMoreStudents={loadMoreStudents} onStudentSelect={setSelectedStudent} timetable={timetableForContext} timetableLoading={timetableLoadingForContext} timetableHasResolved={timetableReadyForContext} timetableError={timetableErrorForContext} onRetryTimetable={() => setTimetableRetryKey(value => value + 1)} dataScopeKey={activeSchoolDataScope} messages={schoolDataReady ? messages : []} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendanceForContext} attendanceLoading={attendanceLoadingForContext} attendanceHasResolved={attendanceReadyForContext} attendanceError={attendanceErrorForContext} onRetryAttendance={() => setAttendanceRetryKey(value => value + 1)} grades={gradesForContext} transport={transportForContext} transportMonth={monthKey} transportLoading={transportLoadingForContext} transportHasResolved={transportReadyForContext} transportError={transportErrorForContext} onRetryTransport={() => setTransportRetryKey(value => value + 1)} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={attendanceMonth || monthKey} onMonthChange={setAttendanceMonth} yearName={year?.name ?? ''} yearStartsOn={year?.starts_on ?? ''} yearEndsOn={year?.ends_on ?? ''} schoolName={school?.name ?? ''} darkMode={darkMode} isStudentAccount={isStudentAccount} profileType={profileType} schoolYearAvailable={schoolYearAvailable} studentErrorMessage={studentsError} studentAvatarUrl={user?.avatar_url} messagesError={messagesError} messagesRefreshing={messagesRefreshing} refreshMessages={refreshMessages} retryMessages={refreshMessages} messagesFilter={messagesFilter} changeMessagesFilter={changeMessagesFilter} />}
+                            {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} profileType={profileType} darkMode={darkMode} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
             </ScrollView>}
           </>}
     </AppLayout>}

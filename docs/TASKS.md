@@ -588,3 +588,118 @@ Phase 06 : implémentation technique validée par l’utilisateur; les contrôle
 
 
 Phase 07 : les erreurs affichent une action de relance propre à chaque bloc (emploi du temps, assiduité, finances, messages). Cela remplace la limitation de rafraîchissement global mentionnée dans la première note UX.
+
+## Correctif Phase 06 — synchronisation globale Light/Dark (2026-12-10)
+
+- [x] Cause : `LoginScreen` n’héritait pas du `darkMode` restauré dans `MobileApp` et imposait `false`; l’onboarding avait aussi un défaut Light local.
+- [x] Transmission obligatoire du thème racine au Login et à l’onboarding; StatusBar de démarrage synchronisée.
+- [x] Préférence explicite persistée et indépendante de l’authentification; sans préférence, thème système suivi. Déconnexion/changement de compte ne réinitialisent pas le choix.
+- [x] Typecheck, `test:auth` (14), `test:navigation` (25), assertions thème (11), diff check réussis.
+- [ ] Revue sur appareil/émulateur : ADB non disponible (`adb` non reconnu).
+- Fichiers code : `src/app/MobileApp.tsx`, `src/features/auth/screens/AuthenticationScreen.tsx`, `src/features/onboarding/screens/OnboardingScreen.tsx`, `src/app/verify-theme.cjs`.
+- Aucun changement métier, API, autorisation, configuration native, commit ou push.
+
+## Phase 08 — Vie scolaire, emploi du temps et assiduité (11 décembre 2026)
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers | Vérifications | Restant |
+|---|---|---:|---|---|---|---|---|
+| SCHOOL-08-01 | Auditer module scolaire, API, profils, routes et thème | P1 | ✅ Analyse/code vérifiés | Vie scolaire, planning, présence, transport | `SchoolScreen.tsx`, `TimetableScreen.tsx`, `schoolApi.ts`, `MobileApp.tsx`, types/routes/theme | Inspection statique | Aucun changement d’API |
+| SCHOOL-08-02 | Réutiliser la carte et sélection du profil scolaire | P1 | ✅ TypeScript | Accueil, planning, assiduité | `SchoolScreen.tsx`, `SchoolProfileCard.tsx` existant | Sélection globale déjà scoppée, TypeScript | Validation par compte parent/élève sur appareil |
+| SCHOOL-08-03 | Planning hebdomadaire récurrent et sélection des jours | P1 | ✅ Tests utils et TypeScript | Emploi du temps, Home | `TimetableScreen.tsx`, `timetable.utils.ts` | Tri récurrent et absence de statut daté testés | Revue visuelle/tactile |
+| SCHOOL-08-04 | Timeline, heures valides, champs conditionnels et détail BottomSheet | P1 | ✅ TypeScript | Emploi du temps | `TimetableScreen.tsx` | Invalidité durée et heures testées; modal Android onRequestClose | Essai lecteur d’écran/appareil |
+| SCHOOL-08-05 | Statistiques, calendrier mensuel et sélection de date | P1 | ✅ TypeScript | Présences/absences | `SchoolScreen.tsx`, `school.styles.ts` | Filtrage et statuts testés | Vérifier UI calendrier sur petit écran |
+| SCHOOL-08-06 | Filtres locaux et événements multiples; justifié/non justifié | P1 | ✅ 24 assertions | Historique assiduité | `SchoolScreen.tsx`, `timetable.utils.ts`, `verify-school.cjs` | Tri, filtre, classification, compteurs | Vérifier valeurs réelles API démo |
+| SCHOOL-08-07 | Isoler chargement, erreur et retry transport | P1 | ✅ TypeScript/static guard | Transport et reste du module | `MobileApp.tsx`, `SchoolScreen.tsx` | Garde permission, scope, retry dédié testés statiquement | Tester erreurs serveur terrain |
+| SCHOOL-08-08 | Maintenir les permissions et notes désactivées | P0 | ✅ Contrôle statique | Routes, services scolaires | `MobileApp.tsx`, `routes.ts`, `config/app.ts` | Assertion `grades:false`; garde `services.manage` | Audit backend distinct inchangé |
+| SCHOOL-08-09 | Traductions et cohérence thème | P1 | ✅ TypeScript | Toutes pages du module | `en.ts`, `school.styles.ts` | Clés nouvelles ajoutées; couleurs via `SchoolPalette` | Revue visuelle Light/Dark |
+| SCHOOL-08-10 | Tests non-régression et Expo | P1 | ✅ Tests ciblés passés | Projet | `package.json`, `verify-school.cjs` | TypeScript; school 24; auth 14; navigation 25; home 22; install check; diff check | Exports/Doctor en cours |
+| SCHOOL-08-11 | Validation visuelle/API Android et iOS | P1 | 🧪 À vérifier sur appareil | Vie scolaire, planning, assiduité, transport | Aucun changement supplémentaire | Pas de test appareil exécuté dans cette phase | Appareil/émulateur et API de démonstration requis |
+
+### Résultat Phase 08
+
+Le planning est explicitement hebdomadaire et récurrent, trié par horaires valides; l’application n’affiche aucune date ou progression de séance déduite de l’horloge locale. Le calendrier d’assiduité permet de sélectionner un jour, filtrer les événements, consulter plusieurs événements d’une date, conserver les jours sans données neutres et compter les absences justifiées/non justifiées à partir des champs fournis. Transport possède maintenant son chargement/erreur/retry indépendant du planning et reste protégé par la permission actuelle. La carte profil partagée est réutilisée et les Notes restent désactivées.
+
+**Limites API conservées :** planning sans dates de séances/annulations/vacances/fuseau; assiduité sans nombre de séances attendues; aucun taux de présence; aucune modification d’absence. Les statuts inconnus restent dans « Tous ». La vérification API authentifiée et l’affichage Android/iOS ne sont pas revendiqués.
+
+**Fichiers code modifiés :** `src/app/MobileApp.tsx`, `src/features/school/components/TimetableScreen.tsx`, `src/features/school/components/timetable.utils.ts`, `src/features/school/components/school.styles.ts`, `src/features/school/screens/SchoolScreen.tsx`, `src/i18n/translations/en.ts`, `src/features/school/verify-school.cjs`, `package.json`. Phase 06 non liée et changements Git antérieurs conservés. Aucun endpoint, dépendance, permission, route, configuration native, rôle ou règle financière modifié. Aucun commit/push/publication.
+
+**Prochaine phase :** ne pas démarrer Phase 09 Finance tant que l’utilisateur n’a pas validé cette Phase 08.
+
+### Contrôles finaux Phase 08 — 11 décembre 2026
+
+- `npm run typecheck` : réussi après les derniers changements.
+- `npm run test:school` : 24 assertions réussies; `test:auth` 14, `test:navigation` 25, `test:home` 22 réussis.
+- `npx expo install --check` : dépendances à jour.
+- `npx expo export --platform android` : réussi, bundle JavaScript 1015 modules, `.expo/phase08-export-android`.
+- `npx expo export --platform ios` : réussi, bundle JavaScript 1015 modules, `.expo/phase08-export-ios`.
+- `npx expo-doctor` : 16/18. Les deux échecs préexistants sont `android.usesCleartextTraffic` non reconnu par le schéma Expo et les dossiers natifs présents avec propriétés Prebuild non synchronisées. Aucune configuration native changée car explicitement hors périmètre.
+- `git diff --check` : aucune whitespace error; Git avertit seulement des conversions LF/CRLF.
+- Ces exports valident uniquement les bundles JavaScript, pas des builds natifs. Aucun appareil/API réelle ou capture visuelle n’a été exécuté pour la Phase 08.
+
+## Phase 08.1 — Consolidation Vie scolaire (11 décembre 2026)
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers | Tests | Limites |
+|---|---|---:|---|---|---|---|---|
+| SCHOOL-081-01 | Conserver les dernières données lors d’un rafraîchissement en erreur et isoler les portées de données | P1 | ✅ vérifié | Planning, assiduité, transport | `MobileApp.tsx`, `SchoolScreen.tsx` | Assertions statiques, TypeScript | À confirmer visuellement avec l’API réelle |
+| SCHOOL-081-02 | Dates calendaires strictes, créneaux invalides et chevauchements | P1 | ✅ testé | Planning, calendrier présence | `timetable.utils.ts`, `SchoolScreen.tsx` | 12 scénarios dédiés | Tests unitaires sans données de production |
+| SCHOOL-081-03 | Statuts d’assiduité et justification strictement conformes à l’API | P1 | ✅ testé | Assiduité | `timetable.utils.ts`, `SchoolScreen.tsx` | Statuts inconnus et booléens nullables couverts | Validation API terrain ouverte |
+| SCHOOL-081-04 | BottomSheet sûr, scrollable, fermé au changement de périmètre et compatible animations réduites | P1 | ✅ TypeScript/statique | Détail emploi du temps | `TimetableScreen.tsx` | Vérifications statiques | Appareil Android/iOS en attente |
+| SCHOOL-081-05 | Non-régression et documentation | P1 | 🧪 en vérification | Module Vie scolaire | `verify-school.cjs`, docs et suivi | TypeScript, tests ciblés | Exports finaux à lancer |
+
+Les changements antérieurs du dépôt étaient déjà présents/stagés; les nouveaux correctifs Phase 08.1 sont gardés dans l’arbre de travail et ne sont ni commités ni poussés.
+
+### Vérification finale Phase 08.1 — 11 décembre 2026
+
+- `npm run typecheck` : réussi après toutes les corrections.
+- `npm run test:school` : réussi, avec 12 scénarios Phase 08.1 et les assertions statiques de portées/permissions/états.
+- `npm run test:home` : 22 contrôles réussis; `npm run test:auth` : 14; `npm run test:navigation` : 25.
+- Exports `npx expo export --platform android` et `--platform ios` : réussis, 1015 modules chacun. Ce sont des bundles JS, pas des builds natifs.
+- `npx expo install --check` : dépendances déclarées à jour selon la carte Expo locale; le réseau étant désactivé, la comparaison avec les versions publiées n’a pas pu être confirmée.
+- `npx expo-doctor` : 16/18. Les deux anomalies préexistantes restent : `android.usesCleartextTraffic` hors schéma Expo et dossiers Android/iOS natifs non synchronisés avec les propriétés Prebuild. Pas de changement de configuration native.
+- `git diff --check` : aucune erreur de whitespace; avertissements de conversion LF/CRLF seulement.
+- Validation visuelle/appareil, VoiceOver/TalkBack et API authentifiée : non exécutées dans cette session; elles restent ouvertes et ne sont pas revendiquées.
+
+
+## Phase 09 — Finance et paiements (2026-12-11)
+
+- **Statut :** 🧪 Implémentation et tests techniques en cours; revue visuelle sur appareil et validation API avec données réelles restent à faire.
+- **Périmètre modifié :** synthèse et mensualités du dossier élève, filtres, détails de factures, historique, gestion d’erreur/réessai et cohérence Light/Dark.
+- **Règles préservées :** aucune modification de route ou contrat API; seuls les mois associés à une facture émise apparaissent; une échéance est déterminée par `due_on`, jamais par la date de paiement; aucun paiement n’est attribué à un mois sans association explicite du serveur; les montants de synthèse restent ceux de l’API.
+- **Fichiers Finance :** `src/features/finance/monthlyPayments.ts`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/finance/verify-finance.cjs`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts`, `package.json`.
+- **Vérifications :** `npm run test:finance` (16 assertions) et `npm run typecheck` réussis; tests de non-régression et exports Expo à exécuter avant clôture.
+- **Limites ouvertes :** les règlements ne portent pas d’association de facture/période dans le contrat mobile documenté; tests de l’API réelle et captures Light/Dark sur appareil indisponibles dans cette étape. Ne pas lancer Phase 10 avant validation de Phase 09.
+
+### Résultats de validation Phase 09 — 2026-12-11
+
+- ✅ `npm run typecheck`.
+- ✅ `npm run test:finance` — 15 assertions, dont filtre « À payer », dates d’échéance et mois civils traversant deux années.
+- ✅ `npm run test:school`, `npm run test:home`, `npm run test:auth`, `npm run test:navigation`.
+- ✅ `npx expo export --platform android` et `npx expo export --platform ios` — 1 015 modules chacun.
+- ✅ `git diff --check` — aucune erreur; seuls les avertissements de conversion LF/CRLF configurés par Git apparaissent.
+- ⏳ Capture et parcours visuels Light/Dark, tests d’API authentifiés et vérification sur appareil restent requis pour passer le statut à terminé.
+## Phase 10 — Messages et notifications (2026-12-11)
+
+- **Statut :** 🧪 Code et vérifications techniques réussis; validation visuelle Light/Dark, FR/EN et données réelles sur appareil à poursuivre avant clôture complète.
+- **Tâches :** MSG-10-01 recherche/tri/dates/états de liste; MSG-10-02 compteur officiel partagé et badges; MSG-10-03 permissions/destinations de notifications; MSG-10-04 tests et documentation. Les tâches de code sont terminées et vérifiées; la validation terrain reste ouverte.
+- **Modifications :** Messages utilise une recherche accent-insensible des lignes chargées, une indication explicite de pagination, tri par date réelle avec dates invalides après les dates valides, état sans résultat et action charger la suite. Les erreurs de filtre et d’actualisation gardent les données déjà visibles; pagination, filtre et notifications rejettent les réponses hors périmètre utilisateur/établissement/année/profil.
+- **Compteur :** `unread_count` serveur demeure la seule source; le même formateur masque 0, affiche 1–99 puis `99+` dans le Header, BottomNavigation et Menu. Le badge n’infère pas un total à partir d’une page partielle.
+- **Notifications :** permission demandée uniquement si autorisée à redemander et une fois par utilisateur; le refus n’interrompt pas l’inbox. L’ouverture vérifie la destination Messages et l’appartenance de l’établissement au compte connecté.
+- **API non étendue :** lecture paginée `/schools/{schoolId}/messages` et filtre existant `unread=1`; aucun marquage lu, centre de notifications, expéditeur individuel, pièces jointes, réponse ou push distant disponible. Pas de données ou d’actions fictives.
+- **Fichiers code :** `src/features/school/screens/MessagesScreen.tsx`, `src/features/school/components/messages/messages.utils.ts`, `MessageListItem.tsx`, `MessageEmptyState.tsx`, `MessageSummaryCard.tsx`, `messages.styles.ts`, `src/features/school/verify-messages.cjs`, `src/shared/utils/formatBadgeCount.ts`, `src/app/MobileApp.tsx`, `src/components/AppHeader.tsx`, `BottomNavigation.tsx`, `src/features/menu/screens/MenuScreen.tsx`, `src/features/home/components/HomeDashboardSections.tsx`, `src/i18n/translations/en.ts`, `package.json`.
+- **Résultats :** `npm run typecheck`; `test:messages` 33 assertions; `test:auth` 14; `test:navigation` 25; `test:home` 22; `test:school` réussi (12 scénarios Phase 08.1); `test:finance` 16; `npx expo install --check`; exports JavaScript Expo Android et iOS réussis (1 017 modules par plateforme). `expo-doctor` 15/18; `git diff --check` passé après documentation; seuls des avertissements LF/CRLF sont affichés.
+- **Limites :** revue appareil réelle, API authentifiée avec messages non lus et VoiceOver/TalkBack non vérifiés dans ce passage; Expo Doctor garde les anomalies de configuration listées ci-dessus et une vérification catalogue échouée par réponse serveur inattendue.
+- **Git :** modifications précédemment indexées et non indexées préservées; aucun commit/push/build natif/publication.
+
+## Phase 11 — Profil et Account (2026-12-11)
+
+- **Statut :** code et contrôles techniques terminés; contrôle visuel sur appareil et API authentifiée restent ouverts.
+- **Structure :** PageHeader global `Mon profil`; carte `UserProfileCard` identique à celle du Menu; panneau personnel compact; sécurité et formulaire de changement de mot de passe existants; section Account limitée à Privacy Policy et Log out; footer version dynamique.
+- **Données :** compte parent/élève déterminé par `resolveMobileAccountProfile`; rôle affiché depuis cette source. E-mail affiché uniquement s’il est fourni. Téléphone absent du contrat mobile; identifiant et établissement ne sont pas répétés dans le panneau personnel conformément à la consigne existante.
+- **Actions :** Privacy Policy utilise `getConfiguredLegalUrl`/`getValidLegalUrl`; URL non valide => ligne non cliquable et sans chevron. Log out garde une confirmation traduite et réutilise `logout` existant.
+- **Préférences :** le logout ne supprime que la session et les données de compte; `STORAGE_KEYS.darkMode` et `STORAGE_KEYS.language` restent gérés indépendamment. Vérification dédiée du thème et inspection statique LanguageProvider/logout.
+- **Footer :** composant partagé inchangé; version installée `expo-application`, fallback `Constants.expoConfig?.version`, puis nom seul. Couleur/typographie/espacement dérivent du thème commun.
+- **Fichiers code :** `src/features/profile/screens/ProfileScreen.tsx`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts`, `src/features/profile/verify-profile.cjs`, `package.json`. Aucun nouveau composant ni endpoint.
+- **Tests :** Profil 27 assertions; Messages 33; Finance 16; School (12 scénarios Phase 08.1); Home 22; Auth 14; Navigation 25; thème 11; TypeScript et exports JS Android/iOS 1 017 modules réussis. Expo install-check à jour.
+- **Diff Git :** `git diff --check` exécuté après documentation sans erreur de whitespace; avertissements de conversion LF/CRLF uniquement.
+- **Expo Doctor :** 16/18, deux alertes configuration natives préexistantes; pas de modification native.
+- **Limites :** appareil Android non détectable (`adb` absent), simulateur iOS absent; captures, parcours API réelle, TalkBack/VoiceOver et grands textes non vérifiés. Phase 12 non commencée; aucun commit/push/publication.

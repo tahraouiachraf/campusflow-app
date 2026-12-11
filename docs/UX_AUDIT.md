@@ -135,3 +135,62 @@ Phase 07 : l’emploi du temps et les messages se rendent dès que leur propre r
 - Expo Doctor : 16/18. Les deux alertes sont liées à `android.usesCleartextTraffic` et à la présence de propriétés Prebuild avec dossiers natifs; elles sont préexistantes et laissées intactes.
 - Aucun appareil n’est connecté (`adb devices` vide); API authentifiée, rendu Light/Dark FR/EN, formats de taille et accessibilité nécessitent validation terrain.
 - Aucun endpoint, dépendance ou règle d’autorisation modifié; la Phase 08 reste en attente de validation explicite.
+
+### Phase 06 — synchronisation de thème
+
+- **P1 corrigé :** le Login recevait le défaut `darkMode=false`, car `MobileApp` ne lui transmettait pas le thème restauré, alors que les écrans connectés recevaient le thème racine. Ce décalage expliquait Login Light / Home Dark.
+- **Correction :** transmission obligatoire du thème global au Login et à l’onboarding; StatusBar de démarrage synchronisée.
+- **Comportement :** préférence explicite gardée en AsyncStorage, indépendante de l’authentification; première utilisation suit le système et ses changements tant qu’aucun choix explicite n’a été enregistré.
+- **Contrôle terrain :** à documenter uniquement après essai réel sur appareil/émulateur.
+
+## Mise à jour Phase 08 — 11 décembre 2026
+
+- **Résolu dans le code :** faux statuts du planning inférés par l’heure du téléphone et dates de semaines non justifiées par le contrat API. Le planning est maintenant récurrent par jour.
+- **Résolu dans le code :** calendrier d’assiduité non interactif, absence de filtre, compteurs incomplets et confusion des absences justifiées/non justifiées. Les jours sans données restent neutres.
+- **Résolu dans le code :** chargement transport séquentiel qui retardait les autres contenus et erreur silencieuse; le transport dispose maintenant d’un scope, d’une erreur et d’un retry séparés, toujours protégés par permission.
+- **À valider terrain :** tailles de cellules tactiles/calendrier, thème Light/Dark, traductions longues, lecteur d’écran, navigation Android et profils parent/élève.
+- **Limitation persistante :** API ne fournit pas date réelle/annulation/fuseau de cours et ne fournit pas le nombre de séances attendues pour calculer un taux.
+
+## Mise à jour Phase 08.1 — Vie scolaire (11 décembre 2026)
+
+- Corrigé le cas de données d’assiduité masquées par une portée qui omettait utilisateur/mois; les réponses et erreurs utilisent désormais la même clé utilisateur/établissement/année/inscription/mois.
+- Les rafraîchissements du planning, de l’assiduité et du transport gardent les dernières données de la portée active en cas d’échec; un changement de portée ne conserve pas les anciennes données à l’écran.
+- Les statuts approximatifs ou non reconnus ne sont plus convertis en absence/présence. Les absences dont la justification n’est pas un booléen restent classées comme justification inconnue.
+- Reste à valider sur appareil : rendu et navigation réelle du BottomSheet, accessibilité système, affichage Light/Dark FR/EN et erreurs API authentifiées.
+
+
+## Phase 09 — Finance et paiements (2026-12-11)
+
+- **Statut :** 🧪 Implémentation et tests techniques en cours; revue visuelle sur appareil et validation API avec données réelles restent à faire.
+- **Périmètre modifié :** synthèse et mensualités du dossier élève, filtres, détails de factures, historique, gestion d’erreur/réessai et cohérence Light/Dark.
+- **Règles préservées :** aucune modification de route ou contrat API; seuls les mois associés à une facture émise apparaissent; une échéance est déterminée par `due_on`, jamais par la date de paiement; aucun paiement n’est attribué à un mois sans association explicite du serveur; les montants de synthèse restent ceux de l’API.
+- **Fichiers Finance :** `src/features/finance/monthlyPayments.ts`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/finance/verify-finance.cjs`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts`, `package.json`.
+- **Vérifications :** `npm run test:finance` (16 assertions) et `npm run typecheck` réussis; tests de non-régression et exports Expo à exécuter avant clôture.
+- **Limites ouvertes :** les règlements ne portent pas d’association de facture/période dans le contrat mobile documenté; tests de l’API réelle et captures Light/Dark sur appareil indisponibles dans cette étape. Ne pas lancer Phase 10 avant validation de Phase 09.
+
+### Résultats de validation Phase 09 — 2026-12-11
+
+- ✅ `npm run typecheck`.
+- ✅ `npm run test:finance` — 15 assertions, dont filtre « À payer », dates d’échéance et mois civils traversant deux années.
+- ✅ `npm run test:school`, `npm run test:home`, `npm run test:auth`, `npm run test:navigation`.
+- ✅ `npx expo export --platform android` et `npx expo export --platform ios` — 1 015 modules chacun.
+- ✅ `git diff --check` — aucune erreur; seuls les avertissements de conversion LF/CRLF configurés par Git apparaissent.
+- ⏳ Capture et parcours visuels Light/Dark, tests d’API authentifiés et vérification sur appareil restent requis pour passer le statut à terminé.
+## Mise à jour Phase 10 — Messages et notifications (2026-12-11)
+
+- **UX-10-01 — recherche et pagination :** l’inbox peut filtrer localement les messages déjà téléchargés (sans prétendre rechercher côté serveur); limite annoncée et état « aucun résultat » avec possibilité de charger la page suivante. P2, implémenté, tests unitaires/statique passés; contrôle d’usage sur appareil reste ouvert.
+- **UX-10-02 — cohérence du compteur :** Header, Menu, navigation et inbox tirent leur total de `unread_count` serveur; badge absent à zéro, chiffres exacts jusqu’à 99 puis `99+`. P1, implémenté et testé.
+- **UX-10-03 — états d’erreur :** filtre/refresh/pagination gardent les lignes disponibles et proposent une reprise ciblée. Les erreurs réseau et liste vide restent distinctes. P1, implémenté; tests statiques et techniques passés.
+- **UX-10-04 — notification et navigation :** aucune permission de notification refusée ne bloque l’inbox; une destination externe est ouverte seulement si elle correspond à Messages et à une école accessible. P1, implémenté/testé statiquement; parcours device reste ouvert.
+- **Limites connues non maquettées :** le contrat n’expose pas d’action lu/non-lu, d’expéditeur individuel, de pièces jointes, de réponse ni de boîte de notifications persistantes.
+
+## Mise à jour UX — Phase 11 Profil et Account (2026-12-11)
+
+- Carte utilisateur identique au Menu; avatar API ou fallback icône, nom réellement fourni et établissement sur cette carte.
+- Informations personnelles compactes : rôle parent/élève d’après le rôle autorisé et e-mail uniquement s’il existe. Aucun identifiant ou établissement redondant dans cette section; aucun champ contact inventé.
+- Formulaire de changement de mot de passe existant maintenu. Account ne contient que politique de confidentialité et déconnexion.
+- Lien légal accessible uniquement si URL HTTPS centrale valide. Message d’ouverture localisé si l’ouverture échoue.
+- Confirmation déconnexion localisée FR/EN; annulation ne modifie pas la session. Confirmation déclenche le logout unique et fonctionne hors réseau côté local.
+- Footer centré dynamique, pas de hauteur absolue; test responsive logiciel TypeScript passé, mais petits/grands écrans et taille de texte doivent être vus sur appareil.
+- Navigation, statut actif et thème restent gérés par le shell global. Light/Dark et langue persistent après la sortie de session.
+- Validation terrain et lectorat d’écran ouverts car `adb` et simulateur iOS sont absents.

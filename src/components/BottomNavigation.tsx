@@ -5,6 +5,7 @@ import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
 import { C, radii } from '../theme';
 import { useResponsive } from '@/shared/hooks/useResponsive';
+import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
 import { BOTTOM_NAVIGATION_ITEMS } from '@/navigation/routes';
 import type { BottomTab } from '@/navigation/routes';
 export type { BottomTab } from '@/navigation/routes';
@@ -53,7 +54,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
         return <TouchableOpacity
           key={item.key}
           accessibilityRole="tab"
-          accessibilityLabel={t(language, item.label)}
+          accessibilityLabel={item.key === 'messages' && unreadMessages > 0 ? `${t(language, item.label)}. ${t(language, 'Non lus')}: ${unreadMessages}` : t(language, item.label)}
           accessibilityState={active ? { selected: true } : undefined}
             activeOpacity={0.82}
           hitSlop={4}
@@ -71,7 +72,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
           <View style={styles.iconBox}>
             <CampusIcon name={item.icon} size={responsive.compact ? 21 : responsive.tablet ? 24 : 23} color={active ? (darkMode ? C.navSelectedDark : C.blue) : iconColor} />
             {item.key === 'messages' && unreadMessages > 0 ? <View style={[styles.badge, darkMode && styles.badgeDark]}>
-              <Text style={styles.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text>
+              <Text style={styles.badgeText}>{formatBadgeCount(unreadMessages)}</Text>
             </View> : null}
           </View>
           <Text numberOfLines={2} style={[styles.label, darkMode && styles.labelDark, active && styles.labelActive, active && darkMode && styles.labelActiveDark]}>{t(language, item.label)}</Text>

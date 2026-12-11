@@ -9,7 +9,8 @@ import {
 
 import { Text, useLanguage, t } from '@/i18n';
 import type { UserProfile } from '@/types';
-import { brandGradient, C, colors, getProfilePalette, makeThemeStyleSheet } from '@/theme';
+import { brandGradient, C, colors, getProfilePalette, makeThemeStyleSheet, spacing } from '@/theme';
+import type { MobileAccountProfile } from '@/shared/utils/accountRoles';
 import { CampusIcon } from '@/components/CampusIcon';
 import { UserProfileCard } from '@/components/UserProfileCard';
 import { AppFooter } from '@/components/AppFooter';
@@ -19,6 +20,7 @@ import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
 type Props = {
     user: UserProfile;
     schoolName: string;
+    profileType: MobileAccountProfile;
     darkMode?: boolean;
     currentPassword: string;
     setCurrentPassword: (value: string) => void;
@@ -39,6 +41,7 @@ export function ProfileScreen(props: Props) {
     const {
         user,
         schoolName,
+        profileType,
         darkMode = false,
         currentPassword,
         setCurrentPassword,
@@ -53,6 +56,8 @@ export function ProfileScreen(props: Props) {
         logout,
     } = props;
     const profilePalette = getProfilePalette(darkMode);
+    const accountRole = profileType === 'parent' ? 'Compte parent' : profileType === 'student' ? 'Compte élève' : 'Compte non pris en charge';
+    const email = user.email?.trim() || '';
 
     const passwordValid =
         /^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])(?=.*\d).{8,}$/.test(newPassword);
@@ -65,7 +70,7 @@ export function ProfileScreen(props: Props) {
 
     const canSubmit = formValid && !busy;
     const privacyUrl = getValidLegalUrl(getConfiguredLegalUrl('privacyPolicy'));
-    const confirmLogout = () => Alert.alert(t(language, 'Confirmer la déconnexion'), t(language, 'Voulez-vous vraiment vous déconnecter ?'), [
+    const confirmLogout = () => Alert.alert(t(language, 'Déconnexion'), t(language, 'Voulez-vous vraiment vous déconnecter ?'), [
         { text: t(language, 'Annuler'), style: 'cancel' },
         { text: t(language, 'Se déconnecter'), style: 'destructive', onPress: logout },
     ]);
@@ -81,6 +86,11 @@ export function ProfileScreen(props: Props) {
         <View style={s.root}>
 
             <UserProfileCard name={user.name || ''} schoolName={schoolName || t(language, 'Aucun établissement sélectionné')} avatarUrl={user.avatar_url} darkMode={darkMode} />
+            <AppSectionTitle darkMode={darkMode}>{t(language, 'Informations personnelles')}</AppSectionTitle>
+            <AppCard darkMode={darkMode} style={s.personalCard}>
+                <AppListItem title={t(language, 'Type de compte')} subtitle={t(language, accountRole)} icon="profile" darkMode={darkMode} minHeight={email ? 64 : 58} showChevron={false} accessibilityLabel={t(language, accountRole)} />
+                {email ? <><AppDivider darkMode={darkMode} /><AppListItem title={t(language, 'Adresse e-mail')} subtitle={email} icon="mail" darkMode={darkMode} minHeight={64} showChevron={false} accessibilityLabel={t(language, 'Adresse e-mail') + ': ' + email} /></> : null}
+            </AppCard>
             {/* ==========================================
                 SÉCURITÉ DU COMPTE
             ========================================== */}
@@ -304,7 +314,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         paddingBottom: 12,
     },
 
-    personalCard: { padding: 14, borderRadius: 18, backgroundColor: C.white, borderWidth: 1, borderColor: colors.light.border, marginBottom: 25 },
+    personalCard: { marginBottom: spacing.sectionCompact },
 
     /* INFORMATION ROWS */
 

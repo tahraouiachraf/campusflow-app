@@ -7,6 +7,7 @@ import { C, colors, getFeatureColors, getThemeColors, radii, spacing } from '@/t
 import { UserProfileCard } from '@/components/UserProfileCard';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { AppBadge, AppListItem } from '@/shared/components';
+import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
 import { MENU_NAVIGATION_ITEMS } from '@/navigation/routes';
 import type { MenuDestination } from '@/navigation/routes';
 
@@ -26,7 +27,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
             <View style={[s.linkList, darkMode && s.darkCard]}>{MENU_NAVIGATION_ITEMS.filter(item => (showFamilyNavigation || item.key !== 'students') && (isSupportedProfile || item.key === 'home' || item.key === 'profile')).map(item => {
                 const featureColor = getFeatureColors(item.colorKey, darkMode);
                 const unreadBadge = item.key === 'messages' && unreadCount > 0
-                    ? <AppBadge tone="info" variant="solid" compact darkMode={darkMode} accessibilityLabel={`${t(language, 'Non lus')}: ${unreadCount}`}>{unreadCount > 9 ? '9+' : unreadCount}</AppBadge>
+                    ? <AppBadge tone="info" variant="solid" compact darkMode={darkMode} accessibilityLabel={`${t(language, 'Non lus')}: ${unreadCount}`}>{formatBadgeCount(unreadCount)}</AppBadge>
                     : undefined;
                 return <AppListItem
                     key={item.key}

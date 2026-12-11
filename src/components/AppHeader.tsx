@@ -8,6 +8,7 @@ import { AnimatedHeaderBackground } from './AnimatedHeaderBackground';
 import { C, getHeaderPalette, getMenuAccountPalette } from '../theme';
 import { responsiveFontSize } from '@/theme/tokens';
 import { useResponsive } from '@/shared/hooks/useResponsive';
+import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
 
 type Props = {
   schoolName: string;
@@ -98,9 +99,9 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, s
         <Text numberOfLines={1} style={[s.welcome, { color: palette.muted }]}>{t(language, 'Bienvenue')} 👋</Text>
       </View>
       {showActions ? <View style={[s.actions, { gap: responsive.compact ? 8 : 10 }]}>
-        {showMessages ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} onPress={onMessages} activeOpacity={0.82} style={[s.action, { backgroundColor: palette.actionBackground, borderColor: palette.actionBorder }]}>
+        {showMessages ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={unreadMessages > 0 ? `${t(language, 'Messages')}. ${t(language, 'Non lus')}: ${unreadMessages}` : t(language, 'Messages')} onPress={onMessages} activeOpacity={0.82} style={[s.action, { backgroundColor: palette.actionBackground, borderColor: palette.actionBorder }]}>
           <CampusIcon name="bell" size={22} color={palette.icon} />
-          {unreadMessages > 0 ? <Animated.View style={[s.badge, { transform: [{ scale: badgeScale }] }]}><Text style={s.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text></Animated.View> : null}
+          {unreadMessages > 0 ? <Animated.View style={[s.badge, { transform: [{ scale: badgeScale }] }]}><Text style={s.badgeText}>{formatBadgeCount(unreadMessages)}</Text></Animated.View> : null}
         </TouchableOpacity> : null}
         <MenuToggleButton open={false} onPress={onMenu} compact={responsive.compact} darkMode={darkMode} iconColor={palette.icon} />
       </View> : null}

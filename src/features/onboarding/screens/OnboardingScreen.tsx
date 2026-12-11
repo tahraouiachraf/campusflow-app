@@ -11,7 +11,7 @@ import { OnboardingIllustration } from '../components/OnboardingIllustration';
 import { OnboardingPagination } from '../components/OnboardingPagination';
 import { createOnboardingStyles } from '../styles/onboarding.styles';
 
-export function OnboardingScreen({ onDone, darkMode = false }: { onDone: () => void; darkMode?: boolean }) {
+export function OnboardingScreen({ onDone, darkMode }: { onDone: () => void; darkMode: boolean }) {
   const language = useLanguage();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();

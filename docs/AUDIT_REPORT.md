@@ -260,3 +260,91 @@ Implémentation réalisée à partir des données/contextes déjà chargés. Le 
 
 
 Phase 07 : les erreurs affichent une action de relance propre à chaque bloc (emploi du temps, assiduité, finances, messages). Cela remplace la limitation de rafraîchissement global mentionnée dans la première note UX.
+
+## Correctif Phase 06 — thème Login
+
+**Anomalie et cause confirmée :** `LoginScreen` déclarait `darkMode` facultatif et le remplaçait par `false`; son appel depuis `MobileApp` omettait cette prop. Le thème racine restauré continuait à gouverner Home et les écrans connectés, tandis que Login restait Light. L’onboarding avait également un défaut Light facultatif.
+
+**Correction :** le thème racine est maintenant transmis explicitement au Login et à l’onboarding. La préférence explicite reste persistée indépendamment de la session; sans préférence, l’application suit le système. Le StatusBar au démarrage utilise aussi la valeur racine. Aucun contrat métier, API ou réglage natif n’a été modifié.
+
+**Résultats :** `npm run typecheck`, `npm run test:auth` (14 assertions), `npm run test:navigation` (25), `node src/app/verify-theme.cjs` (11 assertions ciblées) et `git diff --check` réussis. `adb devices` n’a pas pu s’exécuter car la commande ADB n’est pas disponible; aucune validation visuelle appareil/émulateur n’est déclarée.
+
+**Limite SplashScreen :** l’écran natif précède l’exécution JavaScript et ne peut pas lire la préférence AsyncStorage à cet instant. Ses ressources/couleurs éventuelles sont donc pilotées par la configuration native/système; elles n’ont pas été modifiées dans ce correctif, conformément au périmètre. Le premier écran interactif (Login, réglages ou onboarding) attend la restauration de la préférence; le squelette d’attente reste non interactif.
+
+## Phase 08 — Vie scolaire, planning et assiduité (11 décembre 2026)
+
+| Domaine | Constat traité | Impact | Vérification | État restant |
+|---|---|---|---|---|
+| Planning | Statuts et semaines datées inférés malgré une API récurrente | Risque d’information trompeuse | Source revue, tests de tri/temps | Validation UI et API terrain |
+| Assiduité | Calendrier non sélectionnable et métriques sans absences non justifiées | Consultation incomplète | 24 assertions ciblées | Vérifier avec jeu API réel et accessibilité |
+| Transport | Appel séquentiel et erreurs absorbées dans le chargement scolaire | Retarde les autres cartes, erreur masquée | Scope/permission/retry testés statiquement; TypeScript | Erreurs HTTP réelles sur appareil |
+| Profils | Sélecteur planning distinct de la sélection globale | Risque de divergence entre écrans | Réutilisation `SchoolProfileCard` | Parcours multi-enfants terrain |
+
+**État technique :** typecheck, 24 assertions scolaires, Auth 14, Navigation 25, Home 22, Expo install check, diff check réussis. Expo Doctor/exports en cours à la date du présent rapport; ne pas revendiquer rendu visuel ni validation sur appareil. Les limites exactes du contrat API sont documentées dans `TASKS.md`.
+
+### Vérifications techniques finales Phase 08
+
+Les exports Metro Android/iOS ont réussi à 1015 modules; ils ne constituent pas des builds natifs. TypeScript et toutes les suites ciblées ont réussi (School 24, Auth 14, Navigation 25, Home 22). Expo Doctor : 16/18; deux alertes préexistantes de schéma/configuration native, non corrigées car hors périmètre explicitement protégé. `git diff --check` sans erreur de whitespace (seulement avertissements LF/CRLF). Les captures, parcours API authentifié, TalkBack/VoiceOver et rendu réel Android/iOS restent à effectuer sur appareil.
+
+## Phase 08.1 — Résultats de consolidation (11 décembre 2026)
+
+**Anomalies corrigées :** portées incohérentes entre réponses d’assiduité et contexte courant; risque d’afficher des résultats périmés; classification trop permissive des statuts; calcul agrégé de durée potentiellement trompeur pour des plages chevauchantes, y compris des chevauchements imbriqués; parsing permissif de dates calendaires.
+
+**Contrôles :** 12 scénarios de régression ajoutés pour dates, années bissextiles, horaires manquants, plages valides/invalides, chevauchements, statuts exacts et événements multiples du même jour. TypeScript et suites ciblées documentés dans le rapport de réalisation.
+
+**Limites :** aucune validation visuelle sur Android/iOS ni requête API authentifiée n’est revendiquée; les deux alertes Expo Doctor antérieures restent hors périmètre. Aucun endpoint, rôle, permission, contrat, feature flag ou configuration native n’a été modifié.
+
+### Vérification finale Phase 08.1 — 11 décembre 2026
+
+- `npm run typecheck` : réussi après toutes les corrections.
+- `npm run test:school` : réussi, avec 12 scénarios Phase 08.1 et les assertions statiques de portées/permissions/états.
+- `npm run test:home` : 22 contrôles réussis; `npm run test:auth` : 14; `npm run test:navigation` : 25.
+- Exports `npx expo export --platform android` et `--platform ios` : réussis, 1015 modules chacun. Ce sont des bundles JS, pas des builds natifs.
+- `npx expo install --check` : dépendances déclarées à jour selon la carte Expo locale; le réseau étant désactivé, la comparaison avec les versions publiées n’a pas pu être confirmée.
+- `npx expo-doctor` : 16/18. Les deux anomalies préexistantes restent : `android.usesCleartextTraffic` hors schéma Expo et dossiers Android/iOS natifs non synchronisés avec les propriétés Prebuild. Pas de changement de configuration native.
+- `git diff --check` : aucune erreur de whitespace; avertissements de conversion LF/CRLF seulement.
+- Validation visuelle/appareil, VoiceOver/TalkBack et API authentifiée : non exécutées dans cette session; elles restent ouvertes et ne sont pas revendiquées.
+
+
+## Phase 09 — Finance et paiements (2026-12-11)
+
+- **Statut :** 🧪 Implémentation et tests techniques en cours; revue visuelle sur appareil et validation API avec données réelles restent à faire.
+- **Périmètre modifié :** synthèse et mensualités du dossier élève, filtres, détails de factures, historique, gestion d’erreur/réessai et cohérence Light/Dark.
+- **Règles préservées :** aucune modification de route ou contrat API; seuls les mois associés à une facture émise apparaissent; une échéance est déterminée par `due_on`, jamais par la date de paiement; aucun paiement n’est attribué à un mois sans association explicite du serveur; les montants de synthèse restent ceux de l’API.
+- **Fichiers Finance :** `src/features/finance/monthlyPayments.ts`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/finance/verify-finance.cjs`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts`, `package.json`.
+- **Vérifications :** `npm run test:finance` (16 assertions) et `npm run typecheck` réussis; tests de non-régression et exports Expo à exécuter avant clôture.
+- **Limites ouvertes :** les règlements ne portent pas d’association de facture/période dans le contrat mobile documenté; tests de l’API réelle et captures Light/Dark sur appareil indisponibles dans cette étape. Ne pas lancer Phase 10 avant validation de Phase 09.
+
+### Résultats de validation Phase 09 — 2026-12-11
+
+- ✅ `npm run typecheck`.
+- ✅ `npm run test:finance` — 15 assertions, dont filtre « À payer », dates d’échéance et mois civils traversant deux années.
+- ✅ `npm run test:school`, `npm run test:home`, `npm run test:auth`, `npm run test:navigation`.
+- ✅ `npx expo export --platform android` et `npx expo export --platform ios` — 1 015 modules chacun.
+- ✅ `git diff --check` — aucune erreur; seuls les avertissements de conversion LF/CRLF configurés par Git apparaissent.
+- ⏳ Capture et parcours visuels Light/Dark, tests d’API authentifiés et vérification sur appareil restent requis pour passer le statut à terminé.
+## Phase 10 — Audit Messages et notifications (2026-12-11)
+
+| Anomalie | Priorité | Fichiers | Impact / solution | État |
+|---|---|---|---|---|
+| Recherche non disponible et pagination peu explicite | P2 | `MessagesScreen.tsx`, `messages.utils.ts` | Recherche locale sans promesse serveur; signaler la portée chargée et offrir charger la suite | Corrigé, 33 assertions et TypeScript passés |
+| Erreurs de filtre pouvant remplacer prématurément la liste | P1 | `MobileApp.tsx`, `MessagesScreen.tsx` | Conserver le filtre/lignes antérieurs et proposer réessai | Garde implémentée et vérifiée |
+| Badges plafonnés différemment entre surfaces | P1 | `AppHeader.tsx`, `BottomNavigation.tsx`, `MenuScreen.tsx` | Formatter partagé, zéro caché, 99+ | Corrigé et testé |
+| Destination de notification insuffisamment bornée | P1 | `MobileApp.tsx` | Valider `destination`, token/profil et établissement autorisé | Corrigé/testé statiquement |
+| API sans lecture, marquage lu, pièce jointe ou boîte de notifications | P1 | `src/features/school/services/schoolApi.ts` | Ajouter ces capacités uniquement côté serveur avec contrat explicite avant toute UI correspondante | Ouvert, hors périmètre Phase 10 mobile |
+| Validation terrain Light/Dark, FR/EN et lecteur d’écran indisponible | P2 | Messages / appareil | Parcours sur appareil et API authentifiée, iOS/Android | Ouvert |
+
+**Contrôles :** TypeScript; `test:messages` 32; Auth 14; Navigation 25; Home 22; School (12 régressions Phase 08.1); Finance 16; Expo install-check; export Expo JavaScript Android/iOS réussis. Expo Doctor 15/18, avec deux anomalies de configuration et une réponse inattendue du catalogue React Native. La vérification visuelle/API sur appareil n’est pas revendiquée.
+
+## Audit Phase 11 — Profil et Account (2026-12-11)
+
+| ID | Priorité | Observation | Résultat |
+|---|---|---|---|
+| PROFILE-11-01 | P1 | Section personnelle auparavant absente; risque de confusion entre rôle parent et élève | Ajout d’un libellé de type de compte issu du résolveur central et de l’e-mail API s’il existe; aucun rôle déduit des champs libres |
+| PROFILE-11-02 | P1 | Informations potentiellement redondantes/sensibles | Carte Menu partagée conserve nom/photo/établissement; panneau n’affiche pas username/ID/permissions/token ni établissement dupliqué; aucun téléphone fictif |
+| PROFILE-11-03 | P1 | Actions Account et lien légal doivent rester vérifiables | Deux actions uniquement; URL privacy via helper HTTPS central; URL absente/invalide non interactive |
+| PROFILE-11-04 | P1 | Déconnexion et préférences doivent rester indépendantes | Handler local sécurisé existant confirmé; SecureStore/data/routes nettoyés avant révocation non bloquante; préférences thème/langue non supprimées |
+| PROFILE-11-05 | P2 | Version peut différer de la version installée | Footer partagé lit version native puis Expo, sans valeur codée en dur |
+| PROFILE-11-06 | P2 | Vérification de rendu réel non disponible dans l’environnement | Light/Dark, langues, grands textes, lecteurs d’écran et API authentifiée restent à valider sur appareils |
+
+**Contrôles :** TypeScript; profil 27; messages 33; finance 16; school/home/auth/navigation; thème 11; Expo install-check; exports JS Android/iOS; Expo Doctor 16/18 (deux alertes de config native). Pas de contrôle appareil/API réelle revendiqué.

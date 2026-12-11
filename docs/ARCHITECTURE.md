@@ -93,3 +93,47 @@ Sources existantes, sans changement de contrat : `fetchTimetable` (`/schools/{sc
 
 
 Phase 07 : les erreurs affichent une action de relance propre à chaque bloc (emploi du temps, assiduité, finances, messages). Cela remplace la limitation de rafraîchissement global mentionnée dans la première note UX.
+
+## Phase 08 — données et affichage du module scolaire
+
+- `MobileApp` garde l’orchestration des services et les scopes utilisateur/établissement/année/dossier. Les réponses transport ont un scope séparé utilisateur/établissement/année/mois et ne deviennent visibles que si le scope courant correspond.
+- Transport est chargé indépendamment. Son échec ou retry ne bloque pas le planning, les messages ni le reste de Vie scolaire; la garde `services.manage` est conservée.
+- Le planning API étant récurrent, `TimetableScreen` groupe par jour, trie les horaires valides et affiche les détails disponibles. Il ne fabrique pas de séances datées ni de statut à partir de l’horloge.
+- Le calendrier assiduité utilise seulement les événements `AttendanceItem` du mois courant; les jours vides sont neutres. Le tri/filtering reste local. Le champ `justified` distingue les absences sans mutation.
+- `SchoolProfileCard`, `SchoolProfileState`, `EmptyState`, composants Skeleton, `CampusIcon`, `PageHeader` et `SchoolPalette` sont réutilisés. Pas de nouvelle dépendance ou endpoint.
+
+## Phase 08.1 — Portées et états du module scolaire
+
+Les collections de planning, d’assiduité et de transport sont exposées uniquement si leur clé de portée correspond au contexte courant. Le planning est scoppé par utilisateur/établissement/année/profil; l’assiduité ajoute l’inscription de l’élève et le mois; le transport ajoute le mois et respecte `services.manage`. Une réponse d’erreur lors d’un rafraîchissement de même portée ne remplace pas les dernières lignes réussies. Un changement de portée invalide l’ancien résultat avant affichage. Les états de chargement et d’erreur restent propres à chaque bloc, sans contrat API supplémentaire.
+
+
+## Phase 09 — Finance et paiements (2026-12-11)
+
+- **Statut :** 🧪 Implémentation et tests techniques en cours; revue visuelle sur appareil et validation API avec données réelles restent à faire.
+- **Périmètre modifié :** synthèse et mensualités du dossier élève, filtres, détails de factures, historique, gestion d’erreur/réessai et cohérence Light/Dark.
+- **Règles préservées :** aucune modification de route ou contrat API; seuls les mois associés à une facture émise apparaissent; une échéance est déterminée par `due_on`, jamais par la date de paiement; aucun paiement n’est attribué à un mois sans association explicite du serveur; les montants de synthèse restent ceux de l’API.
+- **Fichiers Finance :** `src/features/finance/monthlyPayments.ts`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/finance/verify-finance.cjs`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts`, `package.json`.
+- **Vérifications :** `npm run test:finance` (16 assertions) et `npm run typecheck` réussis; tests de non-régression et exports Expo à exécuter avant clôture.
+- **Limites ouvertes :** les règlements ne portent pas d’association de facture/période dans le contrat mobile documenté; tests de l’API réelle et captures Light/Dark sur appareil indisponibles dans cette étape. Ne pas lancer Phase 10 avant validation de Phase 09.
+
+### Résultats de validation Phase 09 — 2026-12-11
+
+- ✅ `npm run typecheck`.
+- ✅ `npm run test:finance` — 15 assertions, dont filtre « À payer », dates d’échéance et mois civils traversant deux années.
+- ✅ `npm run test:school`, `npm run test:home`, `npm run test:auth`, `npm run test:navigation`.
+- ✅ `npx expo export --platform android` et `npx expo export --platform ios` — 1 015 modules chacun.
+- ✅ `git diff --check` — aucune erreur; seuls les avertissements de conversion LF/CRLF configurés par Git apparaissent.
+- ⏳ Capture et parcours visuels Light/Dark, tests d’API authentifiés et vérification sur appareil restent requis pour passer le statut à terminé.
+## Phase 10 — Messages et notifications
+
+Le screen `MessagesScreen` repose sur `fetchSchoolMessages` et `fetchUnreadMessages`, sans nouvelle route. Le total non lu est toujours le champ `unread_count` fourni par le serveur. Une fonction partagée formate les badges et maintient la même règle dans le Header, la navigation et le Menu. La recherche est locale aux pages chargées; le screen annonce cette limite. Les réponses de filtre/pagination et les destinations de notification sont vérifiées contre le scope de session et les établissements accessibles.
+
+Limites API observées : pas de route marquer lu, pas de modèle/endpoint de notifications persistantes, pas de données de nom d’expéditeur individuel, pièces jointes ou réponse. Les notifications présentes sont locales et déclenchées à partir des messages réels; aucun token serveur ni push distant n’est configuré. Le refus de permission ne bloque pas l’usage de l’inbox.
+
+## Phase 11 — Profil et Account
+
+`ProfileScreen` reçoit le profil de session, l’établissement actif et `profileType` issu de `resolveMobileAccountProfile(school.roles)`. La seule nouvelle présentation dérive de données déjà disponibles : rôle parent/élève et e-mail non vide; aucun nouvel appel API n’est créé. Les lignes username/ID et établissement ne sont pas réintroduites dans les informations personnelles; nom/photo/établissement restent sur la carte partagée du Menu.
+
+La politique utilise `config/legalLinks.ts`, qui lit `Constants.expoConfig.extra.privacyPolicyUrl` et n’accepte que les URL publiques HTTPS valides. Le footer Login et le Profil partagent la même configuration. Le footer d’application lit d’abord `expo-application`, ensuite la version Expo, et enfin n’affiche que la marque.
+
+La déconnexion appelle le handler unique de `MobileApp`: invalide les réponses de session via generation, nettoie SecureStore et toutes les données utilisateur locales, remet la navigation à Home (Login après absence de token), puis tente `/auth/logout` sans attendre le réseau. Les clés de thème et de langue sont des préférences AsyncStorage indépendantes et restent conservées. Aucun contrat d’API, rôle, permission ni config native n’a changé.

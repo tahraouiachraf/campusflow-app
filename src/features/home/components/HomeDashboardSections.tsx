@@ -8,6 +8,7 @@ import { money } from '@/shared/utils/currency';
 import { Text, t, useLanguage } from '@/i18n';
 import { getThemeColors, spacing } from '@/theme/tokens';
 import { nearestOutstandingDueDate, summarizeAttendance } from '../homeDashboard';
+import { sortMessagesChronologically } from '@/features/school/components/messages/messages.utils';
 
 type Props = {
   student: ApiStudent | null;
@@ -68,7 +69,7 @@ export function HomeDashboardSections({ student, attendance, attendanceLoading, 
   const attendanceSummary = summarizeAttendance(attendance);
   const period = formatPeriod(attendancePeriod, language);
   const dueDate = nearestOutstandingDueDate(finance);
-  const sortedMessages = messages.slice().sort((a, b) => b.sent_at.localeCompare(a.sent_at)).slice(0, 2);
+  const sortedMessages = sortMessagesChronologically(messages).slice(0, 2);
 
   return <>
     {student ? <>
@@ -147,7 +148,7 @@ export function HomeDashboardSections({ student, attendance, attendanceLoading, 
                   />
                 </React.Fragment>)}
           </>}
-        {unreadMessages > 0 ? <AppText variant="caption" tone="info" darkMode={darkMode} style={{ paddingHorizontal: spacing.sm, paddingBottom: spacing.xs }}>{t(language, 'Messages non lus')}: {unreadMessages > 99 ? '99+' : unreadMessages}</AppText> : null}
+        {unreadMessages > 0 ? <AppText variant="caption" tone="info" darkMode={darkMode} style={{ paddingHorizontal: spacing.sm, paddingBottom: spacing.xs }}>{t(language, 'Messages non lus')}: {unreadMessages}</AppText> : null}
       </AppCard>
     </AppSection>
   </>;
