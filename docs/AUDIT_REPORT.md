@@ -348,3 +348,24 @@ Les exports Metro Android/iOS ont réussi à 1015 modules; ils ne constituent pa
 | PROFILE-11-06 | P2 | Vérification de rendu réel non disponible dans l’environnement | Light/Dark, langues, grands textes, lecteurs d’écran et API authentifiée restent à valider sur appareils |
 
 **Contrôles :** TypeScript; profil 27; messages 33; finance 16; school/home/auth/navigation; thème 11; Expo install-check; exports JS Android/iOS; Expo Doctor 16/18 (deux alertes de config native). Pas de contrôle appareil/API réelle revendiqué.
+## Rapport Phase 12 — États d’interface, Skeletons et animations (2026-12-11)
+
+- **Audit initial :** Shimmer 1 600 ms, palettes Light/Dark, Skeletons spécifiques et conservation partielle à l’actualisation déjà présents. Erreurs hétérogènes et listeners Reduce Motion dispersés. Pas de détecteur réseau fiable.
+- **Réalisé :** fournisseur Reduce Motion unique; suspension animations inutiles; EmptyState sémantique; états Loading/Error/Offline contrôlés; erreurs/retry harmonisés; squelettes d’écran préservés.
+- **Créés :** FeedbackStates.tsx, useMotionPreferences.tsx, feedback.ts; alias AppEmptyState maintient la compatibilité.
+- **Confirmation/Toast :** confirmation native maintenue; aucun feedback fictif ou délai.
+- **Mesures :** Shimmer 1 600 ms et fade 180 ms; pas de profilage FPS ou rendu effectué.
+- **Contrôles :** TypeScript; feedback 33; Messages 33; Profile 27; Finance 16; School (régressions 08.1); Home 22; Auth 14; Navigation 25; thème 11; Expo install-check; Expo Doctor 16/18 (2 alertes natives préexistantes); diff check.
+- **Limites :** exports Expo à consigner; revue visuelle Light/Dark FR/EN, TalkBack/VoiceOver, tailles de texte, API authentifiée et animations sur appareil ouvertes; adb/simulateur iOS absents. P0 autorisations serveur hors périmètre. Phase 13 non commencée.
+- Aucun endpoint, rôle, permission, donnée persistante, config native, commit, push, build natif ou publication modifié/effectué.
+**Exports finaux :** bundles JavaScript Expo Android et iOS réussis, 1 020 modules par plateforme. Cela ne constitue pas un build natif ni une validation de rendu.
+
+## Rapport Phase 13 — performance, API et sécurité (11 décembre 2026)
+
+- Le client XHR garde le timeout de 25 s, ajoute AbortSignal et distingue annulation, timeout et erreurs HTTP; les lectures dépendantes d’un scope sont interrompues lors du changement de contexte. Guards tardifs conservés.
+- Le garde HTTPS est exécuté avant toute restauration de session persistée. SecureStore/AsyncStorage, secrets/logs et absence de cache de données sensibles ont été audités.
+- TypeScript, test API client 11 assertions, tests School/Messages/Auth et exports Android/iOS (1 020 modules) réussissent.
+- Exports : Android 3 137 636 octets (avant 3 133 541); iOS 3 125 132 (avant 3 121 028). Cela ajoute ~4.1 KB de code; aucune amélioration de performance ou taille n’est revendiquée. Démarrage, FPS, mémoire, trafic et taille native restent non mesurés.
+- npm audit production arbre : 26 avis (1 critique, 3 élevés, 22 modérés), plusieurs transitifs d’outillage/build. Aucune mise à jour automatique car des fixes npm proposés rétrogradent Expo ou sautent une version majeure RN. Deux anomalies Expo Doctor existantes persistent.
+- P0 ouverts : vérifier autorisations/isolation tenant/élève sur API Laravel de test; vérifier la signature de l’AAB EAS publié. Le release Gradle local utilise debug signing et aucun changement natif/signature n’a été fait.
+- Protocole de test backend, inventaire stockage et risques détaillés dans `docs/SECURITY_AUDIT.md`; measurements et décisions cache/retry dans `docs/PERFORMANCE_REPORT.md`.

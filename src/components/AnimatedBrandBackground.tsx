@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getBrandBackgroundPalette } from '@/theme';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 type Props = { darkMode?: boolean; visible?: boolean; showBase?: boolean };
 
@@ -12,15 +13,9 @@ export function AnimatedBrandBackground({ darkMode = false, visible = true, show
   const drift = useRef(new Animated.Value(0)).current;
   const breath = useRef(new Animated.Value(0)).current;
   const rotation = useRef(new Animated.Value(0)).current;
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReducedMotion();
   const [appActive, setAppActive] = useState(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
 
-  useEffect(() => {
-    let mounted = true;
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    AccessibilityInfo.isReduceMotionEnabled().then(v => { if (mounted) setReduceMotion(v); }).catch(() => undefined);
-    return () => { mounted = false; sub.remove(); };
-  }, []);
   useEffect(() => {
     const sub = AppState.addEventListener('change', state => setAppActive(state === 'active'));
     return () => sub.remove();

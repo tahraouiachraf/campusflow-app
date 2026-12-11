@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Path, Stop } from 'react-native-svg';
 import { getLoginWavePalette } from '@/theme';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 const AnimatedView = Animated.View;
 
@@ -15,15 +16,12 @@ export function AnimatedLoginWaveBackground({ darkMode = false }: { darkMode?: b
   const topAccent = useRef(new Animated.Value(0)).current;
   const bottomPrimary = useRef(new Animated.Value(0)).current;
   const bottomAccent = useRef(new Animated.Value(0)).current;
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReducedMotion();
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
 
   useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
     const appSubscription = AppState.addEventListener('change', state => setAppActive(state === 'active'));
-    return () => { mounted = false; subscription.remove(); appSubscription.remove(); };
+    return () => appSubscription.remove();
   }, []);
 
   useEffect(() => {

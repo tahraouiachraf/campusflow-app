@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, Linking, View } from 'react-native';
 import { EmptyState } from '@/components/EmptyState';
+import { AppErrorState } from '@/components/FeedbackStates';
 import { AppButton } from '@/shared/components';
 import { getConfiguredLegalUrl } from '@/config/legalLinks';
 import { Text, t, useLanguage } from '@/i18n';
@@ -67,6 +68,8 @@ export function SchoolProfileState({
   const content = copy[kind];
   const supportUrl = kind === 'error' || kind === 'no-academic-year' ? undefined : getConfiguredLegalUrl('support');
 
+  if (kind === 'error') return <AppErrorState title={content.title} description={errorMessage || content.description} onRetry={onRetry} darkMode={darkMode} />;
+
   const openSupport = () => {
     if (!supportUrl) return;
     void Linking.openURL(supportUrl).catch(() => {
@@ -75,8 +78,7 @@ export function SchoolProfileState({
   };
 
   return <View style={{ alignItems: 'stretch', gap: 8 }}>
-    <EmptyState icon={content.icon} title={content.title} description={kind === 'error' && errorMessage ? errorMessage : content.description} large />
-    {kind === 'error' && onRetry ? <AppButton label={t(language, 'Réessayer')} onPress={onRetry} variant="outline" darkMode={darkMode} style={{ alignSelf: 'center', minWidth: 150 }} /> : null}
+    <EmptyState icon={content.icon} title={content.title} description={content.description} large />
     {supportUrl ? <AppButton label={t(language, 'Contacter l’assistance')} onPress={openSupport} rightIcon="chevron" variant="secondary" darkMode={darkMode} style={{ alignSelf: 'center', minWidth: 190 }} /> : null}
   </View>;
 }

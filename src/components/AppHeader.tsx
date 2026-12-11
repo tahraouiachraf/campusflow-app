@@ -9,6 +9,7 @@ import { C, getHeaderPalette, getMenuAccountPalette } from '../theme';
 import { responsiveFontSize } from '@/theme/tokens';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 type Props = {
   schoolName: string;
@@ -55,6 +56,7 @@ export function MenuOverlayHeader({ onClose, darkMode = false }: { onClose: () =
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const palette = getHeaderPalette(darkMode);
+  const reduceMotion = useReducedMotion();
 
   return <View style={[s.menuOverlayRoot, { paddingTop: insets.top + (responsive.compact ? 7 : 9), paddingHorizontal: responsive.pageGutter }]}>
     <LinearGradient pointerEvents="none" colors={[...palette.gradient]} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -70,6 +72,7 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, s
   const language = useLanguage();
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const palette = getHeaderPalette(darkMode);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const badgeScale = useRef(new Animated.Value(0)).current;
@@ -79,10 +82,11 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, s
   useEffect(() => {
     badgeScale.stopAnimation();
     if (unreadMessages > 0) {
+      if (reduceMotion) { badgeScale.setValue(1); return; }
       badgeScale.setValue(0.65);
       Animated.spring(badgeScale, { toValue: 1, speed: 28, bounciness: 3, useNativeDriver: true, isInteraction: false }).start();
     } else badgeScale.setValue(0);
-  }, [unreadMessages, badgeScale]);
+  }, [unreadMessages, badgeScale, reduceMotion]);
 
   return <View style={[
     s.appRoot,
@@ -120,8 +124,9 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, s
 export function MenuToggleButton({ open, onPress, compact = false, darkMode = false, iconColor = C.white }: { open: boolean; onPress: () => void; compact?: boolean; darkMode?: boolean; iconColor?: string }) {
   const language = useLanguage();
   const scale = useRef(new Animated.Value(1)).current;
+  const reduceMotion = useReducedMotion();
   const palette = getHeaderPalette(darkMode);
-  const animateScale = (toValue: number) => Animated.spring(scale, { toValue, speed: 30, bounciness: 2, useNativeDriver: true }).start();
+  const animateScale = (toValue: number) => { if (reduceMotion) return; Animated.spring(scale, { toValue, speed: 30, bounciness: 2, useNativeDriver: true, isInteraction: false }).start(); };
   return <Animated.View style={{ transform: [{ scale }] }}>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, open ? 'Fermer le menu' : 'Ouvrir le menu')} accessibilityState={{ expanded: open }} onPress={onPress} onPressIn={() => animateScale(0.94)} onPressOut={() => animateScale(1)} activeOpacity={1} style={[s.action, { backgroundColor: palette.actionBackground, borderColor: palette.actionBorder }, compact && s.actionCompact]}>
       <CampusIcon name={open ? 'close' : 'menu'} menuOpen={open} size={23} color={iconColor} />

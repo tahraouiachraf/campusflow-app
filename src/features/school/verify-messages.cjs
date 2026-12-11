@@ -61,9 +61,9 @@ check(/schoolDataScope\.current === requestedScope/.test(mobile), 'pagination re
 check(/if \(schoolDataScope\.current !== scope\) \{[\s\S]*?setUnreadMessagesCount\(0\)/.test(mobile), 'unread count resets when the data scope changes');
 check(/data\.destination !== 'messages'/.test(mobile) && /schools\.find\(item => item\.id === data\.schoolId\)/.test(mobile), 'notification route checks destination and accessible school');
 check(/canAskAgain && !alreadyAsked/.test(mobile) && /requestPermissionsAsync\(\)/.test(mobile), 'permission prompts are conditional and limited');
-check(/fetchUnreadMessages\(serverUrl, school\.id, token\)/.test(mobile) && /60_000/.test(mobile), 'foreground unread refresh uses existing messages API');
+check(/fetchUnreadMessages\(serverUrl, school\.id, token, controller\.signal\)/.test(mobile) && /60_000/.test(mobile), 'foreground unread refresh uses existing messages API and cancels on scope cleanup');
 check(header.includes('formatBadgeCount(unreadMessages)') && bottom.includes('formatBadgeCount(unreadMessages)') && menu.includes('formatBadgeCount(unreadCount)'), 'header, navigation and menu share the 99+ badge formatter');
-check(/error/.test(screen) && /Réessayer/.test(screen) && /canLoadMore/.test(screen), 'messages expose retry and pagination states');
+check(/AppErrorState/.test(screen) && /onRetry/.test(screen) && /canLoadMore/.test(screen), 'messages expose shared retry and pagination states');
 check(/'Aucun message ne correspond à la recherche':'No messages match your search'/.test(i18n), 'English search copy is translated');
 check(/darkMode=\{darkMode\}/.test(mobile), 'messages keep the active theme prop');
 console.log(`Phase 10 messages checks passed: ${checks} assertions.`);

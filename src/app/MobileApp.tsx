@@ -6,6 +6,7 @@ import { Alert, AppState, Appearance, BackHandler, RefreshControl, ScrollView, T
 import { LanguageProvider, Text, t, useLanguage, useSetLanguage } from '@/i18n';
 import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { AppLoadingState } from '@/components/FeedbackStates';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { AppHeader } from '@/components/AppHeader';
 import { AppLayout } from '@/components/AppLayout';
@@ -42,6 +43,7 @@ import { fetchStudents } from '@/features/students/services/studentsApi';
 import { fetchStudentAttendance, fetchStudentFinance, fetchStudentGrades } from '@/features/finance/services/studentFinanceApi';
 import { getInitialStudentSelection, resolveMobileAccountProfile } from '@/shared/utils/accountRoles';
 import { loginErrorKey, sessionRestoreErrorKey } from '@/features/auth/authenticationRules';
+import { isAllowedServerUrl } from '@/features/auth/serverUrlRules';
 
 type StoredSession = { serverUrl: string; token: string };
 let notificationsModulePromise: Promise<typeof import('expo-notifications') | null> | null = null;
@@ -308,6 +310,10 @@ function MobileAppShell() {
             session = null;
           }
           if (session) {
+            if (!isAllowedServerUrl(savedUrl, __DEV__)) {
+              await SecureStore.deleteItemAsync(STORAGE_KEYS.session);
+              if (alive) setLoginError('Une adresse HTTPS est nécessaire pour vérifier votre session.');
+            } else {
             try {
               const [profile, accessibleSchools] = await Promise.all([
                 fetchCurrentUser(savedUrl, session.token),
@@ -330,6 +336,7 @@ function MobileAppShell() {
               } else if (alive) {
                 setLoginError(error instanceof ApiError ? sessionRestoreErrorKey(error.status) : 'Impossible de vérifier votre session. Veuillez vous reconnecter.');
               }
+            }
             }
           }
         }
@@ -357,6 +364,7 @@ function MobileAppShell() {
     if (!token || !school || !isSupportedProfile) { setUnreadMessagesCount(0); return; }
     let alive = true;
     const generation = sessionGenerationRef.current;
+    const controller = new AbortController();
     const permissionUserKey = user?.id ?? 'unknown-user';
     const notificationScope = permissionUserKey + ':' + school.id;
     let appIsActive = AppState.currentState === 'active';
@@ -367,7 +375,7 @@ function MobileAppShell() {
       if (!appIsActive || unreadRefreshInFlight.current.has(notificationScope)) return;
       unreadRefreshInFlight.current.add(notificationScope);
       try {
-        const result = await fetchUnreadMessages(serverUrl, school.id, token);
+        const result = await fetchUnreadMessages(serverUrl, school.id, token, controller.signal);
         if (!alive || generation !== sessionGenerationRef.current) return;
         setUnreadMessagesCount(normalizeUnreadCount(result.unread_count));
         const known = seenUnreadMessages.current.get(notificationScope);
@@ -421,6 +429,7 @@ function MobileAppShell() {
     void initialize();
     return () => {
       alive = false;
+      controller.abort();
       if (timer) clearInterval(timer);
       appStateSubscription.remove();
     };
@@ -458,6 +467,7 @@ function MobileAppShell() {
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
+    const controller = new AbortController();
     const scope = [user?.id, school.id, year.id, profileType].join(':');
     if (schoolDataScope.current !== scope) {
       schoolDataScope.current = scope;
@@ -476,7 +486,7 @@ function MobileAppShell() {
     const load = async () => {
       try {
       const isCurrent = () => alive && generation === sessionGenerationRef.current;
-      const timetableRequest = fetchTimetable(serverUrl, school.id, year.id, token)
+      const timetableRequest = fetchTimetable(serverUrl, school.id, year.id, token, controller.signal)
         .then(result => { if (isCurrent()) { setTimetable(result.items); setTimetableDataScope(scope); setTimetableError(''); setTimetableErrorScope(''); } })
         .catch(error => {
           if (!isCurrent()) return;
@@ -484,7 +494,7 @@ function MobileAppShell() {
           else { const message = errorMessage(error, language); setTimetableError(message); setTimetableErrorScope(scope); }
         })
         .finally(() => { if (isCurrent()) setTimetableLoading(false); });
-      const messagesRequest = fetchSchoolMessages(serverUrl, school.id, token)
+      const messagesRequest = fetchSchoolMessages(serverUrl, school.id, token, 1, false, controller.signal)
         .then(result => { if (isCurrent()) { setMessages(result.items); setMessagePagination(result.pagination); setUnreadMessagesCount(normalizeUnreadCount(result.unread_count)); setMessagesError(''); } })
         .catch(error => {
           if (!isCurrent()) return;
@@ -497,7 +507,7 @@ function MobileAppShell() {
       } finally { if (alive && generation === sessionGenerationRef.current) setSchoolDataLoading(false); }
     };
     void load();
-    return () => { alive = false; };
+     return () => { alive = false; controller.abort(); };
   }, [token, serverUrl, user?.id, schoolId, profileType, isSupportedProfile, year?.id, retryKey]);
 
   useEffect(() => {
@@ -507,6 +517,7 @@ function MobileAppShell() {
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
+    const controller = new AbortController();
     const requestedScope = [user?.id, school.id, year.id, monthKey].join(':');
     if (transportRowsScope !== requestedScope) {
       setTransportRows([]);
@@ -515,7 +526,7 @@ function MobileAppShell() {
     setTransportError('');
     setTransportErrorScope('');
     setTransportLoading(true);
-    fetchTransportStudents(serverUrl, school.id, year.id, monthKey, token)
+    fetchTransportStudents(serverUrl, school.id, year.id, monthKey, token, controller.signal)
       .then(result => {
         if (alive && generation === sessionGenerationRef.current) {
           setTransportRows(result.items);
@@ -530,7 +541,7 @@ function MobileAppShell() {
         else { setTransportError(errorMessage(error, language)); setTransportErrorScope(requestedScope); }
       })
       .finally(() => { if (alive && generation === sessionGenerationRef.current) setTransportLoading(false); });
-    return () => { alive = false; };
+    return () => { alive = false; controller.abort(); };
   }, [token, serverUrl, user?.id, schoolId, year?.id, profileType, isSupportedProfile, monthKey, transportRetryKey]);
   useEffect(() => {
     if (!token || !school || !year || !isSupportedProfile) {
@@ -546,6 +557,7 @@ function MobileAppShell() {
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
+    const controller = new AbortController();
     setStudentsMoreLoading(false);
     setStudentsRefreshing(false);
     const scope = [user?.id, school.id, year.id, profileType].join(':');
@@ -562,7 +574,7 @@ function MobileAppShell() {
       try {
         
         
-        const result = await fetchStudents(serverUrl, school.id, year.id, 1, studentQuery, token);
+        const result = await fetchStudents(serverUrl, school.id, year.id, 1, studentQuery, token, controller.signal);
         if (alive && generation === sessionGenerationRef.current) {
           setStudents(result.items); setStudentPagination(result.pagination); setStudentsDataScope(scope);
           setStudentsError(''); setStudentsErrorScope(''); setScreenError('');
@@ -575,7 +587,7 @@ function MobileAppShell() {
         }
       } finally { if (alive && generation === sessionGenerationRef.current) setStudentsLoading(false); }
     }, 250);
-    return () => { alive = false; clearTimeout(timer); };
+    return () => { alive = false; clearTimeout(timer); controller.abort(); };
   }, [token, serverUrl, schoolId, year?.id, isSupportedProfile, studentScope, studentQuery, retryKey, studentsRetryKey]);
 
   useEffect(() => {
@@ -715,6 +727,7 @@ function MobileAppShell() {
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
+    const controller = new AbortController();
     const scope = [user?.id, school.id, year.id, selectedStudent.enrollment_id].join(':');
     if (financeDataScope.current !== scope) {
       financeDataScope.current = scope;
@@ -731,9 +744,9 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
     setStudentFinanceLoading(true);
     const load = async () => {
       const results = await Promise.allSettled([
-        fetchStudentFinance(serverUrl, school.id, selectedStudent.enrollment_id, year.id, token),
+        fetchStudentFinance(serverUrl, school.id, selectedStudent.enrollment_id, year.id, token, controller.signal),
         MOBILE_FEATURES.grades
-          ? fetchStudentGrades(serverUrl, school.id, selectedStudent.enrollment_id, year.id, token)
+          ? fetchStudentGrades(serverUrl, school.id, selectedStudent.enrollment_id, year.id, token, controller.signal)
           : Promise.resolve({ grades: [] as GradeItem[] }),
       ]);
       if (!alive || generation !== sessionGenerationRef.current) return;
@@ -748,7 +761,7 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
       if (alive && generation === sessionGenerationRef.current) setStudentFinanceLoading(false);
     };
     void load();
-    return () => { alive = false; };
+    return () => { alive = false; controller.abort(); };
   }, [token, serverUrl, user?.id, schoolId, year?.id, selectedStudent?.enrollment_id, monthKey, financeRetryKey]);
 
   useEffect(() => {
@@ -759,6 +772,7 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
     }
     let alive = true;
     const generation = sessionGenerationRef.current;
+    const controller = new AbortController();
     const fromMonth = attendanceMonth || monthKey;
     const requestedDataScope = [user?.id, school.id, year.id, selectedStudent.enrollment_id, fromMonth].join(':');
     attendanceDataScope.current = requestedDataScope;
@@ -772,7 +786,7 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
     setAttendanceLoading(true);
     const load = async () => {
       try {
-        const result = await fetchStudentAttendance(serverUrl, school.id, selectedStudent.enrollment_id, year.id, from, to, token);
+        const result = await fetchStudentAttendance(serverUrl, school.id, selectedStudent.enrollment_id, year.id, from, to, token, controller.signal);
         if (alive && generation === sessionGenerationRef.current) {
           setAttendance(result.items);
           setAttendanceRowsScope(requestedDataScope);
@@ -786,18 +800,19 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
       } finally { if (alive && generation === sessionGenerationRef.current) setAttendanceLoading(false); }
     };
     void load();
-    return () => { alive = false; };
+    return () => { alive = false; controller.abort(); };
   }, [token, serverUrl, user?.id, schoolId, year?.id, selectedStudent?.enrollment_id, monthKey, attendanceMonth, attendanceRetryKey]);
   useEffect(() => {
     if (timetableRetryKey === 0 || timetableRetryHandled.current === timetableRetryKey) return;
     timetableRetryHandled.current = timetableRetryKey;
     if (!token || !school || !year || !isSupportedProfile) return;
     let alive = true;
+    const controller = new AbortController();
     const scope = [user?.id, school.id, year.id, profileType].join(':');
     const generation = sessionGenerationRef.current;
     setTimetableLoading(true);
     setTimetableError('');
-    void fetchTimetable(serverUrl, school.id, year.id, token)
+    void fetchTimetable(serverUrl, school.id, year.id, token, controller.signal)
       .then(result => { if (alive && generation === sessionGenerationRef.current) { setTimetable(result.items); setTimetableDataScope(scope); setTimetableErrorScope(''); } })
       .catch(error => {
         if (!alive || generation !== sessionGenerationRef.current) return;
@@ -805,7 +820,7 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
         else { setTimetableError(errorMessage(error, languageRef.current)); setTimetableErrorScope(scope); }
       })
       .finally(() => { if (alive && generation === sessionGenerationRef.current) setTimetableLoading(false); });
-    return () => { alive = false; };
+    return () => { alive = false; controller.abort(); };
   }, [timetableRetryKey, token, user?.id, schoolId, profileType, year?.id, isSupportedProfile, serverUrl]);
 
   const expireSession = () => {
@@ -823,10 +838,7 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
 
   const saveServerUrl = async () => {
     const value = urlDraft.trim().replace(/\/$/, '');
-    let parsed: URL;
-    try { parsed = new URL(value); }
-    catch { setLoginError('Saisissez l’adresse complète de votre école.'); return; }
-    if ((parsed.protocol !== 'https:' && !(__DEV__ && parsed.protocol === 'http:')) || !parsed.hostname || parsed.username || parsed.password) {
+    if (!isAllowedServerUrl(value, __DEV__)) {
       setLoginError('Adresse invalide. En production, utilisez une adresse HTTPS sans identifiant intégré.'); return;
     }
     try {
@@ -850,14 +862,8 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
     loginInFlightRef.current = true;
     const attemptGeneration = ++sessionGenerationRef.current;
     if (!serverUrl) { setShowSettings(true); loginInFlightRef.current = false; return; }
-    try {
-      if (new URL(serverUrl).protocol !== 'https:' && !__DEV__) {
-        setLoginError('Une connexion HTTPS est requise pour protéger votre compte.');
-        loginInFlightRef.current = false;
-        return;
-      }
-    } catch {
-      setLoginError('Adresse invalide. Saisissez l’adresse complète de votre école.');
+    if (!isAllowedServerUrl(serverUrl, __DEV__)) {
+      setLoginError('Une connexion HTTPS est requise pour protéger votre compte.');
       loginInFlightRef.current = false;
       return;
     }
@@ -942,7 +948,7 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
 
   const forgetAddress = async () => { await logout(); await AsyncStorage.removeItem(STORAGE_KEYS.serverUrl); setServerUrl(''); setUrlDraft(''); setShowSettings(true); };
 
-  if (startupLoading) return <SafeAreaProvider><SafeAreaView style={styles.loading} edges={['top', 'bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} /><ScreenLoadingSkeleton /></SafeAreaView></SafeAreaProvider>;
+  if (startupLoading) return <SafeAreaProvider><SafeAreaView style={styles.loading} edges={['top', 'bottom']}><StatusBar style={darkMode ? 'light' : 'dark'} /><AppLoadingState style={{ flex: 1, width: '100%' }}><ScreenLoadingSkeleton /></AppLoadingState></SafeAreaView></SafeAreaProvider>;
 
   const completeOnboarding = async () => {
     await AsyncStorage.setItem(STORAGE_KEYS.onboardingCompleted, 'true').catch(() => undefined);

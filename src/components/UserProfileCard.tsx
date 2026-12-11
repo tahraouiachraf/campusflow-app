@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CampusIcon } from './CampusIcon';
 import { getMenuAccountPalette } from '../theme';
 import { Text } from '../i18n';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { AppAvatar } from '@/shared/components';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 type UserProfileCardProps = {
   name: string;
@@ -21,14 +22,7 @@ export function UserProfileCard({ name, schoolName, avatarUrl, darkMode, onPress
   const responsive = useResponsive();
   const entrance = useRef(new Animated.Value(0)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(enabled => { if (mounted) setReduceMotion(enabled); }).catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     entrance.stopAnimation();
@@ -42,7 +36,11 @@ export function UserProfileCard({ name, schoolName, avatarUrl, darkMode, onPress
     return () => animation.stop();
   }, [entrance, reduceMotion]);
 
-  const animatePress = (toValue: number, duration: number) => Animated.timing(pressScale, { toValue, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  const animatePress = (toValue: number, duration: number) => {
+    pressScale.stopAnimation();
+    if (reduceMotion) { pressScale.setValue(1); return; }
+    Animated.timing(pressScale, { toValue, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  };
   const card = <Animated.View style={[s.shadow, { minHeight: responsive.compact ? 104 : 112, borderRadius: responsive.compact ? 20 : 22, shadowColor: palette.shadow, opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: pressScale }] }]}>
     <View style={[s.card, { minHeight: responsive.compact ? 104 : 112, padding: responsive.compact ? 14 : responsive.tablet ? 20 : 18, borderRadius: responsive.compact ? 20 : 22, borderColor: palette.border }]}>
       <LinearGradient colors={[...palette.gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />

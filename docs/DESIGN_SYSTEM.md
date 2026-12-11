@@ -313,3 +313,15 @@ Les chargements de l’emploi du temps, des messages, de l’assiduité et des f
 - La carte partagée conserve son dégradé Menu en modes Light/Dark. Les panneaux et icônes utilisent les tokens sémantiques des composants; l’action destructive utilise le ton danger.
 - Account a exactement deux lignes : Privacy Policy (chevron uniquement si URL valide) et Log out (danger). Le changement de mot de passe existant reste séparé.
 - Footer `CampusFlow V{version}` centré, `textSecondary`, style 12 dp/500 et marge issue du composant partagé; version native puis Expo, sans constante dans le screen.
+## Phase 12 — Skeletons et retours visuels
+
+- **Couleurs :** getLoadingPalette() alimente Skeleton/Shimmer; getThemeColors() alimente Empty/Error. Pas de couleur sémantique codée dans un écran.
+- **Mouvement :** valeurs centralisées, cycle Shimmer 1 600 ms et fade 180 ms. Un seul MotionPreferenceProvider lit Reduce Motion; les Skeletons restent statiques si activé.
+- **Chargement :** Skeleton uniquement en attente réelle; conserver le contenu en actualisation; réponse vide vers EmptyState; erreur vers AppErrorState; retry exécute la callback réelle.
+- **Hors connexion :** variante réservée à une preuve fiable. Un 403 reste un refus d’accès; un 401 suit le handler de session.
+- **Accessibilité :** Skeletons décoratifs masqués individuellement; loading annonce busy; erreurs et actions sont accessibles.
+Validation complémentaire : exports Expo JavaScript Android/iOS réussis (1 020 modules chacun), sans revendiquer un build natif.
+
+## Phase 13 — impacts du design system
+
+Aucun changement visuel ni token de thème n’a été fait en Phase 13. Les états d’erreur continuent d’utiliser `errorMessage` (statuts serveur traduits) et les écrans gardent leurs squelettes, thèmes et layouts. La nouvelle classe timeout passe par le même traducteur; les messages de validation API bruts ne sont pas directement rendus par les écrans. Les résultats performance/sécurité figurent dans `PERFORMANCE_REPORT.md` et `SECURITY_AUDIT.md`.

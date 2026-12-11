@@ -1,23 +1,27 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Animated, AppState, Easing, StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { AppErrorState, AppLoadingState } from '@/components/FeedbackStates';
+import { AppEmptyState } from '@/components/EmptyState';
 import { Text, t, useLanguage } from '../i18n';
-import { getLoadingPalette, styles } from '../theme';
+import { animations, getLoadingPalette } from '../theme';
+import { MotionPreferenceProvider, useReducedMotion, useMotionPreferences } from '@/shared/hooks/useMotionPreferences';
 export * from '../shared/components/FinanceComponents';
+export { useReducedMotion, useMotionPreferences } from '@/shared/hooks/useMotionPreferences';
 
-type SkeletonMotion = { progress: Animated.Value; reduceMotion: boolean; registerSkeleton: () => () => void };
+type SkeletonMotion = { progress: Animated.Value; registerSkeleton: () => () => void };
 const noopRelease = () => undefined;
-const SkeletonMotionContext = createContext<SkeletonMotion>({ progress: new Animated.Value(0), reduceMotion: true, registerSkeleton: () => noopRelease });
+const SkeletonMotionContext = createContext<SkeletonMotion>({ progress: new Animated.Value(0), registerSkeleton: () => noopRelease });
 const transparentColor = (hex: string) => {
   const match = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex);
   return match ? `rgba(${parseInt(match[1], 16)}, ${parseInt(match[2], 16)}, ${parseInt(match[3], 16)}, 0)` : 'transparent';
 };
 
 /** Mount once above the app so all skeletons share one synchronized shimmer loop. */
-export function SkeletonAnimationProvider({ children }: { children: React.ReactNode }) {
+function SkeletonAnimationProviderContent({ children }: { children: React.ReactNode }) {
   const progress = useRef(new Animated.Value(0)).current;
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReducedMotion();
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
   const skeletonCount = useRef(0);
   const [hasSkeletons, setHasSkeletons] = useState(false);
@@ -33,28 +37,30 @@ export function SkeletonAnimationProvider({ children }: { children: React.ReactN
     };
   }, []);
   useEffect(() => {
-    let alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (alive) setReduceMotion(value); }).catch(() => undefined);
-    const motionSubscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
     const appSubscription = AppState.addEventListener('change', state => setAppActive(state === 'active'));
-    return () => { alive = false; motionSubscription.remove(); appSubscription.remove(); };
+    return () => appSubscription.remove();
   }, []);
   useEffect(() => {
     progress.stopAnimation();
     progress.setValue(0);
     if (reduceMotion || !appActive || !hasSkeletons) return;
     const animation = Animated.loop(Animated.timing(progress, {
-      toValue: 1, duration: 1600, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
+      toValue: 1, duration: animations.shimmer, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
     }));
     animation.start();
     return () => animation.stop();
   }, [appActive, hasSkeletons, progress, reduceMotion]);
-  const value = useMemo(() => ({ progress, reduceMotion, registerSkeleton }), [progress, reduceMotion, registerSkeleton]);
+  const value = useMemo(() => ({ progress, registerSkeleton }), [progress, registerSkeleton]);
   return <SkeletonMotionContext.Provider value={value}>{children}</SkeletonMotionContext.Provider>;
 }
 
+export function SkeletonAnimationProvider({ children }: { children: React.ReactNode }) {
+  return <MotionPreferenceProvider><SkeletonAnimationProviderContent>{children}</SkeletonAnimationProviderContent></MotionPreferenceProvider>;
+}
+
 export function SkeletonBlock({ width = '100%', height = 14, radius = 8, style }: { width?: number | `${number}%`; height?: number; radius?: number; style?: StyleProp<ViewStyle> }) {
-  const { progress, reduceMotion, registerSkeleton } = useContext(SkeletonMotionContext);
+  const { progress, registerSkeleton } = useContext(SkeletonMotionContext);
+  const reduceMotion = useReducedMotion();
   const [measuredWidth, setMeasuredWidth] = useState(typeof width === 'number' ? width : 0);
   const palette = getLoadingPalette();
   useEffect(() => registerSkeleton(), [registerSkeleton]);
@@ -105,7 +111,7 @@ export type SkeletonRowVariant = 'list' | 'student' | 'course' | 'message' | 'gr
 export function SkeletonRows({ count = 3, leading = false, variant }: { count?: number; leading?: boolean; variant?: SkeletonRowVariant }) {
   const rowVariant = variant ?? (leading ? 'student' : 'list');
   const palette = getLoadingPalette();
-  return <View style={skeletonStyles.rows}>
+  return <View style={skeletonStyles.rows} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     {Array.from({ length: count }, (_, index) => <View key={index} style={[skeletonStyles.row, { borderBottomColor: palette.border }, rowVariant === 'student' && skeletonStyles.studentRow, rowVariant === 'course' && skeletonStyles.courseRow, rowVariant === 'message' && skeletonStyles.messageRow, rowVariant === 'payment' && skeletonStyles.paymentRow, index === count - 1 && skeletonStyles.lastRow]}>
       {rowVariant === 'student' ? <>
         <SkeletonAvatar size={42} />
@@ -159,8 +165,8 @@ export function SkeletonList({ count = 3, variant = 'list', style }: { count?: n
 }
 
 /** Fade real content in after its initial skeleton disappears. */
-export function SkeletonFadeIn({ children, style, duration = 200 }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; duration?: number }) {
-  const { reduceMotion } = useContext(SkeletonMotionContext);
+export function SkeletonFadeIn({ children, style, duration = animations.fade }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; duration?: number }) {
+  const reduceMotion = useReducedMotion();
   const opacity = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
   useEffect(() => {
     if (reduceMotion) { opacity.setValue(1); return; }
@@ -206,10 +212,9 @@ export function ScreenLoadingSkeleton() {
 
 export function LoadingOrEmpty({ loading, emptyText = 'Aucune donnée financière à afficher.', error, onRetry }: { loading: boolean; emptyText?: string; error?: string; onRetry?: () => void }) {
   const language = useLanguage();
-  const palette = getLoadingPalette();
-  if (error) return <View style={[skeletonStyles.error, { backgroundColor: palette.surface, borderColor: palette.border }]}><Text style={styles.error}>{error}</Text>{onRetry ? <TouchableOpacity accessibilityRole="button" onPress={onRetry}><Text style={styles.portalBackText}>{t(language, 'Réessayer')}</Text></TouchableOpacity> : null}</View>;
-  if (loading) return <FinanceReportSkeleton />;
-  return <Text style={styles.empty}>{t(language, emptyText)}</Text>;
+  if (error) return <AppErrorState title="Une erreur est survenue." description={error} onRetry={onRetry} />;
+  if (loading) return <AppLoadingState><FinanceReportSkeleton /></AppLoadingState>;
+  return <AppEmptyState icon="report" title={emptyText} description="Aucune donnée disponible pour cette période." />;
 }
 
 const skeletonStyles = StyleSheet.create({
@@ -237,5 +242,4 @@ const skeletonStyles = StyleSheet.create({
   shortcutGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   shortcutCard: { width: '31%', minHeight: 84, padding: 10, alignItems: 'center', justifyContent: 'space-between' },
   startup: { flex: 1, width: '100%', maxWidth: 620, alignSelf: 'center', padding: 18, gap: 18 },
-  error: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#D76C6C', backgroundColor: '#FFF1F1', gap: 8 },
 });

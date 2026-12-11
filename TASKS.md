@@ -4,21 +4,16 @@ Le suivi détaillé et les critères des 15 phases sont dans [docs/TASKS.md](doc
 
 ## État actuel
 
-- ✅ Phase 01 — audit global et état initial réalisés.
-- ✅ Phase 02 — Design System centralisé; contrôle visuel terrain reste à faire.
-- ✅ Phase 03 — composants UI partagés et migrations prioritaires; contrôle visuel terrain reste à faire.
-- 🧪 Phase 04 — profils parent/élève implémentés; essais API/appareil restent ouverts.
-- 🧪 Phase 05 — implémentation validée par l’utilisateur; vérifications appareil restent ouvertes.
-- 🧪 Phase 06 — Implémentation technique validée; parcours API/SecureStore/clavier sur appareils restent ouverts.
-- 🧪 Phase 07 — HomeScreen amélioré et contrôles statiques/exports réussis; validation visuelle/API de démonstration en attente.
-- ⏳ Phases 08 à 15 — non commencées.
+- ✅ Phases 01 à 12 — implémentées et vérifiées techniquement; contrôles terrain, backend, accessibilité et stores conservent leurs statuts ouverts décrits plus bas.
+- 🧪 Phase 13 — annulation des GET obsolètes, timeout/erreurs centralisés, garde HTTPS restauration, audits performance et sécurité; tests/exports terminés, P0 backend et signature à confirmer.
+- ⏳ Phases 14 et 15 — non commencées.
 
-**Progression par phases :** 3/15 phases clôturées (20 %); Phases 04 à 07 implémentées avec validations terrain restantes; 8 phases à venir; 0 bloquée.
+**Progression par phases :** Phases 01–12 réalisées; Phase 13 implémentée et en validation finale (P0 externes ouverts); Phases 14–15 en attente. Aucun pourcentage global n’est déclaré tant que les validations terrain et production restent ouvertes.
 
-**Dernière étape réalisée :** Phase 07 — chargement indépendant des blocs Home, retries ciblés et conservation des données après erreur d’actualisation.
-**Étape en cours :** Phase 07 — code et contrôles automatisés terminés; API réelle et revue visuelle à effectuer. Aucun appareil Android n’est connecté.
-**Prochaine action :** présenter le rapport Phase 07 et attendre validation explicite avant la Phase 08.
-**Limites :** Expo Doctor 16/18 (schéma `android.usesCleartextTraffic` et propriétés natives non synchronisées); aucun appareil iOS/Android détecté. Signature Android et autorisations backend P0 toujours ouvertes.
+**Dernière étape réalisée :** Phase 13 — client HTTP annulable, garde HTTPS à la restauration, tests et exports Android/iOS.
+**Étape en cours :** finalisation documentaire Phase 13; aucune donnée backend ou interface de production testée.
+**Prochaine action :** revoir le rapport Phase 13 et attendre validation explicite avant Phase 14.
+**Limites :** Expo Doctor 16/18 (schéma `android.usesCleartextTraffic` et propriétés natives non synchronisées); `adb` absent. Autorisations backend et signature release locale/EAS restent des P0 ouverts; npm audit signale 1 critique, 3 élevés et 22 modérés dans l’arbre calculé.
 
 Les constats détaillés, priorités, impacts, fichiers et solutions figurent dans `docs/UX_AUDIT.md`.
 
@@ -187,3 +182,50 @@ Cette entrée complète et remplace le statut des phases indiqué plus haut : la
 - **Expo Doctor :** 16/18. Alertes conservées : `android.usesCleartextTraffic` hors schéma Expo et configuration `app.json` non synchronisée avec les dossiers natifs. Aucune config native modifiée.
 - **Validations ouvertes :** compte réel/API authentifiée; affichage Light/Dark et FR/EN sur appareil, noms/e-mails longs, lecteur d’écran et réduction du mouvement. `adb` est absent de cet environnement et aucun simulateur iOS n’est disponible; aucun contrôle visuel ne doit être revendiqué.
 - **Git :** changements staged/unstaged antérieurs conservés; aucun commit, push, build natif ou publication. Phase 12 non commencée.
+## Phase 12 — États d’interface, Skeletons et animations (2026-12-11)
+
+| ID | Tâche | Priorité | Statut | Écrans | Fichiers | Tests / limites |
+|---|---|---|---|---|---|---|
+| UI-12-01 | Centraliser le cycle Shimmer et respecter Reduce Motion / AppState | P1 | ✅ Implémenté, vérifié | Tous les états de chargement | Shared.tsx, useMotionPreferences.tsx, theme/tokens.ts | Shimmer 1 600 ms synchronisé; arrêt sans Skeleton, en arrière-plan et sous Reduce Motion |
+| UI-12-02 | Réutiliser les Skeletons spécifiques et annonces accessibles | P1 | ✅ Vérifié | Accueil, élèves, planning, finance, messages, démarrage | Shared.tsx, écrans concernés, FeedbackStates.tsx | Skeletons existants gardés; lignes décoratives masquées aux lecteurs |
+| UI-12-03 | Distinguer chargement initial, actualisation, vide, erreur et pagination | P1 | ✅ Vérifié techniquement | Home, Students, Timetable, Finance, Messages | Screens et MobileApp.tsx | Tests métier existants; données conservées lors d’un refresh en erreur |
+| UI-12-04 | Normaliser états vides et erreurs, variantes thème et actions | P1 | ✅ Implémenté, vérifié | Écrans distants et états vides | FeedbackStates.tsx, EmptyState.tsx, feedback.ts | 33 assertions; 403 séparé; hors-ligne uniquement sur confirmation; retry avec callback |
+| UI-12-05 | Réduire abonnements et animations redondants | P1 | ✅ Contrôlé statiquement et TypeScript | Header, navigation, Login, onboarding, école, messages, cartes | useMotionPreferences.tsx, primitives et composants animés | Listener Reduce Motion central; mouvements non essentiels supprimés |
+| UI-12-06 | Maintenir confirmations et retours existants sans feedback fictif | P2 | ✅ Comportement préservé | Profil, Menu, BottomSheets | Fichiers existants | Confirmation native et métier inchangés; aucun Toast artificiel |
+| UI-12-07 | Non-régression et contrôles techniques | P1 | 🧪 Tests automatisés réussis; appareil ouvert | Application | verify-feedback.cjs, verify-messages.cjs, package.json | TypeScript; feedback 33, messages 33, profile 27, finance 16, school, home 22, auth 14, navigation 25, thème 11; Expo install-check; Doctor 16/18 |
+| UI-12-08 | Revue visuelle Light/Dark, FR/EN, grands textes et lecteurs d’écran | P1 | 🧪 Ouvert | Application mobile | Aucun appareil disponible | adb et simulateur iOS absents; aucune validation visuelle revendiquée |
+
+- **État :** code et tests techniques effectués; revue terrain ouverte.
+- **Audit initial :** Shimmer 1 600 ms, palettes, Skeletons spécifiques et conservation des données étaient déjà en partie présents. Erreurs hétérogènes et plusieurs listeners Reduce Motion. Pas de détection réseau fiable.
+- **Décisions :** aucune dépendance, API, donnée persistante, config native ou délai artificiel ajoutés. Le 403 ne déconnecte pas et ne propose pas de retry inutile; le handler 401 est conservé.
+- **Anomalies ouvertes :** autorisations serveur P0 hors périmètre mobile; deux alertes Expo Doctor sur configuration existante; validation appareil/accessibilité nécessaire.
+- Aucun commit, push, build natif ou publication. La Phase 13 a ensuite été ouverte après validation utilisateur; état détaillé ci-dessous.
+### Clôture des contrôles techniques Phase 12 — 11 décembre 2026
+
+- Exports JS Expo : Android et iOS réussis, 1 020 modules chacun. Il ne s’agit pas de builds natifs.
+- Tests : typecheck; feedback 33 assertions; navigation 25; auth 14; home 22; school (12 scénarios de régression Phase 08.1); finance 16; messages 33; profile 27; thème 11 — tous réussis.
+- Expo install-check : dépendances à jour. Expo Doctor : 16/18, deux anomalies de configuration préexistantes (schéma usesCleartextTraffic et dossiers natifs non synchronisés). Diff check propre; avertissements CRLF uniquement.
+- Toujours ouverts : validation visuelle/device, animations réelles, API authentifiée, FR/EN en situation, agrandissement texte, TalkBack/VoiceOver. La phase attend la validation terrain; aucune Phase 13 démarrée.
+- **Fichiers code concernés par la Phase 12 :** package.json; src/app/MobileApp.tsx; src/components/AnimatedBrandBackground.tsx, AnimatedHeaderBackground.tsx, AnimatedLoginWaveBackground.tsx, AppHeader.tsx, BottomNavigation.tsx, CampusIcon.tsx, EmptyState.tsx, FeedbackStates.tsx (créé), SchoolProfileCard.tsx, SchoolProfileState.tsx, Shared.tsx, UserProfileCard.tsx; src/features/auth/screens/AuthenticationScreen.tsx; src/features/finance/screens/StudentFinanceScreen.tsx; src/features/home/components/HomeDashboardSections.tsx et screens/HomeScreen.tsx; src/features/onboarding/screens/OnboardingScreen.tsx; src/features/school/components/TimetableScreen.tsx et messages/MessageEmptyState.tsx, MessageSummaryCard.tsx; src/features/school/screens/MessagesScreen.tsx et SchoolScreen.tsx; src/features/school/verify-messages.cjs; src/features/students/components/StudentCard.tsx, StudentsSummaryCard.tsx et screens/StudentsScreen.tsx; src/i18n/translations/en.ts; src/shared/components/AppPrimitives.tsx et index.ts; src/shared/hooks/useMotionPreferences.tsx (créé); src/shared/utils/errors.ts, feedback.ts (créé), verify-feedback.cjs (créé).
+- **Précaution Git :** plusieurs fichiers étaient déjà staged ou contenaient des changements des Phases antérieures; aucun n’a été désindexé ou écrasé, et aucun commit n’a été créé.
+- **Correction feedback :** une réponse de transport sans statut HTTP ne se présente plus comme un appareil hors-ligne; une détection explicite de connectivité reste requise pour l’état Offline.
+
+## Phase 13 — Performance, API et sécurité (11 décembre 2026)
+
+| ID | Tâche | Priorité | Statut | Écrans / périmètre | Fichiers concernés | Tests / points ouverts |
+|---|---|---:|---|---|---|---|
+| API-13-01 | Ajouter l’annulation XHR des lectures obsolètes et préserver les gardes de scope | P1 | ✅ Vérifié techniquement | Accueil, élèves, finance, présence, planning, messages, transport | `src/services/http/apiClient.ts`, `src/features/school/services/schoolApi.ts`, `src/app/MobileApp.tsx` | Test API 11 assertions, typecheck, exports Android/iOS réussis |
+| API-13-02 | Centraliser timeout, erreurs réseau/annulation et messages UI localisés | P1 | ✅ Vérifié techniquement | Toutes les requêtes et états erreur | `src/services/http/apiClient.ts`, `src/shared/utils/errors.ts`, `src/i18n/translations/en.ts` | Timeout conservé à 25 s; tests auth/API; aucun retry automatique |
+| API-13-03 | Cache/déduplication/retry automatiques | P1 | ✅ Décision documentée | API complète | `docs/PERFORMANCE_REPORT.md` | Aucun mécanisme ajouté : pas de bénéfice mesuré et risques de mélange de contextes/données sensibles |
+| PERF-13-01 | Mesurer les exports et ressources disponibles | P1 | ✅ Mesures collectées | Bundle Android/iOS, assets | `docs/PERFORMANCE_REPORT.md` | Bundles et assets mesurés; démarrage/mémoire réseau non mesurés, appareil absent |
+| PERF-13-02 | Profilage rendu, listes, animations et extraction MobileApp | P2 | 🧪 Partiellement audité | App entière | `docs/PERFORMANCE_REPORT.md` | Aucun goulot démontré; aucune extraction spéculative ni migration FlatList |
+| SEC-13-01 | Valider l’isolation tenant/élève côté backend avec comptes de test | P0 | ❌ Bloqué hors dépôt mobile | Endpoints backend | `docs/SECURITY_AUDIT.md` | Nécessite environnement backend de test et comptes contrôlés; aucun test production |
+| SEC-13-02 | Vérifier signature réellement utilisée par EAS/AAB | P0 | 🧪 Vérification console restante | Android release | `android/app/build.gradle`, `eas.json`, `docs/SECURITY_AUDIT.md` | Release local configuré avec debug signing; vérifier Play App Signing/EAS avant autre distribution; configuration native non modifiée |
+| SEC-13-03 | Auditer stockage, logs, URL et dépendances | P0/P1 | ✅ Audit consigné | Application | `docs/SECURITY_AUDIT.md`, `src/app/MobileApp.tsx`, `src/features/auth/serverUrlRules.ts` | Stockage inventorié; garde HTTPS restauré et testé (8); npm audit 1 critique/3 élevés/22 modérés à traiter dans une phase compatible |
+| DOC-13-01 | Mettre à jour rapports et plan | P1 | ✅ Vérifié | Projet | `docs/PERFORMANCE_REPORT.md`, `docs/SECURITY_AUDIT.md`, docs de suivi | Synthèses mises à jour; non-régressions, exports et diff checks réussis |
+
+- **Mesures avant/après :** export Android 3 133 541 → 3 137 636 octets; iOS 3 121 028 → 3 125 132 octets. La différence correspond au code annulation/tests; aucune baisse de bundle n’est revendiquée. 1 021 modules par export final.
+- **P0 ouverts :** isolation et autorisations Laravel non prouvées; signature de l’AAB réellement publié à vérifier. Le build local `release` utilise `signingConfigs.debug` et ne doit pas servir à une distribution hors du pipeline Play App Signing vérifié.
+- **Non mesuré :** démarrage à froid, FPS, mémoire, payloads API, taille APK/AAB et comportement réel appareil. `adb` non disponible.
+- **État Git :** changements staged et unstaged antérieurs conservés; aucun commit, push, build natif ou publication.
+- **Dernière action :** rapports synchronisés; toutes les suites automatisées et exports finaux passent. Phase 13 prête pour revue utilisateur; ne pas commencer Phase 14 avant validation explicite.

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { getHeaderPalette } from '@/theme';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 type Props = { darkMode: boolean; visible?: boolean; animated?: boolean; intensity?: number; variant?: 'header' | 'card' | 'subtle' };
 
@@ -10,7 +11,7 @@ export function AnimatedHeaderBackground({ darkMode, visible = true, animated = 
   const { width } = useWindowDimensions();
   const palette = getHeaderPalette(darkMode);
   const [height, setHeight] = useState(variant === 'header' ? 164 : 100);
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReducedMotion();
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
   const primary = useRef(new Animated.Value(0)).current;
   const secondary = useRef(new Animated.Value(0)).current;
@@ -18,11 +19,8 @@ export function AnimatedHeaderBackground({ darkMode, visible = true, animated = 
   const glow = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
     const appSubscription = AppState.addEventListener('change', state => setAppActive(state === 'active'));
-    return () => { mounted = false; subscription.remove(); appSubscription.remove(); };
+    return () => appSubscription.remove();
   }, []);
 
   useEffect(() => {

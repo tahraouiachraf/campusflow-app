@@ -137,3 +137,17 @@ Limites API observées : pas de route marquer lu, pas de modèle/endpoint de not
 La politique utilise `config/legalLinks.ts`, qui lit `Constants.expoConfig.extra.privacyPolicyUrl` et n’accepte que les URL publiques HTTPS valides. Le footer Login et le Profil partagent la même configuration. Le footer d’application lit d’abord `expo-application`, ensuite la version Expo, et enfin n’affiche que la marque.
 
 La déconnexion appelle le handler unique de `MobileApp`: invalide les réponses de session via generation, nettoie SecureStore et toutes les données utilisateur locales, remet la navigation à Home (Login après absence de token), puis tente `/auth/logout` sans attendre le réseau. Les clés de thème et de langue sont des préférences AsyncStorage indépendantes et restent conservées. Aucun contrat d’API, rôle, permission ni config native n’a changé.
+## Phase 12 — États d’interface, Skeletons et animations
+
+SkeletonAnimationProvider partage le mouvement réduit système et une valeur animée entre les Skeletons. Le cycle s’arrête sans Skeleton, en arrière-plan ou lorsque Reduce Motion est activé. Couleurs et durées viennent du thème (Shimmer 1 600 ms, fade 180 ms).
+
+FeedbackStates centralise chargement accessible, erreurs réessayables, accès refusé et offline uniquement si la connectivité est confirmée. EmptyState garde son export historique, accepte des actions optionnelles et utilise les couleurs sémantiques Light/Dark. Les écrans conservent leurs Skeletons et chargements indépendants; une actualisation ne remplace pas les données.
+
+Confirmations existantes inchangées; aucun Toast, délai, stockage ou dépendance ajoutés. L’autorisation backend P0 reste hors périmètre mobile. Expo Doctor conserve deux alertes préexistantes; aucune configuration native changée.
+Les bundles JavaScript Expo Android et iOS ont été exportés avec succès à 1 020 modules par plateforme. Ces exports ne valident pas le build natif ni le rendu sur appareil.
+
+## Phase 13 — API, annulation et sécurité
+
+`src/services/http/apiClient.ts` demeure le transport XHR commun. Il définit le délai de 25 s, accepte le `signal` RequestInit, distingue les annulations explicites et timeout, et détache les listeners au règlement. Les services scolaires propagent le signal seulement aux GET possédés par un effet; pagination/refresh manuels restent des opérations indépendantes. `MobileApp.tsx` conserve ses guards génération/alive/scope comme protection contre les réponses tardives. Aucun cache ou dedupe global ne peut partager des données par inadvertance entre utilisateurs, établissements, années et élèves.
+
+Les sessions restent dans SecureStore; préférences/configuration non sensibles en AsyncStorage; données métier uniquement en mémoire. Le démarrage vérifie désormais le protocole de l’URL serveur avant de restaurer une session. Aucun endpoint, payload, retry, rôle ou permission n’a été ajouté. L’isolation des données et la signature de release restent des preuves externes P0, détaillées dans `docs/SECURITY_AUDIT.md`.

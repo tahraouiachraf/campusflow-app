@@ -4,6 +4,7 @@ import type { ApiStudent } from '@/api';
 import type { AttendanceItem, MessageItem, StudentFinance } from '@/types';
 import { AppBadge, AppButton, AppCard, AppDivider, AppListItem, AppSection, AppText } from '@/shared/components';
 import { SkeletonRows } from '@/components/Shared';
+import { AppErrorState } from '@/components/FeedbackStates';
 import { money } from '@/shared/utils/currency';
 import { Text, t, useLanguage } from '@/i18n';
 import { getThemeColors, spacing } from '@/theme/tokens';
@@ -77,10 +78,7 @@ export function HomeDashboardSections({ student, attendance, attendanceLoading, 
         <AppCard darkMode={darkMode} padding="compact">
           {attendanceLoading && !attendance.length ? <SkeletonRows count={2} variant="attendance" />
             : <>
-              {attendanceError ? <>
-                <AppText variant="caption" tone="danger" darkMode={darkMode}>{attendanceError}</AppText>
-                {retryAttendance ? <AppButton label={t(language, 'Réessayer')} onPress={retryAttendance} variant="outline" size="small" darkMode={darkMode} style={{ alignSelf: 'flex-start', marginTop: spacing.xs }} /> : null}
-              </> : null}
+              {attendanceError ? <AppErrorState compact title="Présences indisponibles." description={attendanceError} onRetry={retryAttendance} darkMode={darkMode} /> : null}
               {attendanceSummary.recognized === 0 ? <AppText variant="body" tone="secondary" darkMode={darkMode}>{t(language, attendanceError ? 'Aucune donnée précédente à afficher.' : 'Aucune donnée d’assiduité disponible pour cette période.')}</AppText>
                 : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>
                     <Metric label={t(language, 'Présents')} value={attendanceSummary.present} tone="success" darkMode={darkMode} />
@@ -96,15 +94,9 @@ export function HomeDashboardSections({ student, attendance, attendanceLoading, 
       <AppSection title={t(language, 'Situation financière')} description={`${student.first_name} ${student.last_name}`} icon="payments" actionLabel={t(language, 'Voir les paiements')} onAction={openPayments} darkMode={darkMode} style={{ marginTop: spacing.section }}>
         <AppCard darkMode={darkMode} padding="compact">
           {financeLoading && !finance ? <SkeletonRows count={2} variant="payment" />
-            : !finance ? <>
-                <AppText variant="caption" tone={financeError ? 'danger' : 'secondary'} darkMode={darkMode}>{financeError || t(language, 'Situation financière indisponible.')}</AppText>
-                {financeError && retryFinance ? <AppButton label={t(language, 'Réessayer')} onPress={retryFinance} variant="outline" size="small" darkMode={darkMode} style={{ alignSelf: 'flex-start', marginTop: spacing.xs }} /> : null}
-              </>
+            : !finance ? financeError ? <AppErrorState compact title="Situation financière indisponible." description={financeError} onRetry={retryFinance} darkMode={darkMode} /> : <AppText variant="body" tone="secondary" darkMode={darkMode}>{t(language, 'Situation financière indisponible.')}</AppText>
                 : <>
-                    {financeError ? <>
-                      <AppText variant="caption" tone="danger" darkMode={darkMode}>{financeError}</AppText>
-                      {retryFinance ? <AppButton label={t(language, 'Réessayer')} onPress={retryFinance} variant="outline" size="small" darkMode={darkMode} style={{ alignSelf: 'flex-start', marginTop: spacing.xs }} /> : null}
-                    </> : null}
+                    {financeError ? <AppErrorState compact title="Actualisation financière impossible. Les données précédentes sont conservées." description={financeError} onRetry={retryFinance} darkMode={darkMode} /> : null}
                     <View style={{ flexDirection: 'row', gap, flexWrap: 'wrap' }}>
                       <View style={{ flex: 1, minWidth: 130, gap: 4 }}>
                         <AppText variant="caption" tone="secondary" darkMode={darkMode}>{t(language, 'Montant payé')}</AppText>
@@ -128,10 +120,7 @@ export function HomeDashboardSections({ student, attendance, attendanceLoading, 
       <AppCard darkMode={darkMode} padding="compact">
         {messagesLoading && !messages.length ? <SkeletonRows count={2} variant="message" />
           : <>
-            {messagesError ? <>
-              <AppText variant="caption" tone="danger" darkMode={darkMode}>{messagesError}</AppText>
-              {retryMessages ? <AppButton label={t(language, 'Réessayer')} onPress={retryMessages} variant="outline" size="small" darkMode={darkMode} style={{ alignSelf: 'flex-start', marginTop: spacing.xs }} /> : null}
-            </> : null}
+            {messagesError ? <AppErrorState compact title="Actualisation des messages impossible. Les données précédentes sont conservées." description={messagesError} onRetry={retryMessages} darkMode={darkMode} /> : null}
             {!sortedMessages.length ? <AppText variant="body" tone="secondary" darkMode={darkMode}>{t(language, messagesError ? 'Aucun message précédent à afficher.' : 'Aucun message à afficher.')}</AppText>
               : sortedMessages.map((message, index) => <React.Fragment key={message.id}>
                   {index ? <AppDivider darkMode={darkMode} /> : null}

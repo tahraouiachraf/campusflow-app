@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { C, resolveIconColor } from '../theme';
 import { responsiveIconSize } from '../theme/tokens';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 export type CampusIconName = 'home' | 'children' | 'school' | 'schoolLife' | 'payments' | 'report' | 'profile' | 'menu' | 'close' | 'message' | 'mail' | 'portal' | 'settings' | 'chevron' | 'calendar' | 'attendance' | 'grades' | 'transport' | 'canteen' | 'care' | 'language' | 'logout' | 'search' | 'receipt' | 'shield' | 'back' | 'next' | 'bell' | 'check' | 'lock' | 'eye' | 'eyeOff' | 'sun' | 'moon';
 const names: Record<CampusIconName, ComponentProps<typeof MaterialCommunityIcons>['name']> = {
@@ -38,8 +39,10 @@ function UsersRoundIcon({ size, color }: { size: number; color: string }) {
   </Svg>;
 }
 function MenuToggleGlyph({ size, color, open }: { size: number; color: string; open: boolean }) {
+  const reduceMotion = useReducedMotion();
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (reduceMotion) { progress.stopAnimation(); progress.setValue(open ? 1 : 0); return; }
     const animation = Animated.timing(progress, {
       toValue: open ? 1 : 0,
       duration: 220,
@@ -48,7 +51,7 @@ function MenuToggleGlyph({ size, color, open }: { size: number; color: string; o
     });
     animation.start();
     return () => animation.stop();
-  }, [open, progress]);
+  }, [open, progress, reduceMotion]);
 
   const menuOpacity = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   const closeOpacity = progress;
