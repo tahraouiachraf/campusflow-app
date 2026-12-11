@@ -11,7 +11,9 @@ import { money } from '@/api';
 import { EmptyState } from '@/components/EmptyState';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { SchoolProfileCard } from '@/components/SchoolProfileCard';
+import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { filterTimetableForStudent } from '@/shared/utils/filterTimetableForStudent';
+import type { MobileAccountProfile } from '@/shared/utils/accountRoles';
 import { MessagesScreen } from './MessagesScreen';
 import { SchoolServicesGrid } from '../components/SchoolServiceCard';
 import type { SchoolService } from '../components/SchoolServiceCard';
@@ -27,21 +29,24 @@ type Props = {
   attendance: AttendanceItem[]; grades: GradeItem[]; transport: TransportItem[]; selectedStudent: ApiStudent | null;
   canViewTransport: boolean; month: string; onMonthChange: (month: string) => void; yearName: string; yearStartsOn: string; yearEndsOn: string; schoolName?: string;
   darkMode?: boolean; isStudentAccount?: boolean; messagesError?: string; messagesRefreshing?: boolean; refreshMessages?: () => void; retryMessages?: () => void;
+  profileType?: MobileAccountProfile; schoolYearAvailable?: boolean; studentErrorMessage?: string; studentAvatarUrl?: string | null;
   messagesFilter?: 'all' | 'unread'; changeMessagesFilter?: (filter: 'all' | 'unread') => void; onRetry?: () => void;
 };
 
 export function SchoolScreen(props: Props) {
   const { page, loading, hasError = false, setPage, openStudents, students, studentTotal, studentsLoading, onStudentSelect,
     timetable, messages, unreadMessagesCount, messageCanLoadMore, messagesMoreLoading, loadMoreMessages, attendance, grades,
-    transport, selectedStudent, canViewTransport, month, onMonthChange, yearName, yearStartsOn, yearEndsOn, schoolName = '', darkMode = false, isStudentAccount = false, studentsResolved = true, studentsError = false,
+    transport, selectedStudent, canViewTransport, month, onMonthChange, yearName, yearStartsOn, yearEndsOn, schoolName = '', darkMode = false, isStudentAccount = false, profileType, schoolYearAvailable = true, studentsResolved = true, studentsError = false,
     messagesError, messagesRefreshing = false, refreshMessages = () => undefined, retryMessages = () => undefined,
     messagesFilter = 'all', changeMessagesFilter = () => undefined, onRetry = () => undefined } = props;
   const language = useLanguage();
+  const accountProfile = profileType ?? (isStudentAccount ? 'student' : 'parent');
   const palette = getSchoolPalette(darkMode);
   const s = useMemo(() => createSchoolStyles(palette), [darkMode]);
   const studentTimetable = useMemo(() => filterTimetableForStudent(timetable, selectedStudent), [timetable, selectedStudent]);
   useEffect(() => { if (page === 'learning' && !MOBILE_FEATURES.grades) setPage('home'); }, [page, setPage]);
   const pageName = page === 'home' ? t(language, 'Vie scolaire') : page === 'timetable' ? t(language, 'Emploi du temps') : page === 'attendance' ? t(language, 'Présences et retards') : page === 'learning' ? t(language, 'Notes et résultats') : page === 'transport' ? t(language, 'Transport scolaire') : t(language, 'Messages');
+  if (accountProfile === 'unsupported') return <View style={s.screen}><SchoolProfileState kind="unsupported" darkMode={darkMode} /></View>;
   if (page === 'learning' && !MOBILE_FEATURES.grades) return null;
   if (page === 'messages') return <MessagesScreen messages={messages} unreadCount={unreadMessagesCount} schoolName={schoolName} loading={loading} error={messagesError} refreshing={messagesRefreshing} canLoadMore={messageCanLoadMore} moreLoading={messagesMoreLoading} darkMode={darkMode} onRefresh={refreshMessages} onRetry={retryMessages} onLoadMore={loadMoreMessages} filter={messagesFilter} filtering={loading} onFilterChange={changeMessagesFilter} />;
 
@@ -58,18 +63,28 @@ export function SchoolScreen(props: Props) {
     </View> : null}
 
     {page === 'home' ? <>
-      {!isStudentAccount ? (studentsResolved && !studentsError && studentTotal === 0 ? <View style={s.surfaceCard}><EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /></View> : <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={studentsError} onSelect={onStudentSelect} onViewAll={openStudents} />) : null}
+      {!schoolYearAvailable ? <View style={s.surfaceCard}><SchoolProfileState kind="no-academic-year" darkMode={darkMode} /></View>
+          : studentsError ? <View style={s.surfaceCard}><SchoolProfileState kind="error" darkMode={darkMode} errorMessage={props.studentErrorMessage ?? props.errorMessage} onRetry={onRetry} /></View>
+            : !studentsResolved ? <SchoolProfileCard student={null} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading onSelect={onStudentSelect} onViewAll={openStudents} />
+              : accountProfile === 'student'
+                ? studentTotal === 1
+                  ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} schoolName={schoolName} avatarUrl={props.studentAvatarUrl} variant="student" darkMode={darkMode} loading={!selectedStudent || studentsLoading} onSelect={onStudentSelect} onViewAll={openStudents} />
+                  : <View style={s.surfaceCard}><SchoolProfileState kind={studentTotal === 0 ? 'student-empty' : 'student-ambiguous'} darkMode={darkMode} /></View>
+                : studentTotal === 0
+                  ? <View style={s.surfaceCard}><SchoolProfileState kind="parent-empty" darkMode={darkMode} /></View>
+                  : <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={onStudentSelect} onViewAll={openStudents} />}
       <SectionTitle title="Services scolaires" subtitle="Accédez aux informations essentielles" s={s} />
       <SchoolServicesGrid items={services} styles={s} darkMode={darkMode} />
-      {hasError ? <RetryCard message={props.errorMessage ?? t(language, 'Impossible de charger les données scolaires.')} onRetry={onRetry} s={s} /> : null}
+      {hasError && !studentsError ? <RetryCard message={props.errorMessage ?? t(language, 'Impossible de charger les données scolaires.')} onRetry={onRetry} s={s} /> : null}
       {selectedStudent ? <SchoolHighlights student={selectedStudent} timetable={studentTimetable} attendance={attendance} loading={loading} hasError={hasError} setPage={setPage} darkMode={darkMode} s={s} /> : null}
     </> : null}
 
-    {page === 'timetable' ? <TimetableScreen items={studentTimetable} isStudentAccount={isStudentAccount} student={selectedStudent} students={students} studentTotal={studentTotal} studentsReady={studentsResolved} studentLoadError={studentsError} canLoadMoreStudents={props.canLoadMoreStudents} loadingMoreStudents={props.studentsMoreLoading} onLoadMoreStudents={props.loadMoreStudents} onStudentSelect={onStudentSelect} yearStartsOn={yearStartsOn} yearEndsOn={yearEndsOn} loading={loading} error={hasError} errorMessage={props.errorMessage} onRetry={onRetry} darkMode={darkMode} /> : null}
-    {page === 'attendance' && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={studentsError} onSelect={onStudentSelect} onViewAll={openStudents} /> : null}
-    {page === 'attendance' ? <AttendanceView student={selectedStudent} items={attendance} month={month} yearStartsOn={yearStartsOn} yearEndsOn={yearEndsOn} onMonthChange={onMonthChange} loading={loading} error={hasError} onRetry={onRetry} studentLoading={!studentsResolved && !studentsError || studentsResolved && studentTotal > 0 && !selectedStudent} studentError={studentsError} s={s} darkMode={darkMode} /> : null}
-    {page === 'learning' && MOBILE_FEATURES.grades && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={studentsError} onSelect={onStudentSelect} onViewAll={openStudents} /> : null}
-    {page === 'learning' && MOBILE_FEATURES.grades ? <GradesView student={selectedStudent} items={grades} loading={loading} error={hasError} onRetry={onRetry} studentLoading={!studentsResolved && !studentsError || studentsResolved && studentTotal > 0 && !selectedStudent} studentError={studentsError} s={s} darkMode={darkMode} /> : null}
+    {page === 'timetable' && accountProfile === 'parent' && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={onStudentSelect} onViewAll={openStudents} /> : null}
+    {page === 'timetable' ? <TimetableScreen items={studentTimetable} isStudentAccount={accountProfile === 'student'} student={selectedStudent} students={students} studentTotal={studentTotal} studentsReady={studentsResolved} studentLoadError={studentsError} canLoadMoreStudents={props.canLoadMoreStudents} loadingMoreStudents={props.studentsMoreLoading} onLoadMoreStudents={props.loadMoreStudents} onStudentSelect={onStudentSelect} yearStartsOn={yearStartsOn} yearEndsOn={yearEndsOn} loading={loading} error={hasError} errorMessage={props.errorMessage} onRetry={onRetry} darkMode={darkMode} schoolYearAvailable={schoolYearAvailable} /> : null}
+    {page === 'attendance' && accountProfile === 'parent' && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={onStudentSelect} onViewAll={openStudents} /> : null}
+    {page === 'attendance' ? <AttendanceView student={selectedStudent} items={attendance} month={month} yearStartsOn={yearStartsOn} yearEndsOn={yearEndsOn} onMonthChange={onMonthChange} loading={loading} error={hasError} onRetry={onRetry} studentLoading={schoolYearAvailable && (!studentsResolved && !studentsError || studentsResolved && studentTotal > 0 && !selectedStudent)} studentError={studentsError} studentErrorMessage={props.studentErrorMessage ?? props.errorMessage} profileType={accountProfile} studentTotal={studentTotal} schoolYearAvailable={schoolYearAvailable} s={s} darkMode={darkMode} /> : null}
+    {page === 'learning' && MOBILE_FEATURES.grades && accountProfile === 'parent' && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={onStudentSelect} onViewAll={openStudents} /> : null}
+    {page === 'learning' && MOBILE_FEATURES.grades ? <GradesView student={selectedStudent} items={grades} loading={loading} error={hasError} onRetry={onRetry} studentLoading={schoolYearAvailable && (!studentsResolved && !studentsError || studentsResolved && studentTotal > 0 && !selectedStudent)} studentError={studentsError} studentErrorMessage={props.studentErrorMessage ?? props.errorMessage} profileType={accountProfile} studentTotal={studentTotal} schoolYearAvailable={schoolYearAvailable} s={s} darkMode={darkMode} /> : null}
     {page === 'transport' ? canViewTransport ? <View style={s.surfaceCard}>
       <View style={s.surfaceHeader}><View style={s.smallIcon}><CampusIcon name="transport" size={19} color={palette.accent} /></View><View style={s.headingCopy}><Text style={s.sectionTitle}>{t(language, 'Transport scolaire')}</Text><Text style={s.meta}>{month}</Text></View></View>
       {transport.length ? <SkeletonFadeIn>{transport.map(row => <View key={row.enrollment_id} style={s.eventCard}><View style={[s.eventIcon, { backgroundColor: palette.iconBlueBg }]}><CampusIcon name="transport" size={18} color={palette.accent} /></View><View style={s.eventCopy}><Text style={s.eventTitle}>{row.student.name}</Text><Text style={s.eventMeta}>{row.classroom ?? t(language, 'Classe non définie')} · {row.route ?? t(language, 'Circuit non affecté')}{row.stop ? ` · ${row.stop}` : ''}</Text></View><Text style={s.meta}>{row.monthly_tariff_cents === null ? '—' : money(row.monthly_tariff_cents)}</Text></View>)}</SkeletonFadeIn> : null}
@@ -111,7 +126,7 @@ function Highlight({ icon, title, meta, onPress, s, palette }: { icon: 'calendar
   return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.eventCard, pressed && { opacity: 0.8 }]}><View style={[s.eventIcon, { backgroundColor: icon === 'attendance' ? palette.iconTealBg : icon === 'grades' ? palette.iconAmberBg : palette.iconBlueBg }]}><CampusIcon name={icon} size={18} color={icon === 'attendance' ? palette.success : icon === 'grades' ? palette.warning : palette.accent} /></View><View style={s.eventCopy}><Text style={s.eventTitle} numberOfLines={1}>{title}</Text><Text style={s.eventMeta} numberOfLines={2}>{meta}</Text></View><CampusIcon name="chevron" size={17} color={palette.muted} /></Pressable>;
 }
 
-function AttendanceView({ student, items, month, yearStartsOn, yearEndsOn, onMonthChange, loading, error, onRetry, studentLoading, studentError, s, darkMode }: { student: ApiStudent | null; items: AttendanceItem[]; month: string; yearStartsOn: string; yearEndsOn: string; onMonthChange: (month: string) => void; loading: boolean; error: boolean; onRetry: () => void; studentLoading: boolean; studentError: boolean; s: ReturnType<typeof createSchoolStyles>; darkMode: boolean }) {
+function AttendanceView({ student, items, month, yearStartsOn, yearEndsOn, onMonthChange, loading, error, onRetry, studentLoading, studentError, studentErrorMessage, profileType, studentTotal, schoolYearAvailable, s, darkMode }: { student: ApiStudent | null; items: AttendanceItem[]; month: string; yearStartsOn: string; yearEndsOn: string; onMonthChange: (month: string) => void; loading: boolean; error: boolean; onRetry: () => void; studentLoading: boolean; studentError: boolean; studentErrorMessage?: string; profileType: MobileAccountProfile; studentTotal: number; schoolYearAvailable: boolean; s: ReturnType<typeof createSchoolStyles>; darkMode: boolean }) {
   const language = useLanguage();
   const palette = getSchoolPalette(darkMode);
   const months = useMemo(() => availableMonths(yearStartsOn, yearEndsOn), [yearStartsOn, yearEndsOn]);
@@ -125,18 +140,19 @@ function AttendanceView({ student, items, month, yearStartsOn, yearEndsOn, onMon
     });
     return result;
   }, [items]);
-  if (!student) return <StudentSelectionState loading={studentLoading} error={studentError} onRetry={onRetry} s={s} />;
+  if (!student) return <StudentSelectionState loading={studentLoading} error={studentError} errorMessage={studentErrorMessage} onRetry={onRetry} profileType={profileType} total={studentTotal} schoolYearAvailable={schoolYearAvailable} s={s} darkMode={darkMode} />;
   return <View style={s.surfaceCard}>
     <View style={s.surfaceHeader}><View style={[s.smallIcon, { backgroundColor: palette.iconTealBg }]}><CampusIcon name="attendance" size={20} color={palette.success} /></View><View style={s.headingCopy}><Text style={s.sectionTitle}>{t(language, 'Présences et retards')}</Text><Text style={s.meta}>{student.first_name} {student.last_name}</Text></View></View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.monthSelector}>{months.map(key => <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: key === month }} onPress={() => onMonthChange(key)} style={[s.monthChip, key === month && s.monthChipActive]}><Text style={[s.monthText, key === month && s.monthTextActive]}>{formatMonth(key, language)}</Text></Pressable>)}</ScrollView>
     <AttendanceCalendar month={month} items={items} language={language} darkMode={darkMode} />
-    <View style={s.statsGrid}>{([['Présences', tally.present, 'success'], ['Absences', tally.absent, 'danger'], ['Retards', tally.late, 'warning'], ['Justifiées', tally.justified, 'info']] as const).map(([label, value, tone]) => <View key={label} style={s.statCard}><View style={s.statLabelRow}><View style={[s.statDot, { backgroundColor: tone === 'success' ? '#35A579' : tone === 'danger' ? '#D65E69' : tone === 'warning' ? '#D79B32' : '#4285D4' }]} /><Text style={s.statLabel}>{t(language, label)}</Text></View><Text style={s.statValue}>{tally.recognized ? value : '—'}</Text></View>)}</View>
+    <View style={s.statsGrid}>{([['Présences', tally.present, 'success'], ['Absences', tally.absent, 'danger'], ['Retards', tally.late, 'warning'], ['Justifiées', tally.justified, 'info']] as const).map(([label, value, tone]) => <View key={label} style={s.statCard}><View style={s.statLabelRow}><View style={[s.statDot, { backgroundColor: tone === 'success' ? palette.attendancePresent : tone === 'danger' ? palette.attendanceAbsent : tone === 'warning' ? palette.attendanceLate : palette.info }]} /><Text style={s.statLabel}>{t(language, label)}</Text></View><Text style={s.statValue}>{tally.recognized ? value : '—'}</Text></View>)}</View>
     {items.length ? <SkeletonFadeIn>{items.map((item, index) => <View key={`${item.date}-${item.slot}-${index}`} style={s.eventCard}><View style={[s.eventIcon, { backgroundColor: item.justified ? palette.iconBlueBg : palette.iconAmberBg }]}><CampusIcon name="attendance" size={18} color={item.justified ? palette.accent : palette.warning} /></View><View style={s.eventCopy}><Text style={s.eventTitle}>{translateAttendance(item.status, language)} · {item.slot}</Text><Text style={s.eventMeta}>{formatDate(item.date, language)}{item.justified ? ` · ${t(language, 'Justifiée')}` : ''}{item.reason ? ` · ${item.reason}` : ''}</Text></View></View>)}</SkeletonFadeIn> : null}
     {!items.length && loading && !error ? <SkeletonRows count={4} variant="attendance" /> : null}{!items.length && !loading && !error ? <EmptyState icon="attendance" title="Aucune donnée de présence pour ce mois." description="Aucun événement n’a été retourné pour la période sélectionnée." /> : null}{error ? <RetryCard message={t(language, 'Impossible de charger les présences.')} onRetry={onRetry} s={s} /> : null}
   </View>;
 }
 
 function AttendanceCalendar({ month, items, language, darkMode }: { month: string; items: AttendanceItem[]; language: Language; darkMode: boolean }) {
+  const palette = getSchoolPalette(darkMode);
   const [year, monthNumber] = month.split('-').map(Number);
   if (!year || !monthNumber) return null;
   const weekStartsOn = language === 'fr' ? 1 : 0;
@@ -152,19 +168,19 @@ function AttendanceCalendar({ month, items, language, darkMode }: { month: strin
     statusByDay.set(day, [...(statusByDay.get(day) ?? []), item.status]);
   });
   const weekDays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { weekday: 'narrow' }).format(new Date(2024, 0, 7 + ((weekStartsOn + index) % 7))));
-  const textColor = darkMode ? '#AAB8CB' : '#718096';
-  const cellColor = darkMode ? '#26364C' : '#F3F7FC';
+  const textColor = palette.calendarText;
+  const cellColor = palette.calendarCell;
   return <View accessibilityLabel={t(language, 'Calendrier des présences')} style={{ marginTop: 10, marginBottom: 14 }}>
-    <Text style={{ color: darkMode ? '#F1F5F9' : '#25364E', fontSize: 14, fontWeight: '700', marginBottom: 8 }}>{formatMonth(month, language)}</Text>
+    <Text style={{ color: palette.calendarTitle, fontSize: 14, fontWeight: '700', marginBottom: 8 }}>{formatMonth(month, language)}</Text>
     <View style={{ flexDirection: 'row', marginBottom: 4 }}>{weekDays.map((label, index) => <Text key={`${label}-${index}`} style={{ width: '14.285%', color: textColor, fontSize: 11, fontWeight: '600', textAlign: 'center' }}>{label}</Text>)}</View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{cells.map((day, index) => {
       if (day === null) return <View key={`empty-${index}`} style={{ width: '14.285%', height: 34 }} />;
       const statuses = statusByDay.get(day) ?? [];
       const normalized = statuses.map(status => status.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
-      const tone = normalized.some(value => value.includes('absent')) ? '#D65E69' : normalized.some(value => value.includes('retard') || value.includes('late')) ? '#D79B32' : normalized.some(value => value.includes('present') || value.includes('presence')) ? '#35A579' : null;
+      const tone = normalized.some(value => value.includes('absent')) ? palette.attendanceAbsent : normalized.some(value => value.includes('retard') || value.includes('late')) ? palette.attendanceLate : normalized.some(value => value.includes('present') || value.includes('presence')) ? palette.attendancePresent : null;
       const dateLabel = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long' }).format(new Date(year, monthNumber - 1, day));
       return <View key={day} accessibilityLabel={`${dateLabel}${statuses.length ? ` · ${statuses.join(', ')}` : ''}`} style={{ width: '14.285%', height: 34, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 29, height: 29, borderRadius: 15, backgroundColor: tone ? (darkMode ? '#22344A' : cellColor) : 'transparent', borderWidth: tone ? 1 : 0, borderColor: tone ?? 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 29, height: 29, borderRadius: 15, backgroundColor: tone ? cellColor : 'transparent', borderWidth: tone ? 1 : 0, borderColor: tone ?? 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: tone ?? textColor, fontSize: 12, fontWeight: tone ? '700' : '400' }}>{day}</Text>
         </View>
       </View>;
@@ -172,7 +188,7 @@ function AttendanceCalendar({ month, items, language, darkMode }: { month: strin
   </View>;
 }
 
-function GradesView({ student, items, loading, error, onRetry, studentLoading, studentError, s, darkMode }: { student: ApiStudent | null; items: GradeItem[]; loading: boolean; error: boolean; onRetry: () => void; studentLoading: boolean; studentError: boolean; s: ReturnType<typeof createSchoolStyles>; darkMode: boolean }) {
+function GradesView({ student, items, loading, error, onRetry, studentLoading, studentError, studentErrorMessage, profileType, studentTotal, schoolYearAvailable, s, darkMode }: { student: ApiStudent | null; items: GradeItem[]; loading: boolean; error: boolean; onRetry: () => void; studentLoading: boolean; studentError: boolean; studentErrorMessage?: string; profileType: MobileAccountProfile; studentTotal: number; schoolYearAvailable: boolean; s: ReturnType<typeof createSchoolStyles>; darkMode: boolean }) {
   const language = useLanguage();
   const palette = getSchoolPalette(darkMode);
   const grouped = useMemo(() => {
@@ -180,7 +196,7 @@ function GradesView({ student, items, loading, error, onRetry, studentLoading, s
     items.forEach(item => { const key = item.item.subject ?? t(language, 'Matière non précisée'); map.set(key, [...(map.get(key) ?? []), item]); });
     return [...map.entries()];
   }, [items, language]);
-  if (!student) return <StudentSelectionState loading={studentLoading} error={studentError} onRetry={onRetry} s={s} />;
+  if (!student) return <StudentSelectionState loading={studentLoading} error={studentError} errorMessage={studentErrorMessage} onRetry={onRetry} profileType={profileType} total={studentTotal} schoolYearAvailable={schoolYearAvailable} s={s} darkMode={darkMode} />;
   return <View style={s.surfaceCard}>
     <View style={s.surfaceHeader}><View style={[s.smallIcon, { backgroundColor: palette.iconAmberBg }]}><CampusIcon name="grades" size={20} color={palette.warning} /></View><View style={s.headingCopy}><Text style={s.sectionTitle}>{t(language, 'Notes et résultats')}</Text><Text style={s.meta}>{student.first_name} {student.last_name} · {items.length} {t(language, 'évaluations publiées')}</Text></View></View>
     {grouped.length ? <SkeletonFadeIn>{grouped.map(([subject, entries]) => <View key={subject} style={s.gradeGroup}><Text style={s.gradeSubject}>{subject}</Text>{entries.map(item => <View key={item.id} style={s.eventCard}><View style={s.eventCopy}><Text style={s.eventTitle}>{item.item.title}</Text><Text style={s.eventMeta}>{item.item.assessment_type ? `${t(language, item.item.assessment_type)} · ` : ''}{item.item.due_on ? formatDate(item.item.due_on, language) : t(language, 'Date indisponible')}{item.comment ? ` · ${item.comment}` : ''}</Text></View><View style={s.scorePill}><Text style={s.scoreText}>{item.score === null ? '—' : `${item.score}/${item.item.scale}`}</Text></View></View>)}</View>)}</SkeletonFadeIn> : null}
@@ -188,9 +204,10 @@ function GradesView({ student, items, loading, error, onRetry, studentLoading, s
   </View>;
 }
 
-function StudentSelectionState({ loading, error, onRetry, s }: { loading: boolean; error: boolean; onRetry: () => void; s: ReturnType<typeof createSchoolStyles> }) {
-  const language = useLanguage();
-  return <View style={s.surfaceCard}>{loading ? <SkeletonRows count={3} variant="student" /> : error ? <RetryCard message={t(language, 'Impossible de charger les élèves.')} onRetry={onRetry} s={s} /> : <EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." />}</View>;
+function StudentSelectionState({ loading, error, errorMessage, onRetry, profileType, total, schoolYearAvailable, s, darkMode }: { loading: boolean; error: boolean; errorMessage?: string; onRetry: () => void; profileType: MobileAccountProfile; total: number; schoolYearAvailable: boolean; s: ReturnType<typeof createSchoolStyles>; darkMode: boolean }) {
+  if (loading) return <View style={s.surfaceCard}><SkeletonRows count={3} variant="student" /></View>;
+  const kind = error ? 'error' : !schoolYearAvailable ? 'no-academic-year' : profileType === 'student' ? total > 1 ? 'student-ambiguous' : 'student-empty' : 'parent-empty';
+  return <View style={s.surfaceCard}><SchoolProfileState kind={kind} darkMode={darkMode} errorMessage={errorMessage} onRetry={error ? onRetry : undefined} /></View>;
 }
 
 function availableMonths(startsOn: string, endsOn: string) {

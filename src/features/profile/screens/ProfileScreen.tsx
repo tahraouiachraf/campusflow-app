@@ -1,19 +1,20 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import {
-    ActivityIndicator,
+    Alert,
+    Linking,
     StyleSheet,
-    TextInput,
-    TouchableOpacity,
     View,
 } from 'react-native';
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { Text, useLanguage, t } from '@/i18n';
 import type { UserProfile } from '@/types';
-import { brandGradient, C, makeThemeStyleSheet } from '@/theme';
+import { brandGradient, C, colors, getProfilePalette, makeThemeStyleSheet } from '@/theme';
 import { CampusIcon } from '@/components/CampusIcon';
 import { UserProfileCard } from '@/components/UserProfileCard';
+import { AppFooter } from '@/components/AppFooter';
+import { AppButton, AppCard, AppDivider, AppListItem, AppPasswordInput, AppSectionTitle } from '@/shared/components';
+import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
 
 type Props = {
     user: UserProfile;
@@ -51,6 +52,7 @@ export function ProfileScreen(props: Props) {
         savePassword,
         logout,
     } = props;
+    const profilePalette = getProfilePalette(darkMode);
 
     const passwordValid =
         /^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])(?=.*\d).{8,}$/.test(newPassword);
@@ -62,6 +64,12 @@ export function ProfileScreen(props: Props) {
     );
 
     const canSubmit = formValid && !busy;
+    const privacyUrl = getValidLegalUrl(getConfiguredLegalUrl('privacyPolicy'));
+    const confirmLogout = () => Alert.alert(t(language, 'Confirmer la déconnexion'), t(language, 'Voulez-vous vraiment vous déconnecter ?'), [
+        { text: t(language, 'Annuler'), style: 'cancel' },
+        { text: t(language, 'Se déconnecter'), style: 'destructive', onPress: logout },
+    ]);
+    const openPrivacy = () => { if (privacyUrl) void Linking.openURL(privacyUrl).catch(() => Alert.alert(t(language, 'Lien indisponible'), t(language, 'Veuillez contacter votre établissement.'))); };
 
     const handleSavePassword = () => {
         if (canSubmit) {
@@ -118,6 +126,7 @@ export function ProfileScreen(props: Props) {
                     autoComplete="current-password"
                     textContentType="password"
                     editable={!busy}
+                    darkMode={darkMode}
                 />
 
                 {/* Nouveau mot de passe */}
@@ -130,6 +139,7 @@ export function ProfileScreen(props: Props) {
                     autoComplete="new-password"
                     textContentType="newPassword"
                     editable={!busy}
+                    darkMode={darkMode}
                 />
 
                 {newPassword && !passwordValid ? (
@@ -151,6 +161,7 @@ export function ProfileScreen(props: Props) {
                     autoComplete="new-password"
                     textContentType="newPassword"
                     editable={!busy}
+                    darkMode={darkMode}
                     onSubmitEditing={handleSavePassword}
                 />
 
@@ -166,10 +177,10 @@ export function ProfileScreen(props: Props) {
                 {/* Messages d'erreur */}
 
                 {error ? (
-                    <View style={s.errorBox}>
+                    <View style={[s.errorBox, { backgroundColor: profilePalette.dangerSoft, borderColor: profilePalette.dangerBorder }]}>
                         <Text
                             accessibilityRole="alert"
-                            style={s.errorText}
+                            style={[s.errorText, { color: profilePalette.danger }]}
                         >
                             {error}
                         </Text>
@@ -179,16 +190,16 @@ export function ProfileScreen(props: Props) {
                 {/* Message de confirmation */}
 
                 {success ? (
-                    <View style={s.successBox}>
+                    <View style={[s.successBox, { backgroundColor: profilePalette.successSoft, borderColor: profilePalette.successBorder }]}>
                         <CampusIcon
                             name="check"
                             size={19}
-                            color="#16845B"
+                            color={profilePalette.success}
                         />
 
                         <Text
                             accessibilityRole="alert"
-                            style={s.successText}
+                            style={[s.successText, { color: profilePalette.success }]}
                         >
                             {success}
                         </Text>
@@ -197,74 +208,31 @@ export function ProfileScreen(props: Props) {
 
                 {/* Bouton de modification */}
 
-                <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityState={{
-                        disabled: !canSubmit,
-                        busy,
-                    }}
-                    disabled={!canSubmit}
-                    activeOpacity={0.85}
+                <AppButton
+                    label={t(language, 'Modifier le mot de passe')}
+                    accessibilityLabel={t(language, 'Modifier le mot de passe')}
                     onPress={handleSavePassword}
+                    variant="primary"
+                    size="medium"
+                    disabled={!canSubmit}
+                    loading={busy}
+                    leftIcon="lock"
+                    darkMode={darkMode}
+                    gradientColors={formValid ? brandGradient : profilePalette.disabledGradient}
                     style={s.passwordButton}
-                >
-                    <LinearGradient
-                        colors={
-                            formValid
-                                ? brandGradient
-                                : ['#A8C4E8', '#8EADD5']
-                        }
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={s.passwordButtonGradient}
-                    >
-                        {busy ? (
-                            <ActivityIndicator color={C.white} />
-                        ) : (
-                            <>
-                                <CampusIcon
-                                    name="lock"
-                                    size={18}
-                                    color={C.white}
-                                />
-
-                                <Text style={s.passwordButtonText}>
-                                    {t(
-                                        language,
-                                        'Modifier le mot de passe'
-                                    )}
-                                </Text>
-                            </>
-                        )}
-                    </LinearGradient>
-                </TouchableOpacity>
+                    labelStyle={s.passwordButtonText}
+                />
 
             </View>
 
-            {/* ==========================================
-                DÉCONNEXION
-            ========================================== */}
+            <AppSectionTitle darkMode={darkMode}>{t(language, 'Compte')}</AppSectionTitle>
+            <AppCard darkMode={darkMode} style={{ marginBottom: 0 }}>
+                <AppListItem title={t(language, 'Politique de confidentialité')} icon="shield" darkMode={darkMode} onPress={privacyUrl ? openPrivacy : undefined} />
+                <AppDivider darkMode={darkMode} />
+                <AppListItem title={t(language, 'Se déconnecter')} icon="logout" darkMode={darkMode} destructive onPress={confirmLogout} />
+            </AppCard>
 
-            <TouchableOpacity
-                accessibilityRole="button"
-                activeOpacity={0.8}
-                onPress={logout}
-                style={s.logout}
-            >
-                <CampusIcon
-                    name="logout"
-                    size={20}
-                    color="#C44955"
-                />
-
-                <Text style={s.logoutText}>
-                    {t(language, 'Se déconnecter')}
-                </Text>
-            </TouchableOpacity>
-
-            <Text style={s.footer}>
-                CampusFlow · {t(language, 'ESPACE FAMILLE')}
-            </Text>
+            <AppFooter variant="application" darkMode={darkMode} />
 
         </View>
     );
@@ -283,6 +251,7 @@ type PasswordFieldProps = {
     textContentType: 'password' | 'newPassword';
     editable?: boolean;
     onSubmitEditing?: () => void;
+    darkMode: boolean;
 };
 
 function PasswordField({
@@ -294,81 +263,31 @@ function PasswordField({
     textContentType,
     editable = true,
     onSubmitEditing,
+    darkMode,
 }: PasswordFieldProps) {
-
     const language = useLanguage();
-
-    const [visible, setVisible] = useState(false);
-    const [focused, setFocused] = useState(false);
-
     return (
-        <View style={s.fieldGroup}>
-
-            <View style={s.fieldLabelRow}>
-                <CampusIcon
-                    name="lock"
-                    size={15}
-                    color={C.blue}
-                />
-
-                <Text style={s.fieldLabel}>
-                    {t(language, label)}
-                </Text>
-            </View>
-
-            <View
-                style={[
-                    s.inputWrap,
-                    focused && s.inputWrapFocused,
-                    !editable && s.inputDisabled,
-                ]}
-            >
-                <TextInput
-                    accessibilityLabel={t(language, label)}
-                    autoComplete={autoComplete}
-                    textContentType={textContentType}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    spellCheck={false}
-                    editable={editable}
-                    secureTextEntry={!visible}
-                    value={value}
-                    onChangeText={onChangeText}
-                    onFocus={() => setFocused(true)}
-                    onBlur={() => setFocused(false)}
-                    style={s.input}
-                    placeholder={t(language, placeholder)}
-                    placeholderTextColor="#91A0B4"
-                    selectionColor={C.blue}
-                    returnKeyType={
-                        onSubmitEditing ? 'done' : 'next'
-                    }
-                    onSubmitEditing={onSubmitEditing}
-                />
-
-                <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={t(
-                        language,
-                        visible
-                            ? 'Masquer le mot de passe'
-                            : 'Afficher le mot de passe'
-                    )}
-                    onPress={() =>
-                        setVisible(current => !current)
-                    }
-                    activeOpacity={0.7}
-                    style={s.passwordVisibility}
-                >
-                    <CampusIcon
-                        name={visible ? 'eyeOff' : 'eye'}
-                        size={20}
-                        color={focused ? C.blue : '#71839B'}
-                    />
-                </TouchableOpacity>
-
-            </View>
-        </View>
+        <AppPasswordInput
+            label={t(language, label)}
+            labelIcon="lock"
+            value={value}
+            onChangeText={onChangeText}
+            placeholder={t(language, placeholder)}
+            autoComplete={autoComplete}
+            textContentType={textContentType}
+            autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
+            editable={editable}
+            selectionColor={C.blue}
+            returnKeyType={onSubmitEditing ? 'done' : 'next'}
+            onSubmitEditing={onSubmitEditing}
+            accessibilityLabel={t(language, label)}
+            visibleLabel={t(language, 'Masquer le mot de passe')}
+            hiddenLabel={t(language, 'Afficher le mot de passe')}
+            darkMode={darkMode}
+            style={s.fieldGroup}
+        />
     );
 }
 
@@ -385,7 +304,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         paddingBottom: 12,
     },
 
-    personalCard: { padding: 14, borderRadius: 18, backgroundColor: C.white, borderWidth: 1, borderColor: '#E2EAF4', marginBottom: 25 },
+    personalCard: { padding: 14, borderRadius: 18, backgroundColor: C.white, borderWidth: 1, borderColor: colors.light.border, marginBottom: 25 },
 
     /* INFORMATION ROWS */
 
@@ -400,7 +319,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         width: 38,
         height: 38,
         borderRadius: 13,
-        backgroundColor: '#EAF2FF',
+        backgroundColor: colors.light.primarySoft,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -426,14 +345,14 @@ const s = makeThemeStyleSheet(StyleSheet.create({
 
     infoDivider: {
         height: 1,
-        backgroundColor: '#EDF1F6',
+        backgroundColor: colors.light.borderSubtle,
         marginVertical: 12,
     },
 
     /* SECTION TITLE */
 
     sectionTitle: {
-        color: '#24364E',
+        color: C.dark,
         fontSize: 14,
         fontWeight: '800',
         marginBottom: 10,
@@ -446,7 +365,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         borderRadius: 18,
         backgroundColor: C.white,
         borderWidth: 1,
-        borderColor: '#E2EAF4',
+        borderColor: colors.light.border,
         marginBottom: 25,
     },
 
@@ -460,7 +379,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         width: 38,
         height: 38,
         borderRadius: 13,
-        backgroundColor: '#EAF2FF',
+        backgroundColor: colors.light.primarySoft,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -478,7 +397,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
     },
 
     securityDescription: {
-        color: '#748399',
+        color: C.muted,
         fontSize: 12,
         lineHeight: 18,
         marginTop: 4,
@@ -486,7 +405,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
 
     securityDivider: {
         height: 1,
-        backgroundColor: '#EDF1F6',
+        backgroundColor: colors.light.borderSubtle,
         marginTop: 16,
         marginBottom: 18,
     },
@@ -497,64 +416,10 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         marginBottom: 17,
     },
 
-    fieldLabelRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 7,
-        marginBottom: 8,
-    },
-
-    fieldLabel: {
-        flex: 1,
-        color: '#253750',
-        fontSize: 13,
-        lineHeight: 19,
-        fontWeight: '700',
-    },
-
-    inputWrap: {
-        minHeight: 52,
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#F8FAFD',
-        borderWidth: 1,
-        borderColor: '#DCE6F3',
-        borderRadius: 13,
-        paddingLeft: 13,
-        paddingRight: 4,
-    },
-
-    inputWrapFocused: {
-        borderColor: C.blue,
-        backgroundColor: C.white,
-    },
-
-    inputDisabled: {
-        opacity: 0.7,
-    },
-
-    input: {
-        flex: 1,
-        minWidth: 0,
-        minHeight: 50,
-        paddingVertical: 10,
-        paddingHorizontal: 0,
-        color: C.dark,
-        fontSize: 13,
-    },
-
-    passwordVisibility: {
-        width: 44,
-        height: 44,
-        borderRadius: 11,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-
     /* VALIDATION */
 
     validationText: {
-        color: '#B45309',
+        color: colors.light.warning,
         fontSize: 11,
         lineHeight: 17,
         marginTop: -10,
@@ -562,8 +427,8 @@ const s = makeThemeStyleSheet(StyleSheet.create({
     },
 
     errorBox: {
-        backgroundColor: '#FFF3F3',
-        borderColor: '#F4D7D7',
+        backgroundColor: colors.light.dangerSoft,
+        borderColor: colors.light.dangerBorder,
         borderWidth: 1,
         borderRadius: 12,
         padding: 12,
@@ -571,7 +436,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
     },
 
     errorText: {
-        color: '#B3414D',
+        color: colors.light.danger,
         fontSize: 12,
         lineHeight: 18,
         fontWeight: '600',
@@ -581,8 +446,8 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 9,
-        backgroundColor: '#EAF8F1',
-        borderColor: '#CDEBDD',
+        backgroundColor: colors.light.successSoft,
+        borderColor: colors.light.successBorder,
         borderWidth: 1,
         borderRadius: 12,
         padding: 12,
@@ -591,7 +456,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
 
     successText: {
         flex: 1,
-        color: '#16845B',
+        color: colors.light.success,
         fontSize: 12,
         lineHeight: 18,
         fontWeight: '600',
@@ -606,16 +471,6 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         marginTop: 2,
     },
 
-    passwordButtonGradient: {
-        minHeight: 50,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 9,
-        paddingHorizontal: 12,
-        paddingVertical: 12,
-    },
-
     passwordButtonText: {
         flexShrink: 1,
         color: C.white,
@@ -625,35 +480,9 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         textAlign: 'center',
     },
 
-    /* LOGOUT — IDENTIQUE AU MENU */
-
-    logout: {
-        minHeight: 52,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 9,
-        backgroundColor: C.white,
-        borderWidth: 1,
-        borderColor: '#F0DCDD',
-        borderRadius: 15,
-    },
-
-    logoutText: {
-        color: '#B3414D',
-        fontSize: 13,
-        fontWeight: '800',
-    },
-
-    /* FOOTER */
-
-    footer: {
-        color: '#9AA6B4',
-        textAlign: 'center',
-        fontSize: 10,
-        marginTop: 22,
-    },
-
 }));
+
+
+
 
 

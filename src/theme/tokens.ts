@@ -1,28 +1,66 @@
 import { Platform } from 'react-native';
 
+export const colors = {
+  light: {
+    primary: '#0756E8', primaryDark: '#1E40AF', primarySoft: '#EAF2FF', accent: '#00B8F5',
+    background: '#F8FAFD', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', surfaceMuted: '#F2F5FA',
+    textPrimary: '#102043', textSecondary: '#64748B', textMuted: '#64748B',
+    border: '#E2E8F0', borderSubtle: '#EDF1F6', borderStrong: '#CBD5E1', divider: '#EDF1F6',
+    success: '#258A62', successSoft: '#E6F5EE', warning: '#D97706', warningSoft: '#FFF4D8',
+    danger: '#DC2626', dangerSoft: '#FFF0F1', dangerBorder: '#F4D7D7', successBorder: '#CDEBDD', info: '#2563EB', infoSoft: '#EAF2FF',
+    disabled: '#94A3B8', overlay: 'rgba(11,25,48,0.48)', onPrimary: '#FFFFFF',
+    inputBackground: '#F8FAFD', placeholder: '#91A0B4', skeletonBase: '#E7EEF7', skeletonHighlight: '#F8FBFF',
+  },
+  dark: {
+    primary: '#38BDF8', primaryDark: '#1E40AF', primarySoft: '#17345C', accent: '#00B8F5',
+    background: '#091426', surface: '#101F36', surfaceElevated: '#152A46', surfaceMuted: '#0D1B2E',
+    textPrimary: '#F8FAFC', textSecondary: '#B5C5DA', textMuted: '#94A3B8',
+    border: '#294363', borderSubtle: '#203B58', borderStrong: '#3B5878', divider: '#294363',
+    success: '#69D8A5', successSoft: '#15372F', warning: '#FBBF24', warningSoft: '#44351F',
+    danger: '#F87171', dangerSoft: '#44272F', dangerBorder: '#70414A', successBorder: '#285B4B', info: '#60A5FA', infoSoft: '#17345C',
+    disabled: '#61748C', overlay: 'rgba(2,8,20,0.66)', onPrimary: '#FFFFFF',
+    inputBackground: '#152A46', placeholder: '#91A0B4', skeletonBase: '#26364C', skeletonHighlight: '#384C66',
+  },
+} as const;
+
+export type ThemeColorTokens = typeof colors.light;
+export const getThemeColors = (darkMode: boolean): ThemeColorTokens | typeof colors.dark => darkMode ? colors.dark : colors.light;
+
+/** Semantic feature accents: stable pastel hues in Light and subdued surfaces in Dark. */
+export const featureColors = {
+  home: { light: { foreground: '#1264D8', background: '#EAF2FF' }, dark: { foreground: '#75AFFF', background: '#17345C' } },
+  timetable: { light: { foreground: '#1264D8', background: '#EAF2FF' }, dark: { foreground: '#75AFFF', background: '#17345C' } },
+  grades: { light: { foreground: '#E23D52', background: '#FFF0F1' }, dark: { foreground: '#FF8795', background: '#452A34' } },
+  attendance: { light: { foreground: '#168A58', background: '#E8F8EF' }, dark: { foreground: '#5CDB9E', background: '#1D3A30' } },
+  students: { light: { foreground: '#536F99', background: '#EDF3FA' }, dark: { foreground: '#AFC8EE', background: '#293647' } },
+  finance: { light: { foreground: '#C26A0B', background: '#FFF4E8' }, dark: { foreground: '#FFB35B', background: '#45372A' } },
+  transport: { light: { foreground: '#1479C9', background: '#E9F6FF' }, dark: { foreground: '#69B6F2', background: '#1F394B' } },
+  messages: { light: { foreground: '#3C63D8', background: '#EDF2FF' }, dark: { foreground: '#91A8FF', background: '#17345C' } },
+  school: { light: { foreground: '#087EA4', background: '#E7F8FC' }, dark: { foreground: '#59CDE1', background: '#1D3A43' } },
+  profile: { light: { foreground: '#375889', background: '#EDF3FA' }, dark: { foreground: '#AFC8EE', background: '#293647' } },
+} as const;
+export type FeatureColorKey = keyof typeof featureColors;
+export function getFeatureColors(feature: FeatureColorKey, darkMode: boolean) {
+  return featureColors[feature][darkMode ? 'dark' : 'light'];
+}
+
+/** Compatibility aliases used by legacy screen styles; new components should use semantic colors. */
 export const C = {
-  green: '#258A62',
-  blue: '#0756E8',
-  blueDark: '#1E40AF',
-  navActive: '#EAF2FF',
-  navActiveDark: '#17345C',
-  navSelectedDark: '#38BDF8',
-  navInactive: '#526783',
-  navDarkIcon: '#C1D0E5',
-  navBorder: '#E2E8F0',
-  dark: '#102043',
-  text: '#25364E',
-  muted: '#64748B',
-  border: '#E2E8F0',
-  canvas: '#F8FAFD',
-  white: '#FFFFFF',
-  softGreen: '#E6F5EE',
-  danger: '#DC2626',
+  green: colors.light.success, blue: colors.light.primary, blueDark: colors.light.primaryDark,
+  navActive: colors.light.primarySoft, navActiveDark: colors.dark.primarySoft, navSelectedDark: colors.dark.primary,
+  navInactive: '#526783', navDarkIcon: '#C1D0E5', navBorder: colors.light.border,
+  dark: colors.light.textPrimary, text: '#25364E', muted: colors.light.textSecondary,
+  border: colors.light.border, canvas: colors.light.background, white: colors.light.surface,
+  softGreen: colors.light.successSoft, danger: colors.light.danger,
 };
 
 // Shared geometry keeps the menu, screens, and navigation visually aligned.
-export const spacing = { page: 16, card: 16, section: 22, item: 12, compact: 8, micro: 4, comfortable: 20, large: 24, xlarge: 32 } as const;
-export const radii = { card: 20, control: 14, navTop: 26 } as const;
+export const spacing = { none: 0, xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 40, page: 16, card: 16, cardGap: 12, section: 24, sectionCompact: 16, item: 12, compact: 8, micro: 4, comfortable: 20, large: 24, xlarge: 32, formFieldGap: 16 } as const;
+export const radii = { xs: 6, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, full: 999, card: 20, control: 14, navTop: 26 } as const;
+export const iconSizes = { xs: 14, sm: 16, md: 18, lg: 20, xl: 24, xxl: 28 } as const;
+export const avatarSizes = { sm: 32, md: 40, lg: 48, xl: 56, xxl: 64 } as const;
+export const controlHeights = { compact: 40, standard: 44, input: 52, inputComfortable: 56, button: 52, buttonLarge: 56 } as const;
+export const borderWidths = { hairline: 0.5, regular: 1, focus: 1.5 } as const;
 
 export const breakpoints = { compact: 360, small: 390, standard: 430, tablet: 600, contentMax: 760 } as const;
 
@@ -35,9 +73,9 @@ export function responsiveMetrics(width: number, height: number) {
     compact,
     tablet,
     landscape: width > height,
-    pageGutter: tablet ? 24 : compact ? 12 : 16,
+    pageGutter: tablet ? 24 : 16,
     cardPadding: compact ? 12 : tablet ? 20 : 16,
-    sectionGap: compact ? 18 : tablet ? 28 : 22,
+    sectionGap: compact ? spacing.sectionCompact : tablet ? 28 : spacing.section,
     contentMaxWidth: tablet ? breakpoints.contentMax : undefined,
     iconScale: compact ? 0.94 : tablet ? 1.08 : 1,
     typeScale: compact ? 0.94 : width < breakpoints.small ? 0.97 : tablet ? 1.06 : 1,
@@ -62,27 +100,41 @@ export function responsiveIconSize(base: number, width: number) {
   return Math.max(14, Math.round(base * iconScale));
 }
 
-export const brandGradient = ['#1688EB', '#0756E8', '#1E40AF'] as const;
-export const brandGradientLight = ['#FFFFFF', '#F0F6FF', '#DFEBFF'] as const;
+export const gradients = { primary: ['#1688EB', '#0756E8', '#1E40AF'], primaryLight: ['#FFFFFF', '#F0F6FF', '#DFEBFF'], skeletonLight: ['#E7EEF7', '#F8FBFF', '#E7EEF7'], skeletonDark: ['#26364C', '#384C66', '#26364C'] } as const;
+export const brandGradient = gradients.primary;
+export const brandGradientLight = gradients.primaryLight;
 
 // One native sans-serif family across screens; sizes below define the shared type scale.
 export const typography = {
   family: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }) || 'System',
-  size: { caption: 11, bodySmall: 12, label: 13, body: 14, bodyLarge: 15, card: 15, section: 18, title: 26, display: 32, amount: 32, amountSecondary: 19, navigation: 11 },
+  size: { badge: 11, caption: 12, bodySmall: 12, label: 13, body: 14, bodyMedium: 14, bodyLarge: 15, card: 15, cardTitle: 16, section: 18, sectionTitle: 18, pageTitle: 24, title: 26, display: 32, amount: 32, amountSecondary: 19, navigation: 11, footer: 12 },
   lineHeight: { compact: 16, body: 20, comfortable: 24, title: 32, display: 38 },
+  letterSpacing: { tight: -0.4, normal: 0, wide: 0.4 },
   weight: { regular: '400', medium: '500', semibold: '600', bold: '700' } as const,
+  variants: {
+    pageTitle: { fontSize: 24, lineHeight: 32, fontWeight: '700' },
+    sectionTitle: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
+    cardTitle: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
+    body: { fontSize: 14, lineHeight: 20, fontWeight: '400' },
+    bodyStrong: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
+    caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
+  } as const,
 };
 
 export const tones: Record<string, { bg: string; fg: string }> = {
-  green: { bg: '#E6F5EE', fg: '#258A62' },
-  blue: { bg: '#EAF2FF', fg: '#0756E8' },
+  green: { bg: colors.light.successSoft, fg: colors.light.success },
+  blue: { bg: colors.light.infoSoft, fg: colors.light.info },
   amber: { bg: '#FFF4D8', fg: '#BC8B22' },
   violet: { bg: '#EEF3FA', fg: '#526783' },
 };
 
-export const cardShadow = Platform.select({
-  ios: { shadowColor: '#24466F', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
-  android: { elevation: 2 },
-  default: {},
-});
+export const shadows = {
+  none: {},
+  subtle: Platform.select({ ios: { shadowColor: '#24466F', shadowOpacity: 0.035, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } }, android: { elevation: 1 }, default: {} }),
+  card: Platform.select({ ios: { shadowColor: '#24466F', shadowOpacity: 0.06, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }, android: { elevation: 2 }, default: {} }),
+  elevated: Platform.select({ ios: { shadowColor: '#163B75', shadowOpacity: 0.1, shadowRadius: 18, shadowOffset: { width: 0, height: 7 } }, android: { elevation: 5 }, default: {} }),
+} as const;
+export const cardShadow = shadows.card;
+export const animations = { press: 120, fade: 180, slide: 220, transition: 250, modal: 300, shimmer: 1600 } as const;
+export const dimensions = { breakpoints, maxContentWidth: breakpoints.contentMax, standardTouchTarget: 44 } as const;
 

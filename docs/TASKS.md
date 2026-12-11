@@ -460,3 +460,131 @@
 
 - Réalisé : marge supérieure de 14 dp avant la section Accès rapides et de 12 dp avant l’en-tête Vie scolaire. Les cartes, le contenu et la navigation restent inchangés.
 
+
+## Suivi — Design System centralisé (10 décembre 2026)
+
+| ID | Description | Priorité | Statut | Screens | Fichiers | Tests / blocages |
+|---|---|---:|---|---|---|---|
+| DS-26 | Tokens sémantiques Light/Dark, géométrie, animation et responsive centralisés avec compatibilité legacy | P0 | ✅ Terminé et testé | Tous, migration progressive | `src/theme/tokens.ts`, `src/theme.ts` | TypeScript passe; Expo install check passe |
+| DS-27 | Primitives UI communes et raccordement des panneaux financiers sans changer le style historique | P1 | ✅ Terminé et testé | Finances; disponibilité globale | `src/shared/components/AppPrimitives.tsx`, `src/shared/components/FinanceComponents.tsx`, `src/components/Shared.tsx` | TypeScript passe; revue visuelle appareils encore à faire |
+| DS-28 | Footer Login partagé, année dynamique et lien légal HTTPS conditionnel | P1 | ✅ Terminé et testé | Login | `src/components/AppFooter.tsx`, `src/features/auth/screens/AuthenticationScreen.tsx`, `src/config/app.ts` | TypeScript passe; test visuel FR/EN à faire |
+| DS-29 | Section Account Profil, confidentialité conditionnelle et confirmation destructive de déconnexion; footer version dynamique partagé | P1 | ✅ Terminé et testé | Profil | `src/features/profile/screens/ProfileScreen.tsx`, `src/components/AppFooter.tsx`, `src/i18n/translations/en.ts` | TypeScript passe; test visuel/interaction appareil restant |
+| DS-30 | Validation globale Expo | P0 | ⚠️ À corriger | Configuration Android/Expo | `app.json` (signalé, non modifié) | Doctor 16/18; champ `android.usesCleartextTraffic` invalide et configuration native/Prebuild mixte |
+| DS-31 | Migration de toutes les pages restantes vers les primitives et audit Light/Dark FR/EN Android/iOS | P1 | ⏳ À réaliser | Onboarding, Home, School/subpages, Finance, Reports, Auth | À inventorier par page | Pas de validation visuelle exhaustive disponible; voir Phase 03 pour les migrations centrales faites |
+
+## Phase 01 — audit UX initial (10 décembre 2026)
+
+- [x] **CF-AUD-01** — Inventaire architecture, modules, écrans, navigation, thèmes, langues, API, sécurité et configurations Expo. **P0.** Résultat : documenté dans `docs/UX_AUDIT.md`; audit statique réalisé.
+- [x] **CF-AUD-02** — Établir l’état initial TypeScript/Expo. Résultat : TypeScript réussi; dépendances Expo conformes; Expo Doctor 16/18 avec deux problèmes de configuration consignés.
+- [x] **CF-AUD-03** — Classer les anomalies et proposer les corrections P0–P3 avec fichiers, impact et priorité. Résultat : UX-01 à UX-17 dans `docs/UX_AUDIT.md`.
+- [x] **CF-AUD-04** — Définir les 15 phases indépendantes. Résultat : Phases 01 à 03 réalisées; les suivantes restent planifiées.
+- [ ] **CF-AUD-05** — Vérifier les parcours sur appareil et l’API pour parent zéro/un/multiples enfants et compte élève. Statut : non exécuté; nécessite un build/appareil et comptes de test valides.
+- [x] **CF-AUD-06** — Validations propriétaire reçues avant les Phases 02 et 03.
+
+**Dernière phase terminée :** Phase 03 — composants UI réutilisables et migrations prioritaires.
+**Phase actuellement en cours :** aucune. Les revues visuelles sur appareil des Phases 02 et 03 restent à faire.
+**Prochaine étape :** attendre votre validation explicite avant de commencer la Phase 04.
+
+## Phase 02 — Centralisation du Design System (10 décembre 2026)
+
+| ID | Description | Priorité | Statut | Écrans / domaine | Fichiers concernés | Vérifications | Point restant |
+|---|---|---:|---|---|---|---|---|
+| DS-P2-01 | Étendre la source de vérité Light/Dark avec couleurs sémantiques, accents fonctionnels, typographie, espacements, rayons, dimensions, bordures, gradients, ombres et motion | P1 | ✅ Terminé et vérifié | Tous, migration progressive | `src/theme/tokens.ts`, `src/theme.ts` | TypeScript réussi; ratios contraste texte/surface mesurés | Les aliases et palettes historiques restent en compatibilité |
+| DS-P2-02 | Harmoniser les palettes utilisées par Home, Menu, Élèves, Profil, Vie scolaire et identité financière | P1 | ✅ Terminé et vérifié | Accueil, Menu, Élèves, Profil, calendrier de présence, profil financier | `src/features/home/screens/HomeScreen.tsx`, `src/features/menu/screens/MenuScreen.tsx`, `src/features/students/components/*`, `src/features/students/screens/StudentsScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `src/features/school/screens/SchoolScreen.tsx`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/components/SchoolProfileCard.tsx`, `src/theme.ts` | TypeScript; mesure couleur avant/après; couleurs fonctionnelles testées à 3:1 | Revue appareil Light/Dark iOS/Android différée |
+| DS-P2-03 | Documenter tokens, règles d’usage, contraste, mesure couleur et checklist UI | P1 | ✅ Terminé | Documentation de contribution | `docs/DESIGN_SYSTEM.md`, `docs/UX_AUDIT.md`, `docs/AUDIT_REPORT.md`, `docs/PLAN-ACTION.md`, `docs/TASKS.md`, `TASKS.md` | Cohérence croisée des statuts; diff whitespace validé | Aucun |
+| DS-P2-04 | Vérifier dépendances Expo, doctor et intégrité TypeScript/Git | P1 | ✅ Terminé; anomalies préexistantes documentées | Projet mobile | Aucun changement de config Expo/natif | `npx tsc --noEmit` réussi; `npx expo install --check` conforme à la carte locale hors ligne; `npx expo-doctor` 15/18; `git diff --check` sans erreur | Revue visuelle appareil iOS/Android à effectuer séparément |
+
+### Résultat et état à la reprise
+
+- Fini : fondations de thème, accents de fonctionnalités et migrations ciblées; la palette Light a été légèrement ajustée pour que Présences (3,97:1) et Finances (3,61:1) satisfassent le seuil 3:1 des icônes sur fond pastel.
+- Avant/après, même commande `rg -n '#[0-9A-Fa-f]{3,8}\b|rgba\(' src/components src/features -g '*.ts' -g '*.tsx` : **138 lignes/208 occurrences → 30 lignes/44 occurrences**.
+- Pas de changement aux API, calculs, règles métier, rôles, permissions, routes ou configuration native.
+- Dernière tâche finie : DS-P2-04. Tâche en cours : aucune. Tests à relancer si le code change : TypeScript, `expo install --check`, `expo-doctor`, `git diff --check`.
+- Prochaine tâche : attendre la validation utilisateur; la Phase 03 ne commence pas dans ce lot.
+
+## Phase 03 — composants UI réutilisables (10 décembre 2026)
+
+| ID | Description | Priorité | Statut | Écrans | Fichiers modifiés/créés | Tests / blocages |
+|---|---|---:|---|---|---|---|
+| UI-P3-01 | Étendre AppPrimitives avec typographie sémantique, bouton, champ, password, carte, ligne, icône, avatar, badge, recherche, tabs, chips et section; utiliser les tokens Phase 02 | P1 | ✅ Terminé | Commun | `src/shared/components/AppPrimitives.tsx`, `src/shared/components/index.ts`, `src/theme.ts` | Types partagés compilent; aucun package ajouté |
+| UI-P3-02 | Migrer les structures communes des écrans prioritaires sans toucher aux règles métier | P1 | ✅ Terminé | Profil, Menu, Élèves, Messages, Finance, Reports | `src/features/profile/screens/ProfileScreen.tsx`, `src/features/menu/screens/MenuScreen.tsx`, `src/features/students/components/StudentSearchBar.tsx`, `StudentCard.tsx`, `src/features/school/components/messages/MessageFilters.tsx`, `messages.styles.ts`, `src/shared/components/FinanceComponents.tsx`, `src/components/UserProfileCard.tsx` | TypeScript et exports Android/iOS réussis; parcours visuel appareil restant |
+| UI-P3-03 | Documenter les responsabilités, props, variantes, tailles, tokens, consommateurs et règles d’accessibilité des composants | P1 | ✅ Terminé | Design System global | `docs/DESIGN_SYSTEM.md`, `docs/UX_AUDIT.md`, `docs/AUDIT_REPORT.md`, `docs/PLAN-ACTION.md`, `docs/TASKS.md`, `TASKS.md` | Checklists mises à jour; diff whitespace vérifié |
+| UI-P3-04 | Contrôler les dépendances, Doctor, TypeScript, diff et bundles natifs-JS exportables | P1 | ✅ Tests techniques terminés; deux anomalies Doctor préexistantes documentées | Android/iOS export JS | Aucun fichier de configuration Expo/natif modifié | `npx tsc --noEmit`; `npx expo install --check`; `npx expo-doctor` 16/18; `npx expo export --platform android` et `ios`; `git diff --check` |
+| UI-P3-05 | Vérifier les composants sur appareil en Light/Dark et FR/EN, petits/grands écrans | P2 | ⏳ À réaliser | Menu, Profil, Élèves, Messages, Finance | Aucun | ADB/appareil non disponible dans cette session; aucune validation visuelle revendiquée |
+
+### Résultat et état de reprise Phase 03
+
+- Primitives transversales exportées : `AppPrimitives` 10 → 15; cinq nouveaux composants, un barrel public ajouté, aucun paquet installé.
+- Migrations concrètes : password form et bouton Profil, lignes/badge Menu, recherche et avatar Élèves, avatar utilisateur, filtres Messages; tonalités financières suivent le thème.
+- Mesure couleur identique Phase 02 : **30 lignes / 44 occurrences**, inchangée.
+- Exports JavaScript Android et iOS réussis avec 1009 modules chacun dans `.expo/phase03-export-android` et `.expo/phase03-export-ios`; le `dist/` existant a été préservé.
+- Aucun fichier supprimé et aucune API, permission, rôle, route, logique métier, config native ou signature changée.
+- Dernière tâche terminée : UI-P3-04. Travail en cours : aucun. Prochaine étape : revue visuelle lorsque l’appareil/émulateur est disponible; attendre votre accord avant la Phase 04.
+
+## Phase 04 — Profils intelligents et expérience adaptée (10 décembre 2026)
+
+| ID | Description | Priorité | Statut | Écrans concernés | Fichiers modifiés | Vérifications | Points bloquants / restants |
+|---|---|---:|---|---|---|---|---|
+| PROFILE-04-01 | Identifier explicitement les profils mobiles parent/élève et restreindre les rôles mixtes/inconnus | P0 | ✅ Implémenté, vérification statique passée | Navigation, Menu, Accueil, Vie scolaire | `src/shared/utils/accountRoles.ts`, `src/app/MobileApp.tsx`, `src/features/menu/screens/MenuScreen.tsx` | Tests isolés de rôles, TypeScript | Vérifier les rôles effectifs retournés par l’API pour chaque établissement |
+| PROFILE-04-02 | Auto-sélectionner un seul dossier; ne jamais choisir arbitrairement en cas de plusieurs inscriptions | P1 | ✅ Implémenté, test de fonction passé | Accueil, Planning, Présences, Paiements | `src/shared/utils/accountRoles.ts`, `src/app/MobileApp.tsx`, `src/components/SchoolProfileCard.tsx`, `src/features/school/screens/SchoolScreen.tsx` | 10 assertions rôle/sélection; TypeScript | Essai réel du changement d’enfant et de la persistance pendant navigation à faire sur appareil |
+| PROFILE-04-03 | Afficher le dossier propre à l’élève, masquer « Mes enfants » hors compte parent | P1 | ✅ Implémenté, vérification statique passée | Accueil, Menu, BottomNavigation, Header | `src/features/home/screens/HomeScreen.tsx`, `src/features/menu/screens/MenuScreen.tsx`, `src/components/AppHeader.tsx`, `src/app/MobileApp.tsx` | TypeScript | Capture Light/Dark Expo Go à refaire |
+| PROFILE-04-04 | Distinguer absence, ambiguïté, année manquante et erreur réseau; proposer retry/assistance configurée | P1 | ✅ Implémenté, vérification statique passée | Accueil, Mes enfants, Vie scolaire, Planning, Paiements | `src/components/SchoolProfileState.tsx`, `src/features/students/screens/StudentsScreen.tsx`, `src/features/school/components/TimetableScreen.tsx`, `src/features/school/screens/SchoolScreen.tsx`, `src/i18n/translations/en.ts` | TypeScript, contenu FR/EN, URL assistance officielle | Tester les erreurs et l’année sans session API réelle |
+| PROFILE-04-05 | Isoler les données par utilisateur/établissement/année; éviter les appels sans année/élève et vider à la déconnexion | P0 | ✅ Implémenté, vérification statique passée | Accueil, Messages, Finance, Présences, Notes, Planning, Transport | `src/app/MobileApp.tsx` | Inspection des scopes et gardes d’effets, TypeScript | Tester les réponses tardives après changement de compte/école et déconnexion sur appareil |
+| PROFILE-04-06 | Valider zéro/un/plusieurs dossiers et les erreurs sur API et appareils Android/iOS | P1 | ⏳ À vérifier | Application complète | Aucun changement backend | Tests synthétiques du résolveur uniquement; API et appareil non exercés dans cette phase | Captures et essais réels nécessaires avant clôture finale |
+
+### Résultat Phase 04
+
+- Le rôle mobile est dérivé des rôles explicites de l’établissement; les rôles inconnus ou mixtes n’accèdent pas aux routes famille/élève.
+- Auto-sélection uniquement d’un dossier unique renvoyé par l’API. Plusieurs dossiers parent demandent un choix explicite; un compte élève avec plusieurs dossiers voit un état de vérification plutôt qu’un profil arbitraire.
+- Le compte élève voit « Mon profil scolaire » avec nom, classe, matricule si présent, établissement, année et photo officielle si disponible. La navigation « Mes enfants » est réservée aux parents.
+- Les états année absente, vide, ambigu et erreur sont séparés; Réessayer est affiché pour les erreurs, l’assistance seulement si l’URL HTTPS officielle est configurée.
+- La sélection est globale et conservée entre les écrans. Les données d’établissement sont liées à l’utilisateur; les requêtes dépendant d’une année ou d’un dossier sont empêchées sans identifiant valide; la déconnexion vide les données utilisateur.
+- Aucun endpoint, rôle métier, permission, configuration Expo/native ou donnée n’a été modifié.
+
+**Limite de validation :** les 10 tests sont des assertions isolées sur la fonction pure et ne remplacent pas les scénarios API réels. La vérification visuelle/tactile Android/iOS reste ouverte; Phase 04 n’est pas déclarée entièrement validée avant ces essais.
+
+## Phase 05 — Navigation globale (10 décembre 2026)
+
+| ID | Description | Priorité | Statut | Écrans / périmètre | Fichiers | Tests | Points restants |
+|---|---|---:|---|---|---|---|---|
+| NAV-05-01 | Source typée des routes, pages, labels et destinations | P1 | ✅ Terminé, vérifié statiquement | Toutes les destinations mobiles | src/navigation/routes.ts | Correspondances routes/onglets | Essai visuel appareil |
+| NAV-05-02 | Pile centrale, garde d’accès, Retour header/Android et restauration de scroll | P1 | ✅ Terminé, vérifié statiquement | Menu, accueil, élèves, finances, école, messages, profil | src/navigation/useAppNavigation.ts, src/app/MobileApp.tsx | Assertions profils/permissions; TypeScript | Vérification interactive appareil |
+| NAV-05-03 | Onglet actif dérivé de la route; finance neutre | P1 | ✅ Terminé, vérifié statiquement | BottomNavigation et sous-pages | routes.ts, BottomNavigation.tsx, activeTab.ts | Correspondances destinations | Rendu appareil |
+| NAV-05-04 | PageHeader partagé et Menu sans sélection persistante | P2 | ✅ Terminé, vérifié statiquement | Pages secondaires et Menu | PageHeader.tsx, MenuScreen.tsx, MobileApp.tsx | TypeScript | Revue visuelle Light/Dark |
+| NAV-05-05 | Validation de phase | P1 | 🧪 En cours de test | Projet complet | src/navigation/verify-navigation.cjs, package.json | npm run typecheck, npx expo install --check, 25 assertions, exports Metro, git diff --check réussis | Expo Doctor 15/18; essai appareil |
+
+Aucune dépendance ou modification API n’a été ajoutée. Les restrictions parent/élève, permission Transport, flag Notes, état des notifications/messages et changements Git staged/unstaged préexistants sont conservés.
+
+## Phase 06 — Authentification et session (10 décembre 2026)
+
+| ID | Description | Priorité | Statut | Screens | Fichiers | Vérifications | Restant |
+|---|---|---:|---|---|---|---|---|
+| AUTH-06-01 | Primitives Login, validation champ, clavier/autofill sans validation email | P1 | ✅ Code et assertions | Login | `AuthenticationScreen.tsx`, `AppPrimitives.tsx`, `authenticationRules.ts`, `verify-auth.cjs` | TypeScript; 14 assertions | Vérification clavier/autofill/lecteur d’écran |
+| AUTH-06-02 | Anti-double-submit, erreurs credentials/réseau/timeout/403/5xx, FR/EN | P0 | ✅ Code et assertions | Login | `MobileApp.tsx`, `authenticationRules.ts`, `en.ts`, `package.json` | 14 assertions; TypeScript | Réponses d’API réelles |
+| AUTH-06-03 | Restauration préférences/session, conservation sur réseau/403 et invalidation 401 | P1 | ✅ Vérifié statiquement | Démarrage | `MobileApp.tsx`, `authenticationRules.ts` | TypeScript et tests ciblés | Tests session/offline/SecureStore sur appareil |
+| AUTH-06-04 | Déconnexion immédiate, purge et rejet des réponses anciennes | P0 | ✅ Vérifié statiquement | Profil et écrans authentifiés | `MobileApp.tsx` | navigation 25, TypeScript, exports | Retour Android et API retardée terrain |
+| AUTH-06-05 | Footer, URL Privacy Policy et version Profil dynamiques préservés | P1 | ✅ Réutilisation vérifiée | Login/Profil | `AppFooter.tsx`, `legalLinks.ts` (existants, non modifiés ce lot) | TypeScript, revue code | Interaction appareil |
+| AUTH-06-06 | AUTH-01..27, FR/EN Light/Dark, responsive, accessibilité | P1 | 🧪 En attente terrain | Login, démarrage, Profil | — | Aucun appareil/API de test disponible | Appareil iOS/Android + backend de test |
+| AUTH-06-07 | Non-régression, Expo, diff et documents | P1 | 🧪 Contrôles statiques passés | Projet | documents Phase 06 listés dans le rapport | TypeScript; 14 auth; 25 navigation; install check; Doctor 15/18; exports Android/iOS; diff check | Alertes Doctor et terrain ouverts |
+
+Créés : `src/features/auth/authenticationRules.ts`, `src/features/auth/verify-auth.cjs`. Aucun paquet, endpoint, payload, rôle, permission, configuration native ou signature ajouté/modifié; aucun fichier supprimé. Les modifications Git staged/unstaged présentes avant la phase sont conservées; aucun commit/push.
+
+Phase 06 : implémentation technique validée par l’utilisateur; les contrôles terrain de session, SecureStore, clavier, Dark/Light et FR/EN restent ouverts, mais ne bloquent pas les phases suivantes.
+
+## Phase 07 — HomeScreen
+
+- [x] Home adapté aux rôles parent/élève et à la sélection scolaire existante.
+- [x] Aperçu d’emploi du temps récurrent, assiduité ventilée, situation financière réelle, messages et badges.
+- [x] Chargement indépendant et retry ciblé; données disponibles conservées après erreur.
+- [x] TypeScript, `test:home` (22 assertions), `test:auth` (14), `test:navigation` (25), Expo install, exports JS Android/iOS et diff check.
+- [ ] Validation visuelle sur appareil et API de démonstration; `adb devices` n’a détecté aucun appareil.
+
+
+### Contrôles Phase 07
+
+- Expo Doctor : 16/18; alertes `android.usesCleartextTraffic` et propriétés Prebuild non synchronisées laissées intactes, hors périmètre.
+- Les exports valident les bundles JavaScript, pas des builds natifs. Aucun endpoint ou paquet ajouté.
+- Attendre la validation explicite de la Phase 07 avant d’entamer la Phase 08.
+
+
+Phase 07 : les erreurs affichent une action de relance propre à chaque bloc (emploi du temps, assiduité, finances, messages). Cela remplace la limitation de rafraîchissement global mentionnée dans la première note UX.

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CampusIcon } from './CampusIcon';
 import { getMenuAccountPalette } from '../theme';
 import { Text } from '../i18n';
 import { useResponsive } from '@/shared/hooks/useResponsive';
+import { AppAvatar } from '@/shared/components';
 
 type UserProfileCardProps = {
   name: string;
@@ -49,9 +50,7 @@ export function UserProfileCard({ name, schoolName, avatarUrl, darkMode, onPress
       <View pointerEvents="none" style={[s.decorSmall, { backgroundColor: palette.decorationStrong }]} />
       <View style={[s.content, { gap: responsive.compact ? 10 : 14 }]}>
         <View style={[s.avatarRing, { borderColor: palette.avatarRing }]}>
-          <View style={[s.avatar, { backgroundColor: palette.avatarBackground }]}>
-            {avatarUrl ? <Image source={{ uri: avatarUrl }} style={s.avatarImage} resizeMode="cover" /> : <View style={s.avatarFallback}><CampusIcon name="profile" size={39} color={palette.avatarIcon} /></View>}
-          </View>
+          <AppAvatar uri={avatarUrl} size={64} icon="profile" darkMode={darkMode} backgroundColor={palette.avatarBackground} iconColor={palette.avatarIcon} accessibilityLabel={name} />
         </View>
         <View style={s.info}>
           <Text style={[s.name, { color: palette.title }]} numberOfLines={2}>{name}</Text>
@@ -73,9 +72,6 @@ const s = StyleSheet.create({
   decorSmall: { position: 'absolute', width: 76, height: 76, borderRadius: 38, right: 27, bottom: -45 },
   content: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   avatarRing: { width: 66, height: 66, borderRadius: 33, borderWidth: 1, padding: 1, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 64, height: 64, borderRadius: 32, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  avatarImage: { width: '100%', height: '100%', borderRadius: 32 },
-  avatarFallback: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
   info: { flex: 1, minWidth: 0, gap: 4 },
   name: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
   schoolRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },

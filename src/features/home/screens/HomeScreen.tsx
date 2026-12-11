@@ -17,19 +17,25 @@ import { Text, useLanguage, t } from '@/i18n';
 import {
     brandGradient,
     C,
-    resolveIconBackground,
+    getFeatureColors,
     styles,
 } from '@/theme';
+import type { FeatureColorKey } from '@/theme';
 
 import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { SchoolProfileCard } from '@/components/SchoolProfileCard';
+import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
-import { filterTimetableForStudent } from '@/shared/utils/filterTimetableForStudent';
+import { HomeDashboardSections } from '@/features/home/components/HomeDashboardSections';
+import { formatSchoolTime, getFirstName, getTimetablePreview } from '@/features/home/homeDashboard';
+import { AppButton } from '@/shared/components';
 
-import type { TimetableItem, SchoolPage } from '@/types';
+import type { AttendanceItem, MessageItem, StudentFinance, TimetableItem, SchoolPage } from '@/types';
 import type { ApiStudent } from '@/api';
 import { MOBILE_FEATURES } from '@/config/app';
+import type { MobileAccountProfile } from '@/shared/utils/accountRoles';
+import { weekdayName } from '@/utils';
 
 /* =========================================================
    TYPES
@@ -49,8 +55,7 @@ type Shortcut = {
         | 'schoolLife'
         | 'profile';
 
-    tint: string;
-    background: string;
+    colorKey: FeatureColorKey;
     action: () => void;
     badge?: number;
 };
@@ -67,7 +72,16 @@ type Props = {
     studentsLoading: boolean;
     studentError: boolean;
     studentsResolved: boolean;
+    studentErrorText?: string;
+    retryStudents?: () => void;
+    retryTimetable?: () => void;
+    retryAttendance?: () => void;
+    retryFinance?: () => void;
+    retryMessages?: () => void;
     yearName: string;
+    schoolYearAvailable?: boolean;
+    schoolName?: string;
+    avatarUrl?: string | null;
     darkMode: boolean;
     onStudentSelect: (student: ApiStudent) => void;
 
@@ -77,6 +91,18 @@ type Props = {
     openMessages: () => void;
     openSchoolPage: (page: SchoolPage) => void;
     isStudentAccount?: boolean;
+    profileType?: MobileAccountProfile;
+    userName?: string;
+    attendance: AttendanceItem[];
+    attendanceLoading: boolean;
+    attendanceError?: string;
+    attendancePeriod: string;
+    finance: StudentFinance | null;
+    financeLoading: boolean;
+    financeError?: string;
+    messages: MessageItem[];
+    messagesLoading: boolean;
+    messagesError?: string;
 };
 
 /* =========================================================
@@ -121,15 +147,18 @@ function ShortcutCard({
     index,
     cardWidth,
     reducedMotion,
+    darkMode,
 }: {
     item: Shortcut;
     label: string;
     index: number;
     cardWidth: number;
     reducedMotion: boolean;
+    darkMode: boolean;
 }) {
     const scale = useRef(new Animated.Value(1)).current;
     const translateY = useRef(new Animated.Value(0)).current;
+    const featureColor = getFeatureColors(item.colorKey, darkMode);
 
     useEffect(() => {
         if (reducedMotion) {
@@ -193,14 +222,14 @@ function ShortcutCard({
                     style={[
                         styles.homeQuickIcon,
                         {
-                            backgroundColor: resolveIconBackground(item.background),
+                            backgroundColor: featureColor.background,
                         },
                     ]}
                 >
                     <CampusIcon
                         name={item.icon}
                         size={25}
-                        color={item.tint}
+                        color={featureColor.foreground}
                     />
                 </View>
 
@@ -239,7 +268,16 @@ export function HomeScreen({
     studentsLoading,
     studentError,
     studentsResolved,
+    studentErrorText,
+    retryStudents,
+    retryTimetable,
+    retryAttendance,
+    retryFinance,
+    retryMessages,
     yearName,
+    schoolYearAvailable = true,
+    schoolName = '',
+    avatarUrl,
     darkMode,
     onStudentSelect,
     openStudents,
@@ -248,9 +286,22 @@ export function HomeScreen({
     openMessages,
     openSchoolPage,
     isStudentAccount = false,
+    profileType,
+    userName,
+    attendance,
+    attendanceLoading,
+    attendanceError,
+    attendancePeriod,
+    finance,
+    financeLoading,
+    financeError,
+    messages,
+    messagesLoading,
+    messagesError,
 }: Props) {
     const language = useLanguage();
     const { width } = useWindowDimensions();
+    const accountProfile = profileType ?? (isStudentAccount ? 'student' : 'parent');
 
     const reducedMotion = useReduceMotion();
 
@@ -262,36 +313,31 @@ export function HomeScreen({
         {
             label: 'Emploi du temps',
             icon: 'calendar',
-            tint: '#1264D8',
-            background: '#EAF2FF',
+            colorKey: 'timetable' as const,
             action: () => openSchoolPage('timetable'),
         },
         ...(MOBILE_FEATURES.grades ? [{
             label: 'Notes et résultats',
             icon: 'grades',
-            tint: '#E23D52',
-            background: '#FFF0F1',
+            colorKey: 'grades',
             action: () => openSchoolPage('learning'),
         } as Shortcut] : []),
         {
             label: 'Présences et retards',
             icon: 'attendance',
-            tint: '#18A66A',
-            background: '#E8F8EF',
+            colorKey: 'attendance' as const,
             action: () => openSchoolPage('attendance'),
         },
         ...(!isStudentAccount ? [{
             label: 'Mes enfants',
             icon: 'children' as const,
-            tint: '#536F99',
-            background: '#EDF3FA',
+            colorKey: 'students',
             action: openStudents,
         } as Shortcut] : []),
         {
             label: 'Paiements',
             icon: 'payments',
-            tint: '#EE851B',
-            background: '#FFF4E8',
+            colorKey: 'finance' as const,
             action: openPayments,
         },
 
@@ -300,8 +346,7 @@ export function HomeScreen({
                   {
                       label: 'Transport scolaire',
                       icon: 'transport' as const,
-                      tint: '#1479C9',
-                      background: '#E9F6FF',
+                      colorKey: 'transport' as const,
                       action: () => openSchoolPage('transport'),
                   },
               ]
@@ -310,35 +355,32 @@ export function HomeScreen({
         {
             label: 'Messages',
             icon: 'message',
-            tint: '#3C63D8',
-            background: '#EDF2FF',
+            colorKey: 'messages' as const,
             action: openMessages,
             badge: unreadMessages,
         },
         {
             label: 'Vie scolaire',
             icon: 'schoolLife',
-            tint: '#087EA4',
-            background: '#E7F8FC',
+            colorKey: 'school' as const,
             action: () => openSchoolPage('home'),
         },
         {
             label: 'Mon profil',
             icon: 'profile',
-            tint: '#375889',
-            background: '#EDF3FA',
+            colorKey: 'profile' as const,
             action: openProfile,
         },
     ];
 
-    const upcoming = filterTimetableForStudent(timetable, selectedStudent).slice(0, 2);
+    const upcoming = getTimetablePreview(timetable, selectedStudent, 3);
 
     /* =====================================================
        RESPONSIVE GRID
        Standard screens use 3 fixed-width columns; compact screens use 2.
     ===================================================== */
 
-    const columns = width <= 360 ? 2 : 3;
+    const columns = width < 340 ? 1 : width < 600 ? 2 : 3;
     const gap = 12;
     const [gridWidth, setGridWidth] = useState(() => Math.max(0, Math.min(width - 32, 1088)));
     const cardWidth = gridWidth > 0 ? (gridWidth - gap * (columns - 1)) / columns : 0;
@@ -348,21 +390,28 @@ export function HomeScreen({
         shortcutRows.push(shortcuts.slice(i, i + columns));
     }
 
+    if (accountProfile === 'unsupported') return <SchoolProfileState kind="unsupported" darkMode={darkMode} />;
+
     return (
         <>
-            {!isStudentAccount ? <View style={{ marginTop: 16, marginBottom: 14 }}>
-                {studentsResolved && !studentError && studentTotal === 0 ? <EmptyState icon="children" title="Aucun enfant associé" description="Les profils scolaires liés à votre compte apparaîtront ici." /> : <SchoolProfileCard
-                    student={selectedStudent}
-                    students={students}
-                    total={studentTotal}
-                    yearName={yearName}
-                    darkMode={darkMode}
-                    loading={studentsLoading || !studentsResolved}
-                    error={studentError}
-                    onSelect={onStudentSelect}
-                    onViewAll={openStudents}
-                />}
-            </View> : null}
+            <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 2 }}>
+                <Text style={styles.homeSectionTitle} accessibilityRole="header">
+                    {userName ? `${t(language, 'Bonjour')}, ${getFirstName(userName)}` : t(language, 'Bienvenue')}
+                </Text>
+                <Text style={styles.homeSectionSubtitle}>{t(language, 'Bienvenue sur votre espace scolaire')}</Text>
+            </View>
+            <View style={{ marginTop: 16, marginBottom: 14 }}>
+                {!schoolYearAvailable ? <SchoolProfileState kind="no-academic-year" darkMode={darkMode} />
+                    : studentError ? <SchoolProfileState kind="error" darkMode={darkMode} errorMessage={studentErrorText} onRetry={retryStudents} />
+                    : !studentsResolved ? <SchoolProfileCard student={null} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading} onSelect={onStudentSelect} onViewAll={openStudents} />
+                    : accountProfile === 'student'
+                        ? studentTotal === 1
+                            ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} schoolName={schoolName} darkMode={darkMode} loading={!selectedStudent || studentsLoading} variant="student" avatarUrl={avatarUrl} onSelect={onStudentSelect} onViewAll={openStudents} />
+                            : <SchoolProfileState kind={studentTotal === 0 ? 'student-empty' : 'student-ambiguous'} darkMode={darkMode} />
+                        : studentTotal === 0
+                            ? <SchoolProfileState kind="parent-empty" darkMode={darkMode} />
+                            : <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} error={false} onSelect={onStudentSelect} onViewAll={openStudents} />}
+            </View>
 
             {/* ============================================
                 QUICK ACCESS HEADER
@@ -416,12 +465,14 @@ export function HomeScreen({
                                 index={rowIndex * columns + itemIndex}
                                 cardWidth={cardWidth}
                                 reducedMotion={reducedMotion}
+                                darkMode={darkMode}
                             />
                         ))}
                     </View>
                 ))}
             </View>
 
+            {selectedStudent ? <>
             {/* ============================================
                 UPCOMING CLASSES HEADER
             ============================================ */}
@@ -443,7 +494,7 @@ export function HomeScreen({
 
                     <View style={styles.homeSectionCopy}>
                         <Text style={styles.homeSectionTitle}>
-                            {t(language, 'Prochains cours')}
+                            {t(language, 'Emploi du temps hebdomadaire')}
                         </Text>
 
                         <Text
@@ -480,22 +531,23 @@ export function HomeScreen({
             ============================================ */}
 
             {upcoming.length > 0 ? (
-                <SkeletonFadeIn style={styles.homeClassList}>
-                    {upcoming.map(item => (
-                        <TouchableOpacity
-                            key={item.id}
-                            accessibilityRole="button"
-                            activeOpacity={0.85}
-                            onPress={() => openSchoolPage('timetable')}
-                            style={styles.homeClassRow}
-                        >
+                <>
+                    <SkeletonFadeIn style={styles.homeClassList}>
+                        {upcoming.map(item => (
+                            <TouchableOpacity
+                                key={item.id}
+                                accessibilityRole="button"
+                                activeOpacity={0.85}
+                                onPress={() => openSchoolPage('timetable')}
+                                style={styles.homeClassRow}
+                            >
                             <View style={styles.homeClassTime}>
                                 <Text style={styles.homeClassStart}>
-                                    {item.starts_at.slice(0, 5)}
+                                    {t(language, weekdayName(item.weekday))}
                                 </Text>
 
                                 <Text style={styles.homeClassEnd}>
-                                    {item.ends_at.slice(0, 5)}
+                                    {`${formatSchoolTime(item.starts_at, language)} – ${formatSchoolTime(item.ends_at, language)}`}
                                 </Text>
                             </View>
 
@@ -531,14 +583,24 @@ export function HomeScreen({
                                     color={C.blue}
                                 />
                             </View>
-                        </TouchableOpacity>
-                    ))}
-                </SkeletonFadeIn>
+                            </TouchableOpacity>
+                        ))}
+                    </SkeletonFadeIn>
+                    {hasError ? <View style={{ alignItems: 'center', gap: 8, marginTop: 8 }}>
+                        <Text style={styles.homeEmptyText}>{t(language, 'Actualisation de l’emploi du temps impossible. Les données précédentes sont conservées.')}</Text>
+                        {retryTimetable ? <AppButton label={t(language, 'Réessayer')} onPress={retryTimetable} variant="outline" size="small" darkMode={darkMode} /> : null}
+                    </View> : null}
+                </>
             ) : loading && !hasError ? (
                 <View style={styles.homeClassList}>
                     <SkeletonRows count={2} variant="course" />
                 </View>
-            ) : hasError ? null : (
+            ) : hasError ? (
+                <View style={[styles.homeEmptyClasses, { alignItems: 'center', gap: 8 }]}>
+                    <Text style={styles.homeEmptyText}>{t(language, 'Emploi du temps indisponible.')}</Text>
+                    {retryTimetable ? <AppButton label={t(language, 'Réessayer')} onPress={retryTimetable} variant="outline" size="small" darkMode={darkMode} /> : null}
+                </View>
+            ) : (
                 <View style={styles.homeEmptyClasses}>
                     <View style={styles.homeEmptyIcon}>
                         <CampusIcon
@@ -551,11 +613,33 @@ export function HomeScreen({
                     <Text style={styles.homeEmptyText}>
                         {t(
                             language,
-                            'Aucun cours communiqué pour le moment.',
+                            'Aucun créneau hebdomadaire communiqué pour le moment.',
                         )}
                     </Text>
                 </View>
             )}
+            </> : null}
+            <HomeDashboardSections
+                student={selectedStudent}
+                attendance={attendance}
+                attendanceLoading={attendanceLoading}
+                attendanceError={attendanceError}
+                attendancePeriod={attendancePeriod}
+                finance={finance}
+                financeLoading={financeLoading}
+                financeError={financeError}
+                messages={messages}
+                messagesLoading={messagesLoading}
+                messagesError={messagesError}
+                unreadMessages={unreadMessages}
+                darkMode={darkMode}
+                retryAttendance={retryAttendance}
+                retryFinance={retryFinance}
+                retryMessages={retryMessages}
+                openAttendance={() => openSchoolPage('attendance')}
+                openPayments={openPayments}
+                openMessages={openMessages}
+            />
         </>
     );
 }

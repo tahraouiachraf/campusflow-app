@@ -1,7 +1,8 @@
 import { Platform, StyleSheet } from 'react-native';
 
-import { C, brandGradientLight, cardShadow, radii, spacing } from './theme/tokens';
-export { C, brandGradient, brandGradientLight, radii, spacing, tones, typography } from './theme/tokens';
+import { C, brandGradientLight, cardShadow, colors, getFeatureColors, getThemeColors, radii, spacing } from './theme/tokens';
+export { C, animations, avatarSizes, borderWidths, brandGradient, brandGradientLight, colors, controlHeights, dimensions, featureColors, getFeatureColors, getThemeColors, gradients, iconSizes, radii, shadows, spacing, tones, typography } from './theme/tokens';
+export type { FeatureColorKey } from './theme/tokens';
 
 
 const homeWelcomePalettes = {
@@ -28,15 +29,21 @@ export function getHomeWelcomePalette() {
 
 export function getLoadingPalette() {
   return activeDarkTheme
-    ? { skeleton: '#142A43', reflection: '#254565', secondary: '#1B3450', surface: '#101F36', border: '#203B58' }
-    : { skeleton: '#E7EEF7', reflection: '#F8FBFF', secondary: '#DCE7F5', surface: '#FFFFFF', border: '#E2EAF5' };
+    ? { skeleton: colors.dark.skeletonBase, reflection: colors.dark.skeletonHighlight, secondary: '#1B3450', surface: colors.dark.surface, border: colors.dark.border }
+    : { skeleton: colors.light.skeletonBase, reflection: colors.light.skeletonHighlight, secondary: '#DCE7F5', surface: colors.light.surface, border: colors.light.border };
+}
+
+/** Shared semantic palette for account/profile forms. */
+export function getProfilePalette(darkMode: boolean) {
+  const c = getThemeColors(darkMode);
+  return { ...c, focused: c.primary, success: c.success, successSoft: c.successSoft, successBorder: c.successBorder, warning: c.warning, warningSoft: c.warningSoft, danger: c.danger, dangerSoft: c.dangerSoft, dangerBorder: c.dangerBorder, disabledGradient: darkMode ? ['#3B5878', '#294363'] as const : ['#A8C4E8', '#8EADD5'] as const };
 }
 
 export function getMenuAccountPalette(darkMode: boolean) {
   const gradient = darkMode ? ['#06152E', '#123D82'] as const : ['#2563EB', '#1E40AF'] as const;
   return darkMode
-    ? { gradient, title: '#F1F5F9', subtitle: '#C4D5EE', border: 'rgba(196,213,238,0.18)', decoration: 'rgba(196,213,238,0.035)', decorationStrong: 'rgba(196,213,238,0.055)', avatarRing: 'rgba(241,245,249,0.34)', avatarBackground: 'rgba(96,165,250,0.16)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.08)', chevronBorder: 'rgba(241,245,249,0.16)', shadow: '#07182D' }
-    : { gradient, title: '#FFFFFF', subtitle: '#D6E5FF', border: 'rgba(255,255,255,0.18)', decoration: 'rgba(255,255,255,0.035)', decorationStrong: 'rgba(255,255,255,0.055)', avatarRing: 'rgba(255,255,255,0.42)', avatarBackground: 'rgba(255,255,255,0.13)', avatarIcon: '#FFFFFF', chevronBackground: 'rgba(255,255,255,0.09)', chevronBorder: 'rgba(255,255,255,0.18)', shadow: '#17376F' };
+    ? { gradient, title: '#F1F5F9', subtitle: '#C4D5EE', border: 'rgba(196,213,238,0.18)', decoration: 'rgba(196,213,238,0.035)', decorationStrong: 'rgba(196,213,238,0.055)', avatarRing: 'rgba(241,245,249,0.34)', avatarBackground: 'rgba(96,165,250,0.16)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.08)', chevronBorder: 'rgba(241,245,249,0.16)', shadow: '#07182D', eyebrow: '#C6DAF8', meta: '#D8E8FF', chipBorder: 'rgba(255,255,255,0.28)', chipBackground: 'rgba(255,255,255,0.09)', chipActiveBackground: 'rgba(255,255,255,0.22)', chipActiveBorder: 'rgba(255,255,255,0.66)' }
+    : { gradient, title: '#FFFFFF', subtitle: '#D6E5FF', border: 'rgba(255,255,255,0.18)', decoration: 'rgba(255,255,255,0.035)', decorationStrong: 'rgba(255,255,255,0.055)', avatarRing: 'rgba(255,255,255,0.42)', avatarBackground: 'rgba(255,255,255,0.13)', avatarIcon: '#FFFFFF', chevronBackground: 'rgba(255,255,255,0.09)', chevronBorder: 'rgba(255,255,255,0.18)', shadow: '#17376F', eyebrow: '#C6DAF8', meta: '#D8E8FF', chipBorder: 'rgba(255,255,255,0.28)', chipBackground: 'rgba(255,255,255,0.09)', chipActiveBackground: 'rgba(255,255,255,0.22)', chipActiveBorder: 'rgba(255,255,255,0.66)' };
 }
 
 /** Shared, subdued blue palette for the global header and the StatusBar area behind it. */
@@ -58,15 +65,29 @@ export function getMessagesPalette(darkMode: boolean) {
 }
 export type MessagesPalette = ReturnType<typeof getMessagesPalette>;
 export function getSchoolPalette(darkMode: boolean) {
-  return darkMode
-    ? { background: '#091426', surface: '#101F36', surfaceSoft: '#152A46', border: '#294363', title: '#FFFFFF', muted: '#B5C5DA', accent: '#38BDF8', iconBlueBg: '#17345C', iconTealBg: '#153A45', iconAmberBg: '#43391F', iconVioletBg: '#302D4A', success: '#65D6A4', successBg: '#15372F', danger: '#FF9B9B', dangerBg: '#44272F', warning: '#F7BD61', warningBg: '#44351F', info: '#8FC2FF', infoBg: '#17345C', shadow: '#06152E', error: '#FF9B9B' }
-    : { background: C.canvas, surface: C.white, surfaceSoft: '#F8FAFD', border: C.border, title: C.dark, muted: C.muted, accent: C.blue, iconBlueBg: '#EAF2FF', iconTealBg: '#E6F7F5', iconAmberBg: '#FFF4DB', iconVioletBg: '#EEF1FF', success: '#18855A', successBg: '#E7F6EE', danger: '#B42332', dangerBg: '#FFF0F1', warning: '#A66B0A', warningBg: '#FFF4E2', info: '#0756E8', infoBg: '#EAF2FF', shadow: '#24466F', error: '#B42332' };
+  const c = getThemeColors(darkMode);
+  const attendance = getFeatureColors('attendance', darkMode);
+  const school = getFeatureColors('school', darkMode);
+  return {
+    background: c.background, surface: c.surface, surfaceSoft: c.surfaceElevated, border: c.border,
+    title: c.textPrimary, muted: c.textSecondary, accent: c.primary,
+    iconBlueBg: c.infoSoft, iconTealBg: school.background, iconAmberBg: c.warningSoft,
+    iconVioletBg: c.primarySoft, success: attendance.foreground, successBg: attendance.background,
+    danger: c.danger, dangerBg: c.dangerSoft, warning: c.warning, warningBg: c.warningSoft,
+    info: c.info, infoBg: c.infoSoft, shadow: darkMode ? '#06152E' : '#24466F', error: c.danger,
+    attendancePresent: attendance.foreground, attendanceAbsent: c.danger,
+    attendanceLate: c.warning,
+    calendarCell: darkMode ? '#22344A' : '#F3F7FC', calendarText: darkMode ? '#AAB8CB' : '#718096',
+    calendarTitle: darkMode ? '#F1F5F9' : '#25364E',
+  };
 }
 export type SchoolPalette = ReturnType<typeof getSchoolPalette>;
 export function getStudentsPalette(darkMode: boolean) {
+  const c = getThemeColors(darkMode);
+  const accent = getFeatureColors('students', darkMode);
   return darkMode
-    ? { background: '#091426', surface: '#101F36', surfaceSoft: '#152A46', border: '#294363', title: '#FFFFFF', muted: '#B5C5DA', accent: '#38BDF8', iconSurface: '#17345C', shadow: '#06152E', error: '#FF9B9B' }
-    : { background: C.canvas, surface: C.white, surfaceSoft: '#F8FAFD', border: C.border, title: C.dark, muted: C.muted, accent: C.blue, iconSurface: C.navActive, shadow: '#24466F', error: '#B42332' };
+    ? { background: c.background, surface: c.surface, surfaceSoft: c.surfaceElevated, border: c.border, title: c.textPrimary, muted: c.textSecondary, accent: accent.foreground, iconSurface: accent.background, shadow: '#06152E', error: c.danger, iconColor: '#8FC2FF', schoolIcon: '#76B6FA', referenceIcon: c.textSecondary, placeholder: c.placeholder, decorativeBorder: 'rgba(255,255,255,0.24)', decorativeSurface: 'rgba(255,255,255,0.07)', decorativeSurfaceStrong: 'rgba(255,255,255,0.10)', summaryIconBackground: 'rgba(255,255,255,0.16)', summaryEyebrow: '#C6DAF8', whiteText: '#FFFFFF', secondaryWhiteText: '#D6E6FC' }
+    : { background: c.background, surface: c.surface, surfaceSoft: c.inputBackground, border: c.border, title: c.textPrimary, muted: c.textSecondary, accent: accent.foreground, iconSurface: accent.background, shadow: '#24466F', error: c.danger, iconColor: '#3D6C9F', schoolIcon: '#52769B', referenceIcon: c.textSecondary, placeholder: c.placeholder, decorativeBorder: 'rgba(255,255,255,0.24)', decorativeSurface: 'rgba(255,255,255,0.07)', decorativeSurfaceStrong: 'rgba(255,255,255,0.10)', summaryIconBackground: 'rgba(255,255,255,0.16)', summaryEyebrow: '#C6DAF8', whiteText: '#FFFFFF', secondaryWhiteText: '#D6E6FC' };
 }
 export type StudentsPalette = ReturnType<typeof getStudentsPalette>;
 export function getStudentFinancePalette(darkMode: boolean) {
@@ -85,8 +106,8 @@ export function getStudentFinancePalette(darkMode: boolean) {
 export type StudentFinancePalette = ReturnType<typeof getStudentFinancePalette>;
 export function getFinancePalette(darkMode: boolean) {
   return darkMode
-    ? { background: '#031529', surface: '#0D233D', surfaceElevated: '#122D4B', border: '#294B70', title: '#FFFFFF', muted: '#B5C5DA', accent: '#60A5FA', accentSoft: '#173B63', success: '#34D399', successSoft: '#103E35', warning: '#FBBF24', warningSoft: '#44351F', danger: '#FCA5A5', dangerSoft: '#44272F', neutral: '#AFC2D9', neutralSoft: '#1A3049', shadow: '#020B18', gradient: ['#1E4D83', '#142E56'] as const, track: '#243B57', field: '#0A1D34' }
-    : { background: '#F6F8FC', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', border: '#E2E8F0', title: '#102043', muted: '#64748B', accent: '#0756E8', accentSoft: '#EAF2FF', success: '#15803D', successSoft: '#E8F7EF', warning: '#B45309', warningSoft: '#FFF4E0', danger: '#B42332', dangerSoft: '#FFF0F1', neutral: '#64748B', neutralSoft: '#F1F5F9', shadow: '#24466F', gradient: ['#2563EB', '#1E40AF'] as const, track: '#E6ECF4', field: '#F8FAFD' };
+    ? { background: '#031529', surface: '#0D233D', surfaceElevated: '#122D4B', border: '#294B70', title: '#FFFFFF', muted: '#B5C5DA', accent: '#60A5FA', accentSoft: '#173B63', success: '#34D399', successSoft: '#103E35', warning: '#FBBF24', warningSoft: '#44351F', danger: '#FCA5A5', dangerSoft: '#44272F', neutral: '#AFC2D9', neutralSoft: '#1A3049', shadow: '#020B18', gradient: ['#1E4D83', '#142E56'] as const, track: '#243B57', field: '#0A1D34', modalBackdrop: '#00000080', studentCard: { border: '#FFFFFF1F', orbBorder: '#FFFFFF12', orbSmall: '#FFFFFF0A', avatar: '#FFFFFF15', avatarRing: '#FFFFFF55', white: '#FFFFFF', meta: '#E4EEFF', year: '#D1E3FF', glyphBorder: '#FFFFFF35', glyphBackground: '#FFFFFF18', chip: '#FFFFFF18', chipBorder: '#FFFFFF35', chipActive: '#FFFFFF', chipActiveText: '#174D9B' } }
+    : { background: '#F6F8FC', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', border: '#E2E8F0', title: '#102043', muted: '#64748B', accent: '#0756E8', accentSoft: '#EAF2FF', success: '#15803D', successSoft: '#E8F7EF', warning: '#B45309', warningSoft: '#FFF4E0', danger: '#B42332', dangerSoft: '#FFF0F1', neutral: '#64748B', neutralSoft: '#F1F5F9', shadow: '#24466F', gradient: ['#2563EB', '#1E40AF'] as const, track: '#E6ECF4', field: '#F8FAFD', modalBackdrop: '#00000080', studentCard: { border: '#FFFFFF70', orbBorder: '#FFFFFF12', orbSmall: '#FFFFFF0A', avatar: '#FFFFFF20', avatarRing: '#FFFFFF55', white: '#FFFFFF', meta: '#E4EEFF', year: '#D1E3FF', glyphBorder: '#FFFFFF35', glyphBackground: '#FFFFFF18', chip: '#FFFFFF18', chipBorder: '#FFFFFF35', chipActive: '#FFFFFF', chipActiveText: '#174D9B' } };
 }
 export type FinancePalette = ReturnType<typeof getFinancePalette>;
 
@@ -706,6 +727,11 @@ export function setThemeMode(dark: boolean) {
   activeDarkTheme = dark;
 }
 
+/** Current app theme for shared primitives that are not passed an explicit screen theme. */
+export function isDarkModeActive() {
+  return activeDarkTheme;
+}
+
 function darkPastelSurface(hex: string) {
   const match = /^#([0-9A-F]{6})$/i.exec(hex);
   if (!match) return hex;
@@ -741,6 +767,7 @@ export function resolveIconColor(color: string) {
   '#18A66A': '#5CDB9E', '#16A34A': '#59D995', '#258A62': '#69D8A5', '#EE851B': '#FFB35B',
     '#BC8B22': '#F3C66A', '#087EA4': '#59CDE1', '#3C63D8': '#91A8FF', '#375889': '#AFC8EE', '#536F99': '#AFC8EE',
     '#465775': C.navDarkIcon, '#64748B': '#AAB8CB', '#718096': '#AAB8CB', '#8A98AB': '#AAB8CB',
+    '#D97706': '#FBBF24',
   };
   if (known[normalized]) return known[normalized];
   if (normalized === '#FFFFFF' || normalized === '#FFF') return color;

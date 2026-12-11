@@ -146,3 +146,82 @@ Le contenu, les API d’authentification, les sessions et le comportement des UR
 - Vérifié : `npm run typecheck` et exports Expo Android/iOS réussis.
 - À vérifier : contrôle visuel Light/Dark, tailles compactes/tablette et parcours de sélection élève sur appareil Android/iOS. `adb` et Expo Doctor ne sont pas présents dans ce checkout; `git diff --check` est indisponible car Git ne reconnaît pas ce dossier comme worktree.
 - Limite API : les dates du calendrier ne sont pas des dates de cours renvoyées par le serveur; seules les récurrences par jour de semaine sont connues.
+
+## Mise à jour UI globale — 10 décembre 2026
+
+Un premier lot de centralisation est intégré : tokens sémantiques Light/Dark et responsives, primitives `AppPrimitives`, composition des panneaux financiers à travers ces primitives, `AppFooter` partagé Login/Profil et section Account sur Profil. Les imports historiques restent disponibles pour permettre une migration progressive sans interrompre les écrans métier. Les APIs, permissions et flux de session ne sont pas modifiés.
+
+Vérifications exécutées : TypeScript réussi; `expo install --check` réussi; Expo Doctor 16/18, avec les deux avertissements de configuration Android/Prebuild décrits dans `DESIGN_SYSTEM.md`. Aucun script lint/tests n’est présent. La migration de tous les screens et le contrôle visuel iOS/Android restent ouverts; la centralisation de fondation ne vaut pas validation exhaustive de l’interface.
+
+## Plan d’action UX — 15 phases indépendantes
+
+Chaque phase peut être développée et contrôlée séparément. Les Phases 01 à 07 sont implémentées; des contrôles terrain restent ouverts pour les Phases 04 à 07. La Phase 06 est techniquement validée par l’utilisateur; ses contrôles terrain sont conservés et n’empêchent pas la Phase 07.
+
+| Phase | Périmètre livrable | Fichiers / domaines concernés | Statut |
+|---|---|---|---|
+| 01 | Audit global, anomalies P0–P3, état initial des contrôles | `docs/UX_AUDIT.md`, `docs/AUDIT_REPORT.md`, `docs/TASKS.md`, `docs/PLAN-ACTION.md` | ✅ Audit réalisé et validé |
+| 02 | Centraliser les tokens Light/Dark et les règles graphiques; migrer les palettes répétées ciblées et documenter contraste/métriques | `src/theme/tokens.ts`, `src/theme.ts`, Home, Menu, Élèves, Profil, Vie scolaire, finances, documents Design System | ✅ Code et vérifications techniques terminés; revue visuelle appareil différée et signalée |
+| 03 | Centraliser les composants UI partagés et migrer les usages prioritaires Menu, Profil, Élèves, Messages et finance | `src/shared/components`, `src/features`, `src/components` | ✅ Implémentation et contrôles techniques terminés; contrôle appareil ouvert |
+| 04 | Sélection 0/1/multiples, identité sélectionnée et cohérence inter-écrans | État racine, élèves, finance, timetable, présence, notes | 🧪 Implémentée; validation API/appareil restante |
+| 05 | Navigation globale, routes, historique, gardes et synchronisation BottomNavigation | Navigation, Menu, MobileApp | ✅ Implémentée et validée par l’utilisateur; appareil restant |
+| 06 | Login, session, erreurs localisées et paramètres serveur | Auth, stockage local, messages d’erreur | 🧪 Code et contrôles statiques passés; validation terrain restante |
+| 07 | Accueil et navigation : hiérarchie, raccourcis, destination active par rôle | Home, header, menu, BottomNavigation | ⏳ À réaliser |
+| 08 | Élèves et dossiers : recherche, pagination, sélection et absence de résultat | Students, cartes et recherche | ⏳ À réaliser |
+| 09 | Vie scolaire : emploi du temps, présence, notes, messages, transport | Écrans School et sous-pages | ⏳ À réaliser |
+| 10 | Paiements et rapports : résumé, période, historique et états sans données | Finance, StudentFinance, Reports | ⏳ À réaliser |
+| 11 | Profil et compte : sécurité, confidentialité, assistance et déconnexion | Profile, Account, liens légaux | ⏳ À réaliser |
+| 12 | Migration UI page par page et adoption des composants : cartes, champs, badges, listes, états et animations | Onboarding, Auth, Home, Menu, Élèves, Vie scolaire, finance, rapports, Profil | ⏳ À réaliser |
+| 13 | Responsive et accessibilité : Dynamic Type, lecteur d’écran, contraste, Reduce Motion | Android/iOS, petits/grands écrans/tablettes | ⏳ À réaliser |
+| 14 | Performance, réseau et sécurité mobile | API, annulation, cache, stockage, manifeste, permissions | ⏳ À réaliser |
+| 15 | Non-régression et préparation store, preuves et rapport final | Tests automatisés, appareils, EAS/Play/App Store | ⏳ À réaliser |
+
+### Séquence et garde-fous
+
+1. Les Phases 01 à 03 ont été réalisées. La revue visuelle appareil des Phases 02 et 03 reste explicitement ouverte.
+2. Phases 04 et 05 sont implémentées; leurs validations API/appareil restent suivies séparément. La Phase 05 a été validée par l’utilisateur.
+3. La Phase 07 est implémentée; attendre sa validation explicite avant de commencer la Phase 08.
+4. Chaque phase future aura des critères d’acceptation, des fichiers touchés et des contrôles réels consignés dans `TASKS.md`.
+5. Un résultat de compilation ne sera pas présenté comme preuve de validation visuelle ou de test fonctionnel.
+6. Les corrections de signature et de conformité backend seront traitées avec accès/configuration adéquats, sans exposer de secrets dans les rapports.
+
+## Phase 04 — Profils et expérience personnalisée (10 décembre 2026)
+
+Implémentation mobile réalisée : résolution explicite du rôle parent/élève, sélection globale automatiquement définie uniquement pour un dossier unique, choix explicite en cas de plusieurs enfants, état d’ambiguïté pour plusieurs dossiers d’un compte élève, carte de profil scolaire propre à l’élève, accès « Mes enfants » réservé au parent, états vide/erreur/année absente distincts, retry et assistance officielle configurée. Les données d’établissement sont scoppées par utilisateur/école/année et effacées à la déconnexion.
+
+Tests isolés : 10 assertions du résolveur rôles/sélection passées. TypeScript vérifié. Aucun contrat, endpoint, rôle métier ni backend modifié. API réelle, changement de profil sur appareil, erreurs réseau, Dark/Light et interactions iOS/Android restent à vérifier. La Phase 07 est maintenant implémentée; la Phase 08 reste en attente de validation.
+
+## Phase 05 — Navigation globale (10 décembre 2026)
+
+État : implémentation validée par l’utilisateur; vérifications terrain toujours ouvertes. Routes typées et gardées, Menu/BottomNavigation centralisés, onglet actif dérivé de l’écran, Finance neutre, PageHeader partagé, Retour Android et restauration du scroll. TypeScript, dépendances Expo, diff, 25 assertions et exports Expo Android/iOS réussis. Expo Doctor affiche 15/18 : deux alertes de configuration préexistantes et une réponse inattendue de React Native Directory.
+
+## Phase 06 — Authentification et gestion de session (10 décembre 2026)
+
+Le Login garde sa maquette, ses vagues, ses animations pertinentes et AppFooter. `AuthenticationScreen` utilise maintenant `AppInput`, `AppIconButton` et `AppButton`; les champs requis affichent leurs erreurs à proximité, gardent les props d’autofill et ne valident pas l’identifiant comme un e-mail. Les espaces du mot de passe ne sont jamais supprimés. Un verrou synchrone empêche les requêtes de connexion doublées. Les réponses sont traduites en erreurs utiles pour identifiants, réseau, délai, refus d’accès et indisponibilité du serveur, sans rendre le texte brut du backend.
+
+La restauration attend les préférences thème/langue avant l’interface et vérifie le jeton SecureStore. Une erreur réseau ou 403 ne supprime pas la session stockée; un 401 la supprime. La déconnexion vide immédiatement l’état local et réinitialise les routes, les données scolaires/financières/messages et les secrets en mémoire, puis tente la révocation API sans bloquer l’utilisateur. Le compteur de génération invalide les réponses asynchrones appartenant à une ancienne session; les invalidations simultanées 401 sont dédupliquées.
+
+**Fichiers créés :** `src/features/auth/authenticationRules.ts`, `src/features/auth/verify-auth.cjs`. **Aucun** endpoint, payload, rôle, permission, dépendance npm, fichier natif ou signature n’a été modifié.
+
+Vérifications : `npm run typecheck` réussi; `npm run test:auth` 14 assertions; `npm run test:navigation` 25 assertions; `npx expo install --check` conforme; `npx expo-doctor` 15/18 (deux alertes de configuration préexistantes et une réponse annuaire inattendue); exports JavaScript Expo Android/iOS réussis à 1013 modules; `git diff --check` sans erreur de whitespace (avertissements CRLF). Aucune compilation native, revue visuelle, capture ou connexion backend de test n’a été effectuée.
+
+État : 🧪 contrôles de code passés; tests terrain AUTH-01..27 en attente d’un appareil et d’un compte/backend de test autorisé. L’implémentation technique est validée par l’utilisateur; ces tests sont maintenus dans le backlog sans bloquer la Phase 07.
+
+## Phase 07 — État
+
+- [x] Auditer les composants Home, shell, profils, rôles, routes, thème et sources API existants.
+- [x] Personnaliser l’accueil au profil connecté; garder les raccourcis autorisés et la sélection partagée.
+- [x] Présenter calendrier récurrent, assiduité justifiée/non justifiée, paiements et messages à partir des vraies réponses API.
+- [x] Charger emploi du temps et messages en parallèle avec rendu indépendant; préserver les données valides pendant les retries.
+- [x] Ajouter des relances ciblées et des cas helper testés (22 assertions Home).
+- [x] Vérifier typecheck, scripts Auth/Navigation, Expo install, exports Android/iOS et diff whitespace.
+- [ ] Validation visuelle Light/Dark FR/EN et compte de démonstration sur appareil. `adb devices` ne détecte aucun appareil dans l’environnement actuel.
+
+État : 🧪 code et bundles JS validés; pas de build natif ni de validation réelle serveur/appareil. Les deux alertes Expo Doctor existantes sont documentées et restent hors périmètre. Attendre la validation explicite de cette phase avant la Phase 08.
+
+
+### Vérification Phase 07
+
+Code et scripts vérifiés; exports Android/iOS réussis. Expo Doctor : 16/18, deux alertes de configuration native préexistante. Validation visuelle appareil/API en attente.
+
+
+Phase 07 : les erreurs affichent une action de relance propre à chaque bloc (emploi du temps, assiduité, finances, messages). Cela remplace la limitation de rafraîchissement global mentionnée dans la première note UX.
