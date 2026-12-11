@@ -629,6 +629,17 @@ Object.assign(en, {
   'Vous avez reçu un nouveau message.':'You received a new message.',
   'Vous avez reçu plusieurs nouveaux messages.':'You received new messages.',
   'Messages de l’établissement':'School messages',
+  'Réessayez dans un instant.':'Please try again shortly.',
+  'Vos données déjà affichées restent disponibles.':'Previously displayed data remains available.',
+  'Cette action n’a pas modifié votre session.':'This action did not change your session.',
+  'Actualisation…':'Refreshing…',
+  'Présences indisponibles.':'Attendance is unavailable.',
+  'Actualisation financière impossible. Les données précédentes sont conservées.':'Could not refresh finance. Previous data is still shown.',
+  'Actualisation des messages impossible. Les données précédentes sont conservées.':'Could not refresh messages. Previous data is still shown.',
+  'Situation financière indisponible. Les données précédentes sont conservées.':'Financial information is unavailable. Previous data is still shown.',
+  'Les factures et paiements disponibles apparaîtront ici.':'Available invoices and payments will appear here.',
+  'Aucune donnée disponible pour cette période.':'No data is available for this period.',
+  'Une adresse HTTPS est nécessaire pour vérifier votre session.':'An HTTPS address is required to verify your session.',
 });
 
 export default en;

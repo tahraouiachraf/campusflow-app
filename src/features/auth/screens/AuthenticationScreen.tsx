@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Linking, Text as NativeText, Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Alert, Linking, Text as NativeText, Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import { Text, useLanguage, t } from '@/i18n';
 import { C, getLoginPalette, styles } from '@/theme';
@@ -10,6 +10,7 @@ import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppFooter } from '@/components/AppFooter';
 import { AppButton, AppIconButton, AppInput } from '@/shared/components';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 import { validateCredentials } from '../authenticationRules';
 
 /* =========================================================
@@ -249,16 +250,9 @@ export function LoginScreen({
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [focusedField, setFocusedField] = useState<'username' | 'password' | null>(null);
   const [touchedFields, setTouchedFields] = useState({ username: false, password: false });
-  const [reduceMotion, setReduceMotion] = useState(true);
+  const reduceMotion = useReducedMotion();
   const credentialErrors = validateCredentials(username, password);
   const disabled = busy || Boolean(credentialErrors.username || credentialErrors.password);
-
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(enabled => { if (mounted) setReduceMotion(enabled); }).catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
 
   useEffect(() => {
     if (reduceMotion) {

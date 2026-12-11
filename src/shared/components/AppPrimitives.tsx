@@ -14,6 +14,7 @@ import type { AccessibilityState, ImageSourcePropType, StyleProp, TextStyle, Vie
 import { LinearGradient } from 'expo-linear-gradient';
 import { CampusIcon } from '../../components/CampusIcon';
 import type { CampusIconName } from '../../components/CampusIcon';
+import { useReducedMotion } from '../hooks/useMotionPreferences';
 import {
   animations,
   controlHeights,
@@ -205,6 +206,8 @@ export type AppButtonProps = ThemeProps & {
   gradientColors?: readonly [string, string, ...string[]]; gradientStyle?: StyleProp<ViewStyle>; reduceMotion?: boolean;
 } & Pick<ViewProps, 'accessibilityHint' | 'testID'>;
 export function AppButton({ label, title, onPress, variant = 'primary', size = 'medium', disabled = false, loading = false, darkMode, leftIcon, rightIcon, icon, fullWidth = false, accessibilityLabel, style, labelStyle, gradientColors, gradientStyle, reduceMotion = false, ...accessibilityProps }: AppButtonProps) {
+  const systemReduceMotion = useReducedMotion();
+  const shouldReduceMotion = reduceMotion || systemReduceMotion;
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
   const text = label ?? title ?? '';
@@ -229,7 +232,7 @@ export function AppButton({ label, title, onPress, variant = 'primary', size = '
       ui.button, { minHeight, backgroundColor: bg, borderColor: variant === 'outline' ? p.border : bg },
       variant === 'outline' && ui.outlineButton, variant === 'ghost' && ui.ghostButton,
       isPrimary && ui.primaryButton, isDisabled && { opacity: 0.56 }, fullWidth && ui.fullWidth,
-      pressed && !isDisabled && (reduceMotion ? ui.pressedNoMotion : ui.pressed), style,
+      pressed && !isDisabled && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed), style,
     ]}
   >{isPrimary ? <LinearGradient colors={gradientColors ?? gradients.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[ui.buttonGradient, { minHeight }, gradientStyle]}>{inner}</LinearGradient> : inner}</Pressable>;
 }
@@ -240,12 +243,14 @@ export type AppIconButtonProps = ThemeProps & {
   size?: IconButtonSize; disabled?: boolean; color?: string; style?: StyleProp<ViewStyle>; reduceMotion?: boolean;
 };
 export function AppIconButton({ icon, label, onPress, variant = 'default', size = 'medium', disabled = false, darkMode, color, style, reduceMotion = false }: AppIconButtonProps) {
+  const systemReduceMotion = useReducedMotion();
+  const shouldReduceMotion = reduceMotion || systemReduceMotion;
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
   const dims = size === 'small' ? 36 : size === 'large' ? 52 : controlHeights.standard;
   const fg = color ?? (variant === 'danger' ? p.danger : variant === 'primary' ? p.onPrimary : p.primary);
   const bg = variant === 'primary' ? p.primary : variant === 'danger' ? p.dangerSoft : variant === 'ghost' ? 'transparent' : p.surface;
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [ui.iconButton, { width: dims, height: dims, borderRadius: Math.min(radii.md, dims / 3), backgroundColor: bg, borderColor: variant === 'ghost' ? 'transparent' : p.border, opacity: disabled ? 0.5 : 1 }, pressed && !disabled && (reduceMotion ? ui.pressedNoMotion : ui.pressed), style]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [ui.iconButton, { width: dims, height: dims, borderRadius: Math.min(radii.md, dims / 3), backgroundColor: bg, borderColor: variant === 'ghost' ? 'transparent' : p.border, opacity: disabled ? 0.5 : 1 }, pressed && !disabled && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed), style]}>
     <CampusIcon name={icon} size={size === 'small' ? iconSizes.md : size === 'large' ? iconSizes.xl : iconSizes.lg} color={fg} />
   </Pressable>;
 }
@@ -344,6 +349,8 @@ export type AppTabsProps<Key extends string = string> = ThemeProps & {
   style?: StyleProp<ViewStyle>; buttonStyle?: StyleProp<ViewStyle>; labelStyle?: StyleProp<TextStyle>; activeLabelStyle?: StyleProp<TextStyle>; indicatorStyle?: StyleProp<ViewStyle>; indicatorInset?: number;
 };
 export function AppTabs<Key extends string>({ items, value, onChange, darkMode, disabled = false, reduceMotion = false, style, buttonStyle, labelStyle, activeLabelStyle, indicatorStyle, indicatorInset = spacing.xxs }: AppTabsProps<Key>) {
+  const systemReduceMotion = useReducedMotion();
+  const shouldReduceMotion = reduceMotion || systemReduceMotion;
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
   const selectedIndex = Math.max(0, items.findIndex(item => item.key === value));
@@ -351,18 +358,18 @@ export function AppTabs<Key extends string>({ items, value, onChange, darkMode, 
   const progress = useRef(new Animated.Value(selectedIndex)).current;
   const inset = indicatorInset;
   useEffect(() => {
-    if (reduceMotion) { progress.setValue(selectedIndex); return; }
+    if (shouldReduceMotion) { progress.setValue(selectedIndex); return; }
     const animation = Animated.timing(progress, { toValue: selectedIndex, duration: animations.transition, easing: Easing.out(Easing.cubic), useNativeDriver: true, isInteraction: false });
     animation.start();
     return () => animation.stop();
-  }, [progress, reduceMotion, selectedIndex]);
+  }, [progress, shouldReduceMotion, selectedIndex]);
   const tabWidth = Math.max(0, (containerWidth - inset * 2) / Math.max(items.length, 1));
   const indicatorX = progress.interpolate({ inputRange: [0, Math.max(1, items.length - 1)], outputRange: [0, tabWidth * Math.max(0, items.length - 1)] });
   return <View onLayout={event => setContainerWidth(event.nativeEvent.layout.width)} accessibilityRole="tablist" style={[ui.tabs, { backgroundColor: p.surfaceMuted, borderColor: p.border }, style]}>
     {indicatorStyle ? <Animated.View pointerEvents="none" style={[ui.tabsIndicator, { width: tabWidth, left: inset, transform: [{ translateX: indicatorX }], backgroundColor: p.surface, borderColor: p.border }, indicatorStyle]} /> : null}
     {items.map(item => {
       const selected = item.key === value;
-      return <Pressable key={item.key} accessibilityRole="tab" accessibilityLabel={item.accessibilityLabel ?? item.label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={() => onChange(item.key)} style={({ pressed }) => [ui.tab, selected && !indicatorStyle && { backgroundColor: p.surface, borderColor: p.border }, selected && !reduceMotion && !indicatorStyle && ui.tabActive, buttonStyle, pressed && ui.pressed]}>
+      return <Pressable key={item.key} accessibilityRole="tab" accessibilityLabel={item.accessibilityLabel ?? item.label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={() => onChange(item.key)} style={({ pressed }) => [ui.tab, selected && !indicatorStyle && { backgroundColor: p.surface, borderColor: p.border }, selected && !shouldReduceMotion && !indicatorStyle && ui.tabActive, buttonStyle, pressed && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed)]}>
         <AppText variant="label" color={selected ? p.primary : p.textSecondary} darkMode={dark} style={[ui.tabLabel, selected && ui.tabLabelActive, labelStyle, selected && activeLabelStyle]}>{item.label}</AppText>
       </Pressable>;
     })}
@@ -375,6 +382,7 @@ export type AppChipProps = ThemeProps & {
   style?: StyleProp<ViewStyle>; accessibilityLabel?: string;
 };
 export function AppChip({ label, selected = false, icon, onPress, disabled = false, darkMode, style, accessibilityLabel }: AppChipProps) {
+  const reduceMotion = useReducedMotion();
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
   const content = <>
@@ -383,7 +391,7 @@ export function AppChip({ label, selected = false, icon, onPress, disabled = fal
   </>;
   const chipStyle = [ui.chip, { backgroundColor: selected ? p.primary : p.surface, borderColor: selected ? p.primary : p.border, opacity: disabled ? 0.55 : 1 }, style];
   if (!onPress) return <View accessibilityRole="text" style={chipStyle}>{content}</View>;
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [chipStyle, pressed && !disabled && ui.pressed]}>{content}</Pressable>;
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [chipStyle, pressed && !disabled && (reduceMotion ? ui.pressedNoMotion : ui.pressed)]}>{content}</Pressable>;
 }
 
 const ui = StyleSheet.create({

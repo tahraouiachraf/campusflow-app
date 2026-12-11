@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { AccessibilityInfo, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text, t, useLanguage } from '@/i18n';
 import { AppSearchInput } from '@/shared/components';
 import { searchLoadedMessages } from '../components/messages/messages.utils';
 import { SkeletonBlock, SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
+import { AppErrorState } from '@/components/FeedbackStates';
 import type { MessageItem } from '@/types';
 import { getMessagesPalette } from '@/theme';
 import { createMessagesStyles } from '../components/messages/messages.styles';
@@ -32,17 +34,10 @@ type Props = {
 
 export function MessagesScreen({ messages, unreadCount, schoolName, loading, error, refreshing, canLoadMore, moreLoading, darkMode, onRefresh, onRetry, onLoadMore, filter, filtering, onFilterChange }: Props) {
   const language = useLanguage();
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
   const palette = useMemo(() => getMessagesPalette(darkMode), [darkMode]);
   const styles = useMemo(() => createMessagesStyles(palette), [palette]);
-  React.useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; sub.remove(); };
-  }, []);
-
   const visibleMessages = useMemo(() => searchLoadedMessages(messages, searchQuery, schoolName), [messages, searchQuery, schoolName]);
   const searching = Boolean(searchQuery.trim());
   const initialLoading = (loading || filtering) && messages.length === 0 && !refreshing && !error;
@@ -54,7 +49,7 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.accent} colors={[palette.accent]} progressBackgroundColor={palette.surface} />}
     >
-      {!showError ? initialLoading ? <View style={[styles.summary, styles.skeletonCard]}><SkeletonBlock width={54} height={54} radius={18} /><View style={{ flex: 1, gap: 8 }}><SkeletonBlock width="55%" height={10} /><SkeletonBlock width="78%" height={16} /><SkeletonBlock width="42%" height={11} /></View><SkeletonBlock width={34} height={30} /></View> : <SkeletonFadeIn><MessageSummaryCard unreadCount={unreadCount} styles={styles} accent={palette.accent} /></SkeletonFadeIn> : null}
+      {!showError ? initialLoading ? <View accessible accessibilityLabel={t(language, 'Chargement…')} accessibilityState={{ busy: true }} style={[styles.summary, styles.skeletonCard]}><SkeletonBlock width={54} height={54} radius={18} /><View style={{ flex: 1, gap: 8 }}><SkeletonBlock width="55%" height={10} /><SkeletonBlock width="78%" height={16} /><SkeletonBlock width="42%" height={11} /></View><SkeletonBlock width={34} height={30} /></View> : <SkeletonFadeIn><MessageSummaryCard unreadCount={unreadCount} styles={styles} accent={palette.accent} reduceMotion={reduceMotion} /></SkeletonFadeIn> : null}
       <AppSearchInput value={searchQuery} onChangeText={setSearchQuery} placeholder={t(language, 'Rechercher un message')} accessibilityLabel={t(language, 'Rechercher un message')} clearLabel={t(language, 'Effacer la recherche')} darkMode={darkMode} returnKeyType="search" autoCorrect={false} style={styles.searchInput} />
       {searching ? <Text style={styles.searchScope}>{t(language, 'Recherche limitée aux messages déjà chargés')}</Text> : null}
       <MessageFilters value={filter} onChange={onFilterChange} styles={styles} reduceMotion={reduceMotion} disabled={filtering || refreshing || moreLoading} />
@@ -64,18 +59,11 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
         <SkeletonRows count={4} variant="message" />
       </View> : null}
 
-      {showError ? <View accessibilityRole="alert" style={styles.error}>
-        <Text style={styles.errorTitle}>{t(language, 'Impossible de charger les messages.')}</Text>
-        <Text style={styles.errorText}>{error || t(language, 'Vérifiez votre connexion et réessayez.')}</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={styles.retry}><Text style={styles.retryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity>
-      </View> : null}
-      {!showError && error && messages.length > 0 ? <View accessibilityRole="alert" style={styles.error}>
-        <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={onRetry} style={styles.retry}><Text style={styles.retryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity>
-      </View> : null}
+      {showError ? <AppErrorState title="Impossible de charger les messages." description={error || 'Vérifiez votre connexion et réessayez.'} onRetry={onRetry} retrying={loading || refreshing} darkMode={darkMode} compact style={styles.error} /> : null}
+      {!showError && error && messages.length > 0 ? <AppErrorState title="Actualisation des messages impossible. Les données précédentes sont conservées." description={error} onRetry={onRetry} retrying={loading || refreshing} darkMode={darkMode} compact style={styles.error} /> : null}
 
       {!initialLoading && !showError && visibleMessages.length === 0 ? <View style={styles.emptyWrap}>
-        <MessageEmptyState unreadOnly={filter === 'unread'} noResults={searching} hasMore={canLoadMore} styles={styles} accent={palette.accent} />
+        <MessageEmptyState unreadOnly={filter === 'unread'} noResults={searching} hasMore={canLoadMore} styles={styles} accent={palette.accent} reduceMotion={reduceMotion} />
         {searching && canLoadMore ? <TouchableOpacity accessibilityRole="button" onPress={onLoadMore} style={styles.loadMore}><Text style={styles.loadMoreText}>{t(language, 'Charger la suite')}</Text></TouchableOpacity> : null}
       </View> : null}
 

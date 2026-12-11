@@ -1,6 +1,6 @@
 # CampusFlow — suivi des tâches
 
-> Point de reprise : 2026-12-07. Projet React Native : `C:\NDev\Projets\reactnative\manahij-app` (Expo SDK 54, React Native 0.81.5). Le worktree Git `develop` contient des changements staged et unstaged déjà présents; ils sont préservés, aucun reset effectué. Cette reprise ajoute les rapports audit/release et la carte profil partagée; les autres modifications locales staged/unstaged sont préservées.
+> Point de reprise : 2026-12-11 — Phase 13. Projet React Native : `C:\NDev\Projets\reactnative\manahij-app` (Expo SDK 54, React Native 0.81.5). Les changements staged et unstaged préexistants sont conservés. Phases 01–12 implémentées; contrôles terrain/API/production encore ouverts dans leurs lignes respectives. Phase 13 en clôture technique; P0 backend et signature restent ouverts.
 
 ## Légende
 
@@ -12,6 +12,17 @@
 - ⚠️ À corriger
 
 ## Checklist de réalisation
+
+### Phase en cours
+
+- ✅ PERF-13-01 — Mesures d’export et d’assets documentées; métriques appareil explicitement non mesurées.
+- ✅ API-13-01 — Annulation des GET détenus par les effets, timeout et erreurs réseau centralisés.
+- ✅ API-13-02 — Réponses tardives bloquées par AbortSignal et scopes existants; 11 tests API ciblés.
+- ✅ SEC-13-01 — Inventaire storage/logs/HTTPS et protocole backend documentés.
+- ⚠️ SEC-13-02 — npm audit : 1 critique, 3 élevés, 22 modérés; correctif à planifier dans des versions compatibles SDK.
+- ❌ SEC-13-03 — Isolation backend non vérifiée; accès à une API de test requis (P0).
+- ❌ SEC-13-04 — Signature release locale debug; signature EAS/AAB réelle à confirmer (P0).
+- ✅ DOC-13-01 — Rapports Phase 13 synchronisés et vérifiés.
 
 ### Checklist visuelle
 
@@ -703,3 +714,31 @@ Les changements antérieurs du dépôt étaient déjà présents/stagés; les no
 - **Diff Git :** `git diff --check` exécuté après documentation sans erreur de whitespace; avertissements de conversion LF/CRLF uniquement.
 - **Expo Doctor :** 16/18, deux alertes configuration natives préexistantes; pas de modification native.
 - **Limites :** appareil Android non détectable (`adb` absent), simulateur iOS absent; captures, parcours API réelle, TalkBack/VoiceOver et grands textes non vérifiés. Phase 12 non commencée; aucun commit/push/publication.
+## Phase 12 — États d’interface, Skeletons et animations (2026-12-11)
+
+| ID | Tâche | Priorité | Statut | Écrans | Fichiers | Tests / blocage |
+|---|---|---|---|---|---|---|
+| UI-12-01 | Shimmer partagé, cycle application et Reduce Motion | P1 | ✅ Vérifié | Tous | Shared.tsx, hook motion, tokens | 1 600 ms; arrêté si aucun Skeleton, application inactive ou mouvement réduit |
+| UI-12-02 | Chargements indépendants et conservation au refresh | P1 | ✅ Régression vérifiée | Home, Students, School, Timetable, Finance, Messages | Screens, MobileApp.tsx | Tests ciblés et TypeScript |
+| UI-12-03 | Empty/Error, 403 et retry communs | P1 | ✅ 33 assertions | Écrans concernés | FeedbackStates.tsx, EmptyState.tsx, feedback.ts | Offline non inféré d’une erreur générique |
+| UI-12-04 | Traductions, thèmes et mouvement accessible | P1 | ✅ TypeScript/statique | Application | AppPrimitives.tsx, composants animés, en.ts | Hook système partagé |
+| UI-12-05 | Régression globale | P1 | 🧪 Appareil ouvert | Application | Scripts et docs | Tests techniques passés; validation visuelle absente |
+
+Détails, résultats et limites dans TASKS.md et PLAN-ACTION.md. Phase 13 ouverte après validation utilisateur; voir la section suivante.
+Mise à jour finale : exports JavaScript Expo Android et iOS réussis (1 020 modules chacun). Tous les tests cités dans TASKS.md sont passés, notamment feedback désormais 33 assertions. La revue sur appareil demeure ouverte.
+
+## Phase 13 — Performance, API et sécurité (2026-12-11)
+
+| ID | Description | Priorité | Statut | Fichiers | Contrôle / limite |
+|---|---|---:|---|---|---|
+| PERF-13-01 | Inventorier startup, architecture, bundles et assets sans inventer des mesures appareil | P1 | ✅ | `docs/PERFORMANCE_REPORT.md` | Export Android 3 137 636 octets; iOS 3 125 132; 1 021 modules; appareil absent |
+| PERF-13-02 | Évaluer extraction `MobileApp`, listes, rendu et animations | P2 | ✅ Audit; pas de refactor spéculatif | `docs/PERFORMANCE_REPORT.md` | MobileApp 1 019 lignes; aucune trace de rendu pour prouver un goulot |
+| API-13-01 | Timeout, annulation, nettoyage XHR et distinction réseau/timeout/cancel | P1 | ✅ | `src/services/http/apiClient.ts` | 11 assertions API, typecheck |
+| API-13-02 | Propager AbortSignal aux requêtes lecture à scope unique | P1 | ✅ | `src/features/school/services/schoolApi.ts`, `src/app/MobileApp.tsx` | School/messages/auth tests et exports réussis; écritures/actions indépendantes laissées intactes |
+| API-13-03 | Déduplication, cache métier et retries | P1 | ✅ Décision négative documentée | `docs/PERFORMANCE_REPORT.md` | Aucun cache/dédoublonnage global ou retry automatique : pas de bénéfice mesuré, risque de contexte sensible |
+| SEC-13-01 | Stockage SecureStore/AsyncStorage, rétention, logs et transport | P1 | ✅ Audit statique | `docs/SECURITY_AUDIT.md`, `src/features/auth/serverUrlRules.ts` | Aucun mot de passe persistant ni log secret trouvé; garde HTTPS à la restauration; 8 tests URL |
+| SEC-13-02 | Isolation backend école/élève et autorisations | P0 | ❌ À vérifier | `docs/SECURITY_AUDIT.md` | Protocole fourni; backend/comptes de test non accessibles dans ce dépôt |
+| SEC-13-03 | Dépendances et configuration release | P0/P1 | ⚠️ Audit documenté; risques à traiter | `docs/SECURITY_AUDIT.md` | npm audit 1 critique/3 élevés/22 modérés; `release` Gradle local utilise debug signing; vérifier AAB EAS/Play |
+| DOC-13-01 | Rapports et synthèses Phase 13 | P1 | ✅ Vérifié | `TASKS.md`, `docs/{TASKS,PLAN-ACTION,ARCHITECTURE,DESIGN_SYSTEM,UX_AUDIT,AUDIT_REPORT,PERFORMANCE_REPORT,SECURITY_AUDIT}.md` | Synthèses synchronisées; tests, exports et diff checks réussis |
+
+**Décisions :** API v1, endpoints, payloads, règles métier, permissions, rôles et UI inchangés. Aucun test de production, build natif, changement de signature, dépendance, commit ou push. Cache/memoization non ajoutés faute de mesures. `npx expo-doctor` conserve ses deux anomalies de configuration préexistantes.

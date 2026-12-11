@@ -194,3 +194,24 @@ Phase 07 : l’emploi du temps et les messages se rendent dès que leur propre r
 - Footer centré dynamique, pas de hauteur absolue; test responsive logiciel TypeScript passé, mais petits/grands écrans et taille de texte doivent être vus sur appareil.
 - Navigation, statut actif et thème restent gérés par le shell global. Light/Dark et langue persistent après la sortie de session.
 - Validation terrain et lectorat d’écran ouverts car `adb` et simulateur iOS sont absents.
+## Audit Phase 12 — Feedback, états et animations (2026-12-11)
+
+| ID | Priorité | Observation initiale | Fichiers | Correction / statut |
+|---|---|---|---|---|
+| UI-12-A | P1 | États d’erreur différents | FeedbackStates.tsx, SchoolProfileState.tsx, screens Home/School/Finance/Messages | Composant partagé, retry ciblé; tests passés |
+| UI-12-B | P1 | Abonnements Reduce Motion redondants | Shared.tsx, hooks et composants animés | Listener central; TypeScript et contrôles statiques |
+| UI-12-C | P1 | Erreur réseau générique pouvait être appelée offline | feedback.ts, FeedbackStates.tsx | Offline exige une confirmation; détecteur fiable absent |
+| UI-12-D | P2 | Couleurs EmptyState fixes | EmptyState.tsx, thème | Tokens sémantiques dynamiques Light/Dark |
+| UI-12-E | P2 | Rendu réel et lecteurs d’écran non vérifiés | Android/iOS | Ouvert; aucun test appareil revendiqué |
+
+Les Skeletons par écran et le Shimmer commun existaient déjà; cette phase les consolide sans loader global. Voir TASKS.md pour les résultats.
+Résultat des exports JS Expo : Android et iOS réussis (1 020 modules par plateforme); aucune validation native ou visuelle n’en découle.
+
+## Audit UX/API Phase 13 — effets de réseau
+
+| ID | Priorité | Constat | Correction / statut |
+|---|---:|---|---|
+| UX-13 | P2 | Les requêtes XHR associées à l’ancien établissement/élève/période continuaient malgré les gardes empêchant leur rendu. | GET appartenant aux effets annulés au cleanup; génération et scopes sont conservés. 11 assertions API et exports réussis. |
+| API-13-04 | P2 | Délai et erreurs réseau/timeout/annulation étaient peu différenciés dans le client XHR. | Délai 25 s central, classes dédiées timeout/annulation, traduction générique et aucun message brut serveur affiché. |
+
+Pas de retry automatique, cache de finance/messages, deduplication, modification du loader ou changement de navigation. Les impacts réels de démarrage, mémoire et FPS ne sont pas mesurés car `adb`/appareil manque. L’isolation serveur demeure P0 et ne peut être prouvée par les états UX du mobile.

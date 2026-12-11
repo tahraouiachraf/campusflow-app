@@ -10,6 +10,26 @@ export class ApiError extends Error {
   }
 }
 
+export const API_REQUEST_TIMEOUT_MS = 25_000;
+
+export class ApiCancellationError extends Error {
+  constructor() {
+    super('La requête a été annulée.');
+    this.name = 'ApiCancellationError';
+  }
+}
+
+export class ApiTimeoutError extends ApiError {
+  constructor() {
+    super('La connexion a expiré. Vérifiez votre réseau puis réessayez.', 0);
+    this.name = 'ApiTimeoutError';
+  }
+}
+
+export function isApiCancellation(error: unknown): error is ApiCancellationError {
+  return error instanceof ApiCancellationError;
+}
+
 type JsonRecord = Record<string, unknown>;
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -32,8 +52,34 @@ export async function apiRequest<T>(
   const url = serverUrl.replace(/\/$/, '') + '/api/v1' + path;
   return await new Promise<T>((resolve, reject) => {
     const request = new XMLHttpRequest();
+    const signal = options.signal;
+    if (signal?.aborted) {
+      reject(new ApiCancellationError());
+      return;
+    }
+
+    let settled = false;
+    const cleanup = () => {
+      signal?.removeEventListener('abort', abortRequest);
+      request.onload = null;
+      request.onerror = null;
+      request.ontimeout = null;
+      request.onabort = null;
+    };
+    const settle = (callback: () => void) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback();
+    };
+    const abortRequest = () => {
+      if (settled) return;
+      try { request.abort(); } catch { /* A request may not have been opened yet. */ }
+      settle(() => reject(new ApiCancellationError()));
+    };
+
     request.open(options.method ?? 'GET', url, true);
-    request.timeout = 25000;
+    request.timeout = API_REQUEST_TIMEOUT_MS;
 
     const headers: Record<string, string> = {
       Accept: 'application/json',
@@ -54,12 +100,12 @@ export async function apiRequest<T>(
       'Connexion impossible. Vérifiez le réseau et l’adresse de votre école.',
       0,
     );
-    request.onerror = () => reject(networkError());
-    request.ontimeout = () => reject(new ApiError('La connexion a expiré. Vérifiez votre réseau puis réessayez.', 0));
-    request.onabort = () => reject(networkError());
+    request.onerror = () => settle(() => reject(networkError()));
+    request.ontimeout = () => settle(() => reject(new ApiTimeoutError()));
+    request.onabort = () => settle(() => reject(new ApiCancellationError()));
     request.onload = () => {
       if (!request.status) {
-        reject(networkError());
+        settle(() => reject(networkError()));
         return;
       }
       let payload: unknown = {};
@@ -68,11 +114,16 @@ export async function apiRequest<T>(
         const record = isRecord(payload) ? payload : {};
         const validation = firstValidationMessage(record.errors);
         const message = validation ?? (typeof record.message === 'string' ? record.message : null);
-        reject(new ApiError(message ?? 'Erreur serveur (' + request.status + ').', request.status));
+        settle(() => reject(new ApiError(message ?? 'Erreur serveur (' + request.status + ').', request.status)));
         return;
       }
-      resolve((payload as ApiEnvelope<T>).data);
+      settle(() => resolve((payload as ApiEnvelope<T>).data));
     };
-    request.send(options.body == null ? null : options.body as XMLHttpRequestBodyInit);
+    signal?.addEventListener('abort', abortRequest, { once: true });
+    try {
+      request.send(options.body == null ? null : options.body as XMLHttpRequestBodyInit);
+    } catch {
+      settle(() => reject(networkError()));
+    }
   });
 }

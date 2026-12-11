@@ -4,6 +4,7 @@ import { Text, t, useLanguage } from '@/i18n';
 import { CampusIcon } from '@/components/CampusIcon';
 import type { ApiStudent } from '@/api';
 import { EmptyState } from '@/components/EmptyState';
+import { AppLoadingState } from '@/components/FeedbackStates';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { getStudentsPalette } from '@/theme';
 import { SkeletonBlock, SkeletonFadeIn } from '@/components/Shared';
@@ -55,9 +56,9 @@ export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, ca
 
     <View style={styles.list}>
       {rows.length ? <SkeletonFadeIn>{rows.map(student => <StudentCard key={student.enrollment_id} student={student} styles={styles} darkMode={darkMode} onPress={() => select(student)} />)}</SkeletonFadeIn> : null}
-      {loading && !rows.length && !hasError ? Array.from({ length: 3 }, (_, index) => <View key={`student-skeleton-${index}`} style={[styles.studentCard, { height: 96 }]}>
+      {loading && !rows.length && !hasError ? <AppLoadingState>{Array.from({ length: 3 }, (_, index) => <View key={`student-skeleton-${index}`} style={[styles.studentCard, { height: 96 }]}>
         <View style={styles.studentTop}><SkeletonBlock width={52} height={52} radius={26} /><View style={[styles.studentInfo, { gap: 8 }]}><SkeletonBlock width="64%" height={13} radius={7} /><SkeletonBlock width="43%" height={10} radius={6} /></View></View>
-      </View>) : null}
+      </View>)}</AppLoadingState> : null}
       {!rows.length && !loading && !hasError && trimmedQuery ? <EmptyState
         icon="children"
         title="Aucun élève ne correspond à votre recherche."

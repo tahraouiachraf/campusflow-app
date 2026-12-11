@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Animated, Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TimetableItem } from '@/types';
 import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { AppErrorState, AppLoadingState } from '@/components/FeedbackStates';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonBlock, SkeletonRows } from '@/components/Shared';
+import { useMotionPreferences } from '@/shared/hooks/useMotionPreferences';
 import { Text, t, useLanguage } from '@/i18n';
 import { getSchoolPalette } from '@/theme';
 import { AppButton } from '@/shared/components';
@@ -20,8 +22,7 @@ export function TimetableScreen({ items, isStudentAccount = false, studentTotal,
   const s = useMemo(() => createStyles(palette, width), [palette, width]);
   const [selectedWeekday, setSelectedWeekday] = useState(1);
   const [selectedCourse, setSelectedCourse] = useState<TimetableItem | null>(null);
-  const [reduceMotion, setReduceMotion] = useState(true);
-  const [motionPreferenceReady, setMotionPreferenceReady] = useState(false);
+  const { reduceMotion, ready: motionPreferenceReady } = useMotionPreferences();
   const dayOpacity = useRef(new Animated.Value(1)).current;
   const screenOpacity = useRef(new Animated.Value(1)).current;
   const dayItems = useMemo(() => sortTimetableItems(items.filter(item => item.weekday === selectedWeekday)), [items, selectedWeekday]);
@@ -30,12 +31,6 @@ export function TimetableScreen({ items, isStudentAccount = false, studentTotal,
   const selectionGenerationRef = useRef(0);
   const currentScopeRef = useRef(scopeKey);
 
-  useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) { setReduceMotion(value); setMotionPreferenceReady(true); } }).catch(() => { if (mounted) setMotionPreferenceReady(true); });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
   useEffect(() => {
     if (!motionPreferenceReady || reduceMotion) { screenOpacity.setValue(1); return; }
     screenOpacity.setValue(0.92);
@@ -97,8 +92,8 @@ export function TimetableScreen({ items, isStudentAccount = false, studentTotal,
       })}
     </ScrollView>
     <View style={s.summary}><View style={s.summaryDate}><Text style={s.summaryTitle}>{weekdayLabel(selectedWeekday, language)}</Text><Text style={s.summarySubtitle}>{!studentsReady ? t(language, 'Chargement des profils scolaires') : studentLoadError ? t(language, 'Profils scolaires indisponibles') : dayItems.length ? `${dayItems.length} ${t(language, dayItems.length === 1 ? 'Cours' : 'cours')}${dayMinutes !== null && dayMinutes > 0 ? ` · ${formatDuration(dayMinutes, language)}` : ''}` : t(language, 'Aucun cours ce jour-là.')}</Text></View></View>
-    {!hasResolved && (loading || !studentsReady) && !items.length && !error ? <View style={s.skeleton}><SkeletonBlock width="100%" height={37} radius={12} /><SkeletonRows count={3} variant="course" /></View> : null}
-    {error ? <View style={s.errorCard}><View style={s.errorIcon}><CampusIcon name="calendar" size={19} color={palette.danger} /></View><View style={s.errorCopy}><Text style={s.errorTitle}>{t(language, 'Impossible de charger l’emploi du temps.')}</Text><Text style={s.errorText}>{errorMessage || t(language, 'Vérifiez votre connexion et réessayez.')}</Text></View><AppButton label={t(language, 'Réessayer')} onPress={onRetry} variant="outline" size="small" darkMode={darkMode} style={s.retryButton} /></View> : null}
+    {!hasResolved && (loading || !studentsReady) && !items.length && !error ? <AppLoadingState style={s.skeleton}><SkeletonBlock width="100%" height={37} radius={12} /><SkeletonRows count={3} variant="course" /></AppLoadingState> : null}
+    {error ? <AppErrorState compact title="Impossible de charger l’emploi du temps." description={errorMessage || 'Vérifiez votre connexion et réessayez.'} onRetry={onRetry} darkMode={darkMode} /> : null}
     {items.length > 0 ? <Text style={s.recurringNote}>{t(language, 'Ce planning présente les créneaux hebdomadaires récurrents transmis par l’établissement.')}</Text> : null}
     {hasResolved && studentsReady && !dayItems.length ? <TimetableEmptyState title={t(language, items.length ? 'Aucun cours prévu ce jour-là.' : 'Aucun créneau reçu')} description={t(language, items.length ? 'Aucun cours n’est prévu pour le jour sélectionné dans les créneaux publiés.' : 'Aucun créneau récurrent n’a été retourné pour la classe de cet élève.')} palette={palette} styles={s} /> : null}
     {dayItems.length > 0 ? <Animated.View style={[s.timeline, { opacity: dayOpacity }]}>{dayItems.map((item, index) => <React.Fragment key={item.id}><CourseTimeline item={item} palette={palette} styles={s} reduceMotion={reduceMotion} showDuration={dayMinutes !== null} onPress={() => setSelectedCourse(item)} />{dayMinutes !== null && index < dayItems.length - 1 && intervalMinutes(item.ends_at, dayItems[index + 1].starts_at) > 0 ? <View style={s.freeSlot}><View style={s.freeSlotLine} /><Text style={s.freeSlotText}>{t(language, 'Intervalle entre les cours')} · {formatDuration(intervalMinutes(item.ends_at, dayItems[index + 1].starts_at), language)}</Text><View style={s.freeSlotLine} /></View> : null}</React.Fragment>)}</Animated.View> : null}

@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { AppErrorState, AppLoadingState } from '@/components/FeedbackStates';
 import { FinanceLoadingSkeleton } from '@/components/Shared';
 import { money } from '@/api';
 import type { ApiStudent } from '@/api';
@@ -46,8 +47,8 @@ export function StudentFinanceScreen({ student, students, studentTotal, onStuden
   const narrow = width < 360;
   const languageCode = language === 'en' ? 'en' : 'fr';
 
-  if (!finance && loading) return <FinanceLoadingSkeleton />;
-  if (!finance) return <View style={[ui.emptyWrap, { backgroundColor: palette.surface, borderColor: palette.border }]}>{hasError ? <><EmptyState icon="payments" title={errorMessage || t(language, 'Situation financière indisponible.')} /><TouchableOpacity accessibilityRole="button" onPress={onRetry} style={ui.retryButton}><Text style={[ui.retryText, { color: palette.accent }]}>{t(language, 'Réessayer')}</Text></TouchableOpacity></> : <EmptyState icon="payments" title={t(language, 'Aucune donnée financière à afficher.')} />}</View>;
+  if (!finance && loading) return <AppLoadingState><FinanceLoadingSkeleton /></AppLoadingState>;
+  if (!finance) return <View style={[ui.emptyWrap, { backgroundColor: palette.surface, borderColor: palette.border }]}>{hasError ? <AppErrorState title="Situation financière indisponible." description={errorMessage || 'Une erreur est survenue.'} onRetry={onRetry} darkMode={darkMode} /> : <EmptyState icon="payments" title={t(language, 'Aucune donnée financière à afficher.')} description="Les factures et paiements disponibles apparaîtront ici." />}</View>;
 
   const { months, nonMonthly } = buildMonthlyPayments(finance, yearName, languageCode);
   const counts = getMonthlyFilterCounts(months);
@@ -64,7 +65,7 @@ export function StudentFinanceScreen({ student, students, studentTotal, onStuden
   for (let i = 0; i < visibleMonths.length; i += 2) gridRows.push([visibleMonths[i], visibleMonths[i + 1] ?? null]);
 
   return <View style={{ gap: 16 }}>
-    {hasError ? <View style={[ui.financeError, { backgroundColor: palette.dangerSoft, borderColor: palette.border }]}><Text style={[ui.smallMuted, { color: palette.danger, flex: 1 }]}>{errorMessage || t(language, 'Situation financière indisponible.')}</Text><TouchableOpacity accessibilityRole="button" onPress={onRetry}><Text style={[ui.retryText, { color: palette.accent }]}>{t(language, 'Réessayer')}</Text></TouchableOpacity></View> : null}
+    {hasError ? <AppErrorState compact title="Situation financière indisponible. Les données précédentes sont conservées." description={errorMessage || 'Une erreur est survenue.'} onRetry={onRetry} darkMode={darkMode} style={ui.financeError} /> : null}
     <LinearGradient colors={palette.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[ui.studentCard, { borderColor: palette.studentCard.border }]}>
       <View pointerEvents="none" style={[ui.profileOrb, { borderColor: palette.studentCard.orbBorder }]} />
       <View pointerEvents="none" style={[ui.profileOrbSmall, { backgroundColor: palette.studentCard.orbSmall }]} />

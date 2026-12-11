@@ -2,7 +2,7 @@
 
 **Emplacement :** `C:\NDev\Projets\reactnative\manahij-app`
 **Technologie :** Expo + React Native + TypeScript  
-**Avancement estimé : 88 %** — parcours natifs branchés sur les API v1, écrans métier séparés, session sécurisée et alertes locales pour les nouveaux messages pendant l’utilisation ; push en arrière-plan à raccorder au serveur. Le dossier de paiement mobile présente maintenant le suivi par mois et l’historique; les actions et le service de reçus PDF ont été retirés de l’application.
+**État au 11 décembre 2026 :** Phases 01–12 réalisées techniquement, avec validations appareil/backend encore ouvertes selon les phases. Phase 13 en validation finale; contrôles backend d’isolation et de signature release P0 restent ouverts. Aucun pourcentage global déclaré car les mesures appareil/production ne sont pas disponibles.
 
 ## Structure du code mobile
 
@@ -308,3 +308,26 @@ Exports JS Android et iOS réussis (1015 modules par plateforme). TypeScript, te
 - `AppFooter` fournit la version dynamique `Application.nativeApplicationVersion`, avec fallback `Constants.expoConfig?.version`, puis `CampusFlow` seul.
 - `logout` invalide la génération/session locale, efface SecureStore et les données en mémoire, réinitialise les routes; la révocation `/auth/logout` reste non bloquante hors réseau. Les préférences AsyncStorage thème/langue ne sont pas supprimées.
 - TypeScript, Profile (27), Messages (33), Finance (16), School, Home (22), Auth (14), Navigation (25), thème (11), exports Android/iOS passés. Les validations appareil et API réelle demeurent ouvertes.
+## Phase 12 — États d’interface, Skeletons et animations (2026-12-11)
+
+- Fait : Shimmer partagé et thémé (1 600 ms), arrêt en arrière-plan, sans Skeleton ou avec Reduce Motion; hook système central; boutons, tabs et cartes animées réduisent les mouvements.
+- Fait : erreurs génériques, accès refusé 403, offline seulement sur confirmation; bouton retry expose busy; EmptyState avec actions facultatives et couleurs Light/Dark.
+- Fait : Skeletons propres aux écrans et données conservées en actualisation; aucun chargement global, délai, API ou stockage ajouté.
+- Vérifié : TypeScript; feedback 33, Messages 33, Profile 27, Finance 16, School, Home 22, Auth 14, Navigation 25, thème 11; Expo install-check et diff check.
+- Expo Doctor : 16/18; deux anomalies de configuration déjà recensées. Pas de fichier natif modifié.
+- Reste : exports JavaScript Expo android/iOS à exécuter; revue appareil, lecteur d’écran, API réelle et grandes tailles de texte restent ouvertes (adb et simulateur iOS absents).
+- Aucun commit, push, build natif, publication ou Phase 13.
+Correction de suivi : les exports JavaScript Expo Android et iOS sont maintenant réussis (1 020 modules chacun). La Phase 12 reste ouverte uniquement pour les validations terrain et accessibilité; aucun build natif.
+
+## Phase 13 — Performance, API et sécurité (11 décembre 2026)
+
+- **État :** code API et garde session vérifiés; rapports en cours de synchronisation; pas de validation production.
+- **Corrections :** le client XHR centralise timeout 25 s, erreurs de timeout/réseau/annulation, AbortSignal et nettoyage. Les lectures déclenchées par un effet sont annulées quand leur scope change; les gardes existants empêchent aussi l’application de réponses tardives.
+- **Sécurité :** garde HTTPS également vérifié avant restauration de session; stockage/token/logs audités. Aucun mot de passe persistant ni log sensible constaté.
+- **Décisions :** pas de cache métier, déduplication générale, retry automatique, refactor de MobileApp ou changement de liste sans preuve mesurée; contrat API, règles métier, navigation et UI inchangés.
+- **Mesures :** export JS Android 3 137 636 octets et iOS 3 125 132 (1 021 modules chacun), contre respectivement 3 133 541 et 3 121 028 au dernier export Phase 12. Différence liée au code d’annulation/tests URL; aucune amélioration de taille revendiquée. Temps de démarrage, mémoire, FPS et réseau réel non mesurés (`adb` absent).
+- **Alertes :** `npm audit --omit=dev` rapporte 1 critique, 3 élevées et 22 modérées; pas de correctif automatique car certaines suggestions rétrogradent Expo vers SDK 52 ou imposent une mise à jour majeure. `android/app/build.gradle` a un `release` local signé avec la clé debug. Expo Doctor 16/18 conserve deux anomalies de configuration hors périmètre.
+- **P0 restants :** essais d’autorisation et d’isolation tenant/élève sur backend de test; confirmer la signature réelle de l’AAB EAS/Play. Protocole dans `docs/SECURITY_AUDIT.md`.
+- **Vérifications code :** TypeScript; API client 11 assertions; tests School, Messages, Auth; exports Android/iOS. Tests globaux et diff docs à terminer.
+- **Fichiers code :** `src/services/http/apiClient.ts`, `src/features/school/services/schoolApi.ts`, `src/app/MobileApp.tsx`, `src/shared/utils/errors.ts`, `src/i18n/translations/en.ts`, `src/services/http/verify-api-client.cjs`, `src/features/school/verify-messages.cjs`, `package.json`.
+- **Prochaine étape :** terminer les vérifications de non-régression, synchroniser les rapports d’audit, puis soumettre Phase 13 à validation avant Phase 14.

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CampusIcon } from '@/components/CampusIcon';
 import type { ApiStudent } from '@/api';
@@ -7,6 +7,7 @@ import { Text, t, useLanguage } from '@/i18n';
 import { getMenuAccountPalette } from '@/theme';
 import { SkeletonBlock } from '@/components/Shared';
 import { AppAvatar } from '@/shared/components';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 export function SchoolProfileCard({ student, students, total, yearName, darkMode, loading, error = false, onSelect, onViewAll, variant = 'family', schoolName = '', avatarUrl }: {
   student: ApiStudent | null;
@@ -26,14 +27,7 @@ export function SchoolProfileCard({ student, students, total, yearName, darkMode
   const studentVariant = variant === 'student';
   const palette = getMenuAccountPalette(darkMode);
   const selectionMotion = useRef(new Animated.Value(1)).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (reduceMotion) {

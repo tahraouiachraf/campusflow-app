@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
 import { C, radii } from '../theme';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 import { BOTTOM_NAVIGATION_ITEMS } from '@/navigation/routes';
 import type { BottomTab } from '@/navigation/routes';
 export type { BottomTab } from '@/navigation/routes';
@@ -23,14 +24,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
   const iconColor = darkMode ? C.navDarkIcon : C.navInactive;
   const visibleItems = showStudentsTab ? BOTTOM_NAVIGATION_ITEMS : BOTTOM_NAVIGATION_ITEMS.filter(item => item.key !== 'students');
   const indicatorProgress = useRef(new Animated.Value(1)).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     indicatorProgress.stopAnimation();

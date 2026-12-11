@@ -1,22 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated } from 'react-native';
 import { CampusIcon } from '@/components/CampusIcon';
 import { Text, t, useLanguage } from '@/i18n';
+import { animations } from '@/theme';
 import type { MessagesStyles } from './messages.styles';
 
-export function MessageSummaryCard({ unreadCount, styles, accent }: { unreadCount: number; styles: MessagesStyles; accent: string }) {
+export function MessageSummaryCard({ unreadCount, styles, accent, reduceMotion = true }: { unreadCount: number; styles: MessagesStyles; accent: string; reduceMotion?: boolean }) {
   const language = useLanguage();
-  const opacity = useRef(new Animated.Value(0)).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const opacity = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
   useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; sub.remove(); };
-  }, []);
-  useEffect(() => {
-    if (reduceMotion) { opacity.setValue(1); return; }
-    Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+    if (reduceMotion) { opacity.stopAnimation(); opacity.setValue(1); return; }
+    opacity.setValue(0);
+    const animation = Animated.timing(opacity, { toValue: 1, duration: animations.fade, useNativeDriver: true, isInteraction: false });
+    animation.start();
+    return () => animation.stop();
   }, [opacity, reduceMotion]);
   return <Animated.View style={[styles.summary, { opacity, transform: [{ scale: opacity.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }] }]}>
     <Animated.View style={styles.summaryIcon}><CampusIcon name="mail" size={22} color={accent} /></Animated.View>

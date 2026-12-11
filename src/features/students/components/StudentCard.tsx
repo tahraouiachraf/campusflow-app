@@ -1,22 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, Pressable, View } from 'react-native';
 import { CampusIcon } from '@/components/CampusIcon';
 import { Text, t, useLanguage } from '@/i18n';
 import type { ApiStudent } from '@/api';
 import type { StudentsStyles } from './students.styles';
 import { getStudentsPalette } from '@/theme';
 import { AppAvatar } from '@/shared/components';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 export function StudentCard({ student, styles, darkMode, onPress }: { student: ApiStudent; styles: StudentsStyles; darkMode: boolean; onPress: () => void }) {
   const language = useLanguage();
   const scale = useRef(new Animated.Value(1)).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; sub.remove(); };
-  }, []);
+  const reduceMotion = useReducedMotion();
   const animate = (value: number, duration: number) => Animated.timing(scale, { toValue: value, duration, useNativeDriver: true }).start();
   const className = student.classroom || t(language, 'Classe non définie');
   const palette = getStudentsPalette(darkMode);

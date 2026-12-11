@@ -1,23 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CampusIcon } from '@/components/CampusIcon';
 import { SkeletonBlock } from '@/components/Shared';
 import { Text, t, useLanguage } from '@/i18n';
 import { getMenuAccountPalette } from '@/theme';
 import type { StudentsStyles } from './students.styles';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 export function StudentsSummaryCard({ count, loading, darkMode, styles }: { count: number; loading: boolean; darkMode: boolean; styles: StudentsStyles }) {
   const language = useLanguage();
   const colors = getMenuAccountPalette(darkMode);
   const entrance = useRef(new Animated.Value(0)).current;
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setReduceMotion(value); }).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; sub.remove(); };
-  }, []);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     entrance.stopAnimation();
     if (reduceMotion) { entrance.setValue(1); return; }

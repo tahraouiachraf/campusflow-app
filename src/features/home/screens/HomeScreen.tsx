@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import {
-    AccessibilityInfo,
     Animated,
     Easing,
     Pressable,
@@ -24,12 +23,14 @@ import type { FeatureColorKey } from '@/theme';
 
 import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { AppErrorState } from '@/components/FeedbackStates';
 import { SchoolProfileCard } from '@/components/SchoolProfileCard';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { HomeDashboardSections } from '@/features/home/components/HomeDashboardSections';
 import { formatSchoolTime, getFirstName, getTimetablePreview } from '@/features/home/homeDashboard';
 import { AppButton } from '@/shared/components';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 import type { AttendanceItem, MessageItem, StudentFinance, TimetableItem, SchoolPage } from '@/types';
 import type { ApiStudent } from '@/api';
@@ -104,38 +105,6 @@ type Props = {
     messagesLoading: boolean;
     messagesError?: string;
 };
-
-/* =========================================================
-   ACCESSIBILITY
-========================================================= */
-
-function useReduceMotion() {
-    const [reduced, setReduced] = useState(true);
-
-    useEffect(() => {
-        let mounted = true;
-
-        AccessibilityInfo.isReduceMotionEnabled()
-            .then(value => {
-                if (mounted) {
-                    setReduced(value);
-                }
-            })
-            .catch(() => {});
-
-        const subscription = AccessibilityInfo.addEventListener(
-            'reduceMotionChanged',
-            setReduced,
-        );
-
-        return () => {
-            mounted = false;
-            subscription.remove();
-        };
-    }, []);
-
-    return reduced;
-}
 
 /* =========================================================
    ANIMATED SHORTCUT
@@ -303,7 +272,7 @@ export function HomeScreen({
     const { width } = useWindowDimensions();
     const accountProfile = profileType ?? (isStudentAccount ? 'student' : 'parent');
 
-    const reducedMotion = useReduceMotion();
+    const reducedMotion = useReducedMotion();
 
     /* =====================================================
        QUICK ACCESS
@@ -586,20 +555,14 @@ export function HomeScreen({
                             </TouchableOpacity>
                         ))}
                     </SkeletonFadeIn>
-                    {hasError ? <View style={{ alignItems: 'center', gap: 8, marginTop: 8 }}>
-                        <Text style={styles.homeEmptyText}>{t(language, 'Actualisation de l’emploi du temps impossible. Les données précédentes sont conservées.')}</Text>
-                        {retryTimetable ? <AppButton label={t(language, 'Réessayer')} onPress={retryTimetable} variant="outline" size="small" darkMode={darkMode} /> : null}
-                    </View> : null}
+                    {hasError ? <AppErrorState compact title="Actualisation de l’emploi du temps impossible. Les données précédentes sont conservées." description="Une erreur est survenue." onRetry={retryTimetable} darkMode={darkMode} style={{ marginTop: 8 }} /> : null}
                 </>
             ) : loading && !hasError ? (
                 <View style={styles.homeClassList}>
                     <SkeletonRows count={2} variant="course" />
                 </View>
             ) : hasError ? (
-                <View style={[styles.homeEmptyClasses, { alignItems: 'center', gap: 8 }]}>
-                    <Text style={styles.homeEmptyText}>{t(language, 'Emploi du temps indisponible.')}</Text>
-                    {retryTimetable ? <AppButton label={t(language, 'Réessayer')} onPress={retryTimetable} variant="outline" size="small" darkMode={darkMode} /> : null}
-                </View>
+                <AppErrorState compact title="Emploi du temps indisponible." description="Vérifiez votre connexion et réessayez." onRetry={retryTimetable} darkMode={darkMode} style={styles.homeEmptyClasses} />
             ) : (
                 <View style={styles.homeEmptyClasses}>
                     <View style={styles.homeEmptyIcon}>

@@ -9,6 +9,7 @@ import { getSchoolPalette } from '@/theme';
 import { weekdayName } from '@/utils';
 import { money } from '@/api';
 import { EmptyState } from '@/components/EmptyState';
+import { AppErrorState } from '@/components/FeedbackStates';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { SchoolProfileCard } from '@/components/SchoolProfileCard';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
@@ -100,8 +101,7 @@ function SectionTitle({ title, subtitle, s }: { title: string; subtitle: string;
   return <View style={s.sectionHeading}><View><Text style={s.sectionTitle}>{title}</Text><Text style={s.sectionSubtitle}>{subtitle}</Text></View></View>;
 }
 function RetryCard({ message, onRetry, s, darkMode }: { message: string; onRetry: () => void; s: ReturnType<typeof createSchoolStyles>; darkMode: boolean }) {
-  const language = useLanguage();
-  return <View style={s.error}><AppText variant="body" tone="danger" darkMode={darkMode} style={s.errorText}>{message}</AppText><AppButton label={t(language, 'Réessayer')} onPress={onRetry} variant="outline" size="small" darkMode={darkMode} style={{ minHeight: 48, alignSelf: 'flex-start' }} /></View>;
+  return <AppErrorState title="Une erreur est survenue." description={message} onRetry={onRetry} darkMode={darkMode} compact />;
 }
 function SchoolHighlights({ student, timetable, attendance, loading, hasError, setPage, darkMode, s }: { student: ApiStudent; timetable: TimetableItem[]; attendance: AttendanceItem[]; loading: boolean; hasError: boolean; setPage: (page: SchoolPage) => void; darkMode: boolean; s: ReturnType<typeof createSchoolStyles> }) {
   const language = useLanguage();

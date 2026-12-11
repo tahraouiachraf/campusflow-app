@@ -11,13 +11,16 @@
     "ios": "expo start --go --ios",
     "ios:dev": "expo run:ios",
     "typecheck": "tsc --noEmit",
+    "test:api-client": "node src/services/http/verify-api-client.cjs",
+    "test:server-url": "node src/features/auth/verify-server-url.cjs",
     "test:navigation": "node src/navigation/verify-navigation.cjs",
     "test:auth": "node src/features/auth/verify-auth.cjs",
     "test:home": "node src/features/home/verify-home.cjs",
     "test:school": "node src/features/school/verify-school.cjs",
     "test:finance": "node src/features/finance/verify-finance.cjs",
     "test:messages": "node src/features/school/verify-messages.cjs",
-    "test:profile": "node src/features/profile/verify-profile.cjs"
+    "test:profile": "node src/features/profile/verify-profile.cjs",
+    "test:feedback": "node src/shared/utils/verify-feedback.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

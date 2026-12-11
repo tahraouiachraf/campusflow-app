@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, PanResponder, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Animated, PanResponder, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '@/i18n';
 import { getOnboardingPalette } from '@/theme';
@@ -10,6 +10,7 @@ import { OnboardingHeader } from '../components/OnboardingHeader';
 import { OnboardingIllustration } from '../components/OnboardingIllustration';
 import { OnboardingPagination } from '../components/OnboardingPagination';
 import { createOnboardingStyles } from '../styles/onboarding.styles';
+import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 export function OnboardingScreen({ onDone, darkMode }: { onDone: () => void; darkMode: boolean }) {
   const language = useLanguage();
@@ -19,7 +20,7 @@ export function OnboardingScreen({ onDone, darkMode }: { onDone: () => void; dar
   const palette = useMemo(() => getOnboardingPalette(darkMode), [darkMode]);
   const styles = useMemo(() => createOnboardingStyles(palette), [palette]);
   const [active, setActive] = useState(0);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [scrollHeight, setScrollHeight] = useState(0);
   const activeRef = useRef(active);
   const directionRef = useRef(1);
@@ -28,13 +29,6 @@ export function OnboardingScreen({ onDone, darkMode }: { onDone: () => void; dar
   const translateX = useRef(new Animated.Value(0)).current;
   const step = onboardingSteps[active];
   const heroHeight = Math.max(180, Math.min(340, (scrollHeight || height * 0.55) * 0.43));
-
-  useEffect(() => {
-    let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(enabled => { if (mounted) setReduceMotion(enabled); }).catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => { mounted = false; subscription.remove(); };
-  }, []);
 
   const goToStep = useCallback((next: number) => {
     const clamped = Math.max(0, Math.min(onboardingSteps.length - 1, next));
