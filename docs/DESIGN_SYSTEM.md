@@ -32,6 +32,12 @@ Les valeurs spécifiques d’un contrôle ne doivent pas être remplacées méca
 - Navigation basse blanche/bleu nuit, angles supérieurs arrondis, icône et libellé actifs dans une capsule pastel, badge Messages conservé.
 - Ombres faibles, espacements réguliers, interaction de pression courte, sans animations décoratives permanentes.
 
+## Extension Phase 04 — états de profil scolaire (10 décembre 2026)
+
+`src/components/SchoolProfileState.tsx` réutilise `EmptyState` et `AppButton` pour conserver les mêmes surfaces, icônes, espacements et actions sur tous les parcours de profil. Ses variantes sont sémantiques : parent sans dossier, parent devant choisir un profil, élève sans dossier, dossier élève ambigu, rôle mobile non pris en charge, année absente et erreur réseau.
+
+Le composant ne fabrique pas d’URL d’aide : il n’affiche le bouton d’assistance que si l’URL HTTPS officielle est présente et valide dans la configuration Expo. Les contenus français restent source de vérité et les clés correspondantes sont traduites dans `en.ts`. Il n’ajoute pas de palette distincte; les couleurs proviennent des composants et tokens partagés existants.
+
 ## Primitives déjà présentes
 
 | Primitive | État code | Action design |
@@ -71,3 +77,188 @@ La validation Light, Dark, Android et iOS reste indépendante pour chaque ligne 
 - Référence Menu : tokens relevés et documentés.
 - Carte utilisateur : composant partagé, validé visuellement Menu/Profil sur Android Light et Dark.
 - Reste : migration progressive des composants et écrans listés dans docs/TASKS.md, validation iOS, responsive et tests.
+
+## Mise à jour — centralisation progressive (10 décembre 2026)
+
+### Source de vérité
+
+`src/theme/tokens.ts` expose maintenant les palettes sémantiques `colors.light` et `colors.dark`, `getThemeColors(darkMode)`, les espacements, rayons, gradients, ombres, durées d’animation, dimensions et règles responsives. Les anciens alias (`C`, `brandGradient`, etc.) restent disponibles pour éviter de casser les écrans non migrés. Le projet a déjà un mécanisme global de thème dans `theme.ts`; aucun deuxième ThemeProvider n’a été créé.
+
+### Primitives partagées disponibles
+
+`src/shared/components/AppPrimitives.tsx` fournit les primitives UI transversales; `src/shared/components/index.ts` est leur entrée publique. `Shared.tsx` conserve son API historique, `FinanceComponents.tsx` garde les assemblages métier finance, et les écrans/domaines conservent leurs compositions spécifiques. Les migrations sont progressives : chaque écran conserve ses règles et son identité et doit être revu visuellement avant validation.
+
+### Footer commun
+
+`src/components/AppFooter.tsx` possède les variantes `authentication` et `application`. La première affiche la politique de confidentialité (cliquable uniquement si une URL HTTPS valide est configurée) et un copyright à l’année courante. La seconde affiche le nom centralisé et la version installée, avec fallback `Constants.expoConfig?.version`. AuthenticationScreen et ProfileScreen utilisent ce composant.
+
+### Compte dans Profil
+
+Le Profil affiche désormais une section Account/Compte composée des primitives partagées, avec le lien de confidentialité et la déconnexion destructive. La déconnexion demande une confirmation avant d’appeler le callback de session existant. La logique de session et les API restent inchangées.
+
+### Contrôles et limites constatées
+
+- `npx tsc --noEmit` : réussi après ces changements.
+- `npx expo install --check` : réussi, dépendances compatibles.
+- `npx expo-doctor` : 16/18 contrôles réussis. Échecs restants : `android.usesCleartextTraffic` est un champ non reconnu dans `app.json`; la présence simultanée de répertoires natifs et de propriétés Prebuild signifie que certaines valeurs d’`app.json` ne sont pas synchronisées automatiquement. Ces points de configuration n’ont pas été modifiés dans cette tâche de design.
+- Pas de script lint/test unitaire/E2E dans `package.json`.
+- Aucun parcours visuel complet Light/Dark, FR/EN et iOS n’a été prétendu. Il reste à effectuer sur les appareils/émulateurs concernés.
+
+## Phase 02 — fondations centralisées et migration ciblée (10 décembre 2026)
+
+### Source de vérité et API
+
+`src/theme/tokens.ts` est la source de vérité pour les couleurs sémantiques Light/Dark, les accents fonctionnels, les dimensions, les tailles d’icône/avatar, les contrôles, les espacements, les rayons, les gradients, les ombres, la typographie et les durées. `src/theme.ts` reste la façade de compatibilité : ses palettes de domaine et ses styles historiques sont conservés pour ne pas provoquer une migration générale à risque. Les consommateurs peuvent importer depuis `@/theme`.
+
+```ts
+import { getFeatureColors, getThemeColors, spacing } from '@/theme';
+
+const surface = getThemeColors(darkMode);
+const icon = getFeatureColors('finance', darkMode);
+const sectionGap = spacing.section; // 24 dp; 16 dp sur écran compact
+```
+
+Les palettes `featureColors` couvrent l’accueil, le planning, les notes, les présences, les élèves, les finances, le transport, les messages, la vie scolaire et le profil. Chaque fonction fournit un premier plan et un fond adapté au thème. Les écrans migrés n’effectuent plus de conversion de pastels à partir d’une couleur Light arbitraire.
+
+### Règles géométriques
+
+| Règle | Token | Valeur |
+|---|---|---:|
+| Gouttière téléphone | `spacing.page` / `responsiveMetrics().pageGutter` | 16 dp; 24 dp sur tablette |
+| Espace entre cartes | `spacing.cardGap` | 12 dp |
+| Espace entre sections | `spacing.section` | 24 dp; `spacing.sectionCompact` = 16 dp |
+| Rayon carte / contrôle | `radii.card` / `radii.control` | 20 / 14 dp |
+| Cible tactile | `dimensions.standardTouchTarget` | 44 dp minimum |
+| Tailles icône | `iconSizes.xs…xxl` | 14, 16, 18, 20, 24, 28 dp |
+| Tailles avatar | `avatarSizes.sm…xxl` | 32, 40, 48, 56, 64 dp |
+| Champs et boutons | `controlHeights` | 40–56 dp selon le rôle |
+
+Les largeurs restent calculées par les composants responsives; les tokens de hauteur ne justifient pas une hauteur fixe de page. Les marges compactes gardent 16 dp sur le bord de page. La taille du texte système et `fontScale` ne doivent pas être neutralisés.
+
+### Typographie, surfaces et motion
+
+`typography.variants` donne les styles de titre de page, titre de section, titre de carte, texte courant, texte fort et légende; les anciennes propriétés `size`, `lineHeight`, `weight` et la famille native restent disponibles. `borderWidths`, `shadows`, `gradients` et `animations` centralisent les valeurs communes sans imposer une nouvelle animation aux écrans qui n’en ont pas. Les écrans qui honorent Reduce Motion continuent de contrôler leur exécution localement.
+
+### Migration réalisée pendant cette phase
+
+- Les accès rapides de `HomeScreen` et la navigation de `MenuScreen` utilisent les mêmes accents fonctionnels Light/Dark.
+- `getSchoolPalette` fournit les couleurs de calendrier et de statuts; les statistiques de présence ne redéfinissent plus leurs teintes dans le screen.
+- Les composants Élèves (recherche, cartes, états vides et résumé) lisent leurs couleurs depuis `getStudentsPalette`.
+- `SchoolProfileCard` conserve son rendu en dégradé mais obtient ses couleurs typographiques, son avatar et ses chips depuis `getMenuAccountPalette`.
+- `ProfileScreen` consomme la palette sémantique pour les champs et les retours de validation.
+- La bannière de `StudentFinanceScreen` lit ses accents translucides depuis `getFinancePalette`.
+- Les alias historiques (`C`, styles globaux et transformations Light/Dark) ne sont pas supprimés.
+
+### Contraste vérifié
+
+Rapports WCAG calculés avec la formule sRGB pour les combinaisons texte/surface : Light texte principal/fond **15,33:1**, Light texte secondaire/fond **4,55:1**, Dark texte principal/fond **17,61:1**, Dark texte secondaire/fond **10,50:1**; sur les surfaces de carte, texte principal Light **16,03:1** et Dark **15,79:1**. Tous atteignent 4,5:1 pour le texte courant. Les accents d’icône ont également été vérifiés à 3:1 sur leur pastel : Présence et Finances Light ont été légèrement assombris à **3,97:1** et **3,61:1**; les autres accents fonctionnels mesurés atteignent au moins 3:1 en Light et Dark. Ces rapports ne remplacent pas l’inspection des gradients, des images ou de captures sur appareil.
+
+### Mesure reproductible des couleurs littérales
+
+Commande identique avant/après, depuis la racine du dépôt :
+
+```powershell
+rg -n '#[0-9A-Fa-f]{3,8}\b|rgba\(' src/components src/features -g '*.ts' -g '*.tsx'
+```
+
+| Mesure | Avant | Après |
+|---|---:|---:|
+| Lignes contenant un littéral de couleur | 138 | 30 |
+| Occurrences trouvées | 208 | 44 |
+
+La méthode inspecte les composants et screens TS/TSX, pas les palettes de `src/theme.ts`, les tokens, les assets ou le natif. L’estimation d’environ 259 lignes consignée dans le premier audit était approximative et ne correspondait pas à cette commande reproductible. Les lignes restantes incluent des blancs sur surfaces de marque, alphas décoratifs, illustrations et styles de screens non migrés; ces modules seront migrés avec contrôle visuel à leur phase UI plutôt que par remplacement aveugle.
+
+### Revue UI avant livraison
+
+- Consommer `getThemeColors` ou une palette de domaine; ne pas réutiliser tel quel un pastel Light en Dark.
+- Garder la gouttière téléphone à 16 dp, les gaps entre cartes à 12 dp et un rythme de section adapté; documenter une exception liée à une grille ou à la zone système.
+- Contrôler la hiérarchie typographique, le contenu long FR/EN, `fontScale`, les petits téléphones et les tablettes.
+- Vérifier surface, bordure et états chargement/vide/erreur/focus/disabled.
+- Vérifier contraste, libellés accessibles, cibles tactiles et Reduce Motion si une animation existe.
+- Ne pas modifier API, permissions, règles métier, routes ou rôles sous couvert d’une correction visuelle.
+
+### Vérifications et limites de la Phase 02
+
+- `npx tsc --noEmit` : réussi après le dernier changement.
+- `npx expo install --check` : dépendances conformes à la carte locale; réseau désactivé, validation distante non fiable.
+- `npx expo-doctor` : 15/18. Alertes : `android.usesCleartextTraffic` n’est pas admis dans `app.json`, propriétés Prebuild et dossiers natifs coexistent, et le contrôle React Native Directory a reçu une réponse serveur inattendue. Aucun fichier de configuration native n’a été modifié.
+- `git diff --check` : réussi; avertissements Git de conversion LF/CRLF seulement.
+- Aucun lint/test unitaire/E2E n’est déclaré. Aucun appareil/émulateur n’a été vérifié pendant cette passe; les rapports de contraste sont calculés, pas visuellement inspectés.
+
+## Phase 03 — composants UI réutilisables (10 décembre 2026)
+
+### Inventaire et règle d’architecture
+
+Avant cette phase, `AppPrimitives.tsx` exportait 10 composants transversaux; après, il en exporte 15. La Phase 03 ajoute cinq primitives utiles à des structures répétées : `AppPasswordInput`, `AppSearchInput`, `AppTabs`, `AppChip` et `AppSection`. `AppSectionTitle` existant est conservé. Aucune dépendance n’a été ajoutée.
+
+Avant d’introduire une primitive, vérifier l’entrée publique `@/shared/components`, puis `src/components/Shared.tsx` et les composants locaux de domaine. Garder les panneaux/indicateurs finance dans `FinanceComponents.tsx`, les états vides/skeletons dans leurs modules, et les compositions métier dans leur feature.
+
+### Catalogue des composants UI
+
+| Composant | Responsabilité / emplacement | Propriétés et variantes principales | Dimensions / états | Tokens et accessibilité | Consommateurs / exemple |
+|---|---|---|---|---|---|
+| `AppText` | Typographie commune; `AppPrimitives.tsx` | Props natives `Text`, `variant`, `tone` ou `color`, `darkMode`, `style`; variantes `display`, `pageTitle`, `sectionTitle`, `cardTitle`, `body`, `bodyMedium`, `label`, `caption`, `footer`, `badge` et aliases `typography.size` | `allowFontScaling` actif par défaut; style caller autorisé | `typography.variants`, `typography.size`, famille; tons primary/secondary/muted/success/warning/danger/info/inverse; propriétés natives préservées | Interne aux primitives et lignes finance. `<AppText variant="body" tone="secondary">…</AppText>` |
+| `AppButton` | Action standard | `label` ou alias `title`, `onPress`, `variant`, `size`, `loading`, `disabled`, `fullWidth`, icônes gauche/droite, `gradientColors`, label/style | primary/secondary/outline/ghost/danger; small/medium/large; l’état busy désactive l’action et garde la largeur | `controlHeights`, `radii`, `spacing`, `gradients`, palette; rôle/state/accessibility label et hint | Profil — modifier le mot de passe. `<AppButton label="Enregistrer" onPress={save} loading={busy} />` |
+| `AppInput` | Champ contrôlé | `label`, `placeholder`, `value`, `onChangeText`, icône/accessoires, `error`, `helperText`, `required`, disabled/readOnly/focus, props natives TextInput | Hauteur minimale 52 dp; états focus/erreur/inactif; styles de groupe/champ/label | `controlHeights.input`, `radii.control`, surface/border/focus/danger; label accessible, messages explicites; autofill et props sécurité transmis | Base de `AppPasswordInput`; disponible aux autres formulaires |
+| `AppPasswordInput` | Champ protégé avec bascule visibilité | Props utiles d’AppInput, `visibleLabel`, `hiddenLabel` traduits | Même hauteur que AppInput; bascule sans démonter le TextInput | Réutilise `AppIconButton`; conserve `autoComplete`, `textContentType`, focus et `secureTextEntry` | Profil — mot de passe actuel, nouveau et confirmation |
+| `AppCard` | Surface commune | `variant`, `padding`, thème, `onPress`, `disabled`, option couleurs de gradient | default/outlined/elevated/gradient/interactive; padding none/compact/standard/comfortable; aucune hauteur forcée | Couleurs, rayon, espacements, ombres et gradients centralisés | Profil et panneaux finance; cartes Home/scolaires restent spécialisées |
+| `AppListItem` | Ligne d’information/navigation | Icône/avatar, titre/sous-titre, badge, valeur/trailing, chevron, action, destructif, disabled/selected | Hauteur minimale 56 dp, surcharge possible; chevron seulement si action ou demande explicite | Palette sémantique; zone tactile et rôles/états accessibles; sans callback la ligne est informative | Menu et section Compte du Profil |
+| `AppIconButton` | Action représentée uniquement par une icône | Icône, label, action, variante, taille, disabled | 36/44/52 dp; default/primary/ghost/danger | Tailles d’icône/contrôle, palette, label accessible obligatoire | Bascule œil de `AppPasswordInput` |
+| `AppAvatar` | Image et fallback | `uri` ou `source`, taille, icône, nom, fallback icon/initials, couleurs | Image en erreur retourne au fallback; icône par défaut; initials uniquement sur demande | Couleurs du thème; taille circulaire; rôle image et label accessible | `UserProfileCard` et `StudentCard`; cartes scolaires gardent leur composition |
+| `AppBadge` | Compteur ou statut texte | Ton success/warning/danger/info/neutral; subtle/solid; compact; label accessible | Variante compacte 22 dp; libellé visible transmis par l’appelant | Fonds sémantiques; rôle texte accessible, le statut ne repose pas uniquement sur la couleur | Compteur de messages non lus dans Menu |
+| `AppDivider` | Séparateur | Horizontal/vertical, style optionnel | Épaisseur hairline native | Couleur `divider`; non accessible | Composants de groupe et Profile |
+| `AppSectionTitle` / `AppSection` | Titre simple ou en-tête avec description/icône/action et contenu | Titre, description optionnelle, icône/action; enfants | Pas de hauteur forcée; rythme via spacing | Typographie et couleurs sémantiques | AppSectionTitle est utilisé dans Profil et panneaux finance. Les entêtes avec compteur ou action particulière restent locaux. |
+| `AppSearchInput` | Champ recherche avec effacement | Valeur/callback, placeholder, labels accessibles, couleurs/styles, props TextInput | Hauteur 52 dp; focus visible; action effacer uniquement si texte présent | Surface/bordure/accent du thème; labels d’accessibilité | `StudentSearchBar` conserve textes et filtre métier |
+| `AppTabs` | Contrôle à sélection unique | Items key/label, valeur, callback, disabled, `reduceMotion`, styles | Mesure la largeur et déplace un indicateur animé | Palette surface/border/primary, durée centralisée; `tablist`/`tab`, selected/disabled | `MessageFilters` traduit les labels et garde sa valeur métier |
+| `AppChip` | Étiquette ou choix compact | Label, icône, selected, action facultative, disabled | Taille minimale 40 dp; statique sans callback | Palette du thème et état accessible | Disponible aux filtres/choix; chips dégradés restent spécialisés |
+
+`src/shared/components/index.ts` est la porte d’entrée des primitives et de leurs types publics. Les exports historiques de `FinanceComponents.tsx` et `Shared.tsx` restent maintenus pour compatibilité.
+
+### Migrations et responsabilités
+
+| Screen / module | Migration | Comportement métier préservé |
+|---|---|---|
+| Profil | champs password → `AppPasswordInput`; bouton password → `AppButton`; listes et surface déjà partagées | validations, messages, callback, autofill, changement de mot de passe et gradients actif/disabled inchangés |
+| Menu | lignes → `AppListItem`; badge → `AppBadge`; avatar → `AppAvatar` via `UserProfileCard` | destinations, état actif accessible sans nouvelle apparence, badge non lus dynamique et translations inchangés |
+| Élèves | recherche → `AppSearchInput`; avatar de carte → `AppAvatar` | filtre et callbacks identiques; carte et animation métier conservées |
+| Messages | `MessageFilters` adapte `AppTabs` | choix Tous/Non lus, traductions, dimensions, état disabled et animation conservés; Reduce Motion respecté |
+| Finances/Rapports | `Panel`, `Metric`, `ActivityRow` dans `FinanceComponents` | assemblages métier maintenus; tons/icônes suivent le thème actif |
+
+`AppFooter` est déjà partagé entre Authentification et Profil; aucun second footer n’a été créé. `CampusIcon`, `EmptyState`, les Skeletons et `SchoolProfileCard` ont été réutilisés sans duplication. Les champs Login restent une composition spécialisée à cause de son focus/animation de maquette; une migration y serait contrôlée visuellement séparément.
+
+### Rapport de réalisation
+
+- Primitives `AppPrimitives.tsx` : **10 → 15** (+5 : AppPasswordInput, AppSearchInput, AppTabs, AppChip, AppSection).
+- Screens migrés directement ou via composants partagés : **6** (Profil, Menu, Élèves, Messages, Finances, Rapports).
+- Structures locales remplacées par primitives : champ password Profil, recherche Élèves, filtre Messages; aucune règle métier n’a bougé.
+- Nouveaux fichiers : `src/shared/components/index.ts`. Composants créés : 5. Fichiers supprimés : 0. Dépendances ajoutées : 0.
+- Mesure des couleurs littérales après migration, même commande et même périmètre que Phase 02 : **30 lignes / 44 occurrences**; soit aucun nouvel ajout mesuré. Voir mesure au-dessus pour la référence 138/208.
+- Pas de changement API, permissions, routes, rôles, feature flags, finances, natif ou signature Android.
+
+### Vérifications et limites Phase 03
+
+- `npx tsc --noEmit` : réussi.
+- `git diff --check` : réussi; avertissements de conversion LF/CRLF seulement.
+- `npx expo install --check` : dépendances à jour, aucune installation.
+- `npx expo-doctor` : **16/18**; deux problèmes préexistants documentés : `android.usesCleartextTraffic` non valide dans `app.json` et coexistence dossiers natifs/propriétés Prebuild à synchroniser. Aucun changement de configuration native.
+- `npx expo export --platform android` : réussi, 1009 modules; `npx expo export --platform ios` : réussi, 1009 modules. Sorties isolées dans `.expo/phase03-export-*`; le `dist/` préexistant n’a pas été touché.
+- Pas de rendu visuel sur appareil/émulateur; vérification Light/Dark et FR/EN réelle reste ouverte. Aucun test UI unitaire/E2E n’est disponible dans les scripts actuels.
+
+## Navigation et en-têtes — Phase 05 (10 décembre 2026)
+
+- BOTTOM_NAVIGATION_ITEMS et MENU_NAVIGATION_ITEMS sont les sources des destinations affichées.
+- L’onglet actif découle de la route réelle. Finance reste neutre; les pages emploi du temps, présence, notes et transport sélectionnent Vie scolaire.
+- PageHeader réutilise les couleurs et la typographie sémantiques, avec un bouton Retour de 42 dp et une icône d’action optionnelle.
+- Accueil et la racine Vie scolaire gardent leurs titres internes; les autres destinations utilisent l’en-tête partagé.
+
+## Login et session — adoption des primitives (Phase 06)
+
+Le Login utilise `AppInput` pour identifiant/mot de passe, `AppIconButton` pour afficher/masquer et `AppButton` pour se connecter, avec `AppFooter` pour confidentialité et copyright. La carte et l’arrière-plan restent spécialisés afin de préserver la maquette validée. Les libellés/erreurs passent par les traductions centralisées; disabled/busy sont exposés à l’accessibilité, les composants natifs conservent l’agrandissement de police et les animations de pression du Login respectent Reduce Motion.
+
+Le champ identifiant accepte e-mail, nom d’utilisateur ou identifiant scolaire, sans validation email arbitraire. Le mot de passe n’est ni transformé ni persisté. Les erreurs de champ sont annoncées par AppInput. Le thème, le clavier, l’autofill et le contraste restent à valider visuellement sur appareils; un export Metro seul ne vaut pas validation visuelle.
+
+## Phase 07 — Tableau de bord accueil
+
+Le tableau de bord réutilise les sections, cartes, badges, listes et skeletons partagés. La grille d’accès rapide passe à une colonne sur les très petits écrans, deux sur téléphone et trois sur tablette. Les blocs financiers et d’assiduité dépendent du profil élève sélectionné; les messages restent visibles indépendamment. L’aperçu hebdomadaire affiche les jours récurrents et les heures localisées, sans les présenter comme des cours du jour.
+
+Les chargements de l’emploi du temps, des messages, de l’assiduité et des finances sont indépendants. En actualisation, les données existantes restent visibles; une erreur est affichée dans sa carte avec une action Réessayer ciblée. Une erreur sans données montre son état propre au lieu d’un montant nul ou d’une liste vide ambiguë. Les indicateurs d’assiduité distinguent les absences justifiées et non justifiées avec les tons sémantiques partagés.

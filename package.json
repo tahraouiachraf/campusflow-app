@@ -10,12 +10,17 @@
     "start:dev-client": "expo start --dev-client",
     "ios": "expo start --go --ios",
     "ios:dev": "expo run:ios",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:navigation": "node src/navigation/verify-navigation.cjs",
+    "test:auth": "node src/features/auth/verify-auth.cjs",
+    "test:home": "node src/features/home/verify-home.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~54.0.35",
+    "expo-application": "~7.0.8",
+    "expo-constants": "~18.0.14",
     "expo-dev-client": "~6.0.21",
     "expo-font": "~14.0.12",
     "expo-linear-gradient": "~15.0.8",

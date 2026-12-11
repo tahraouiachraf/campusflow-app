@@ -14,6 +14,7 @@ type Props = {
   yearName: string;
   unreadMessages: number;
   showActions: boolean;
+  showMessages?: boolean;
   darkMode?: boolean;
   userName?: string;
   avatarUrl?: string | null;
@@ -64,7 +65,7 @@ export function MenuOverlayHeader({ onClose, darkMode = false }: { onClose: () =
   </View>;
 }
 
-export function AppHeader({ schoolName, yearName, unreadMessages, showActions, darkMode = false, userName = '', avatarUrl, onProfile, onMenu, onMessages }: Props) {
+export function AppHeader({ schoolName, yearName, unreadMessages, showActions, showMessages = true, darkMode = false, userName = '', avatarUrl, onProfile, onMenu, onMessages }: Props) {
   const language = useLanguage();
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
@@ -97,10 +98,10 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, d
         <Text numberOfLines={1} style={[s.welcome, { color: palette.muted }]}>{t(language, 'Bienvenue')} 👋</Text>
       </View>
       {showActions ? <View style={[s.actions, { gap: responsive.compact ? 8 : 10 }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} onPress={onMessages} activeOpacity={0.82} style={[s.action, { backgroundColor: palette.actionBackground, borderColor: palette.actionBorder }]}>
+        {showMessages ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Messages')} onPress={onMessages} activeOpacity={0.82} style={[s.action, { backgroundColor: palette.actionBackground, borderColor: palette.actionBorder }]}>
           <CampusIcon name="bell" size={22} color={palette.icon} />
           {unreadMessages > 0 ? <Animated.View style={[s.badge, { transform: [{ scale: badgeScale }] }]}><Text style={s.badgeText}>{unreadMessages > 99 ? '99+' : unreadMessages}</Text></Animated.View> : null}
-        </TouchableOpacity>
+        </TouchableOpacity> : null}
         <MenuToggleButton open={false} onPress={onMenu} compact={responsive.compact} darkMode={darkMode} iconColor={palette.icon} />
       </View> : null}
     </View>

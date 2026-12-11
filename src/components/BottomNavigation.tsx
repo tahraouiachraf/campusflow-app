@@ -3,22 +3,14 @@ import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, TouchableOpa
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
-import type { CampusIconName } from './CampusIcon';
 import { C, radii } from '../theme';
 import { useResponsive } from '@/shared/hooks/useResponsive';
-
-export type BottomTab = 'home' | 'students' | 'school' | 'messages' | 'profile';
-
-const items: { key: BottomTab; label: string; icon: CampusIconName }[] = [
-  { key: 'home', label: 'Accueil', icon: 'home' },
-  { key: 'students', label: 'Enfants', icon: 'children' },
-  { key: 'school', label: 'Vie scolaire', icon: 'schoolLife' },
-  { key: 'messages', label: 'Messages', icon: 'message' },
-  { key: 'profile', label: 'Profil', icon: 'profile' },
-];
+import { BOTTOM_NAVIGATION_ITEMS } from '@/navigation/routes';
+import type { BottomTab } from '@/navigation/routes';
+export type { BottomTab } from '@/navigation/routes';
 
 export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, darkMode = false, showStudentsTab = true }: {
-  activeTab: BottomTab;
+  activeTab: BottomTab | null;
   onTabPress: (tab: BottomTab) => void;
   unreadMessages?: number;
   darkMode?: boolean;
@@ -28,7 +20,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const iconColor = darkMode ? C.navDarkIcon : C.navInactive;
-  const visibleItems = showStudentsTab ? items : items.filter(item => item.key !== 'students');
+  const visibleItems = showStudentsTab ? BOTTOM_NAVIGATION_ITEMS : BOTTOM_NAVIGATION_ITEMS.filter(item => item.key !== 'students');
   const indicatorProgress = useRef(new Animated.Value(1)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
@@ -62,7 +54,7 @@ export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, da
           key={item.key}
           accessibilityRole="tab"
           accessibilityLabel={t(language, item.label)}
-          accessibilityState={{ selected: active }}
+          accessibilityState={active ? { selected: true } : undefined}
             activeOpacity={0.82}
           hitSlop={4}
           onPress={() => onTabPress(item.key)}

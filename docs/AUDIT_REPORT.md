@@ -138,3 +138,125 @@ Le hub Vie scolaire garde son identification élève premium, ses accès emploi 
 Vérifications : `npm run typecheck`, `npx expo export --platform android` et `git diff --check` réussis après les derniers changements. Le contrôle visuel de ces modifications n’est pas validé : l’émulateur Android montrait encore l’ancien bundle, les services système d’entrée/activité étaient absents et le périphérique est maintenant hors ligne. Parcours Paiements, sélection élève, FR/EN, Light/Dark, iOS et tests fonctionnels restent requis; voir `NAV-SCH-01` dans `docs/TASKS.md`.
 
 Limitation de données : l’API d’emploi du temps fournit un jour de semaine récurrent et les heures, mais aucune date de semaine ou zone horaire d’établissement. Une navigation de calendrier daté entre semaines n’est pas implémentée afin de ne pas afficher des dates ou états fictifs.
+
+## Audit de centralisation UI — 10 décembre 2026
+
+**Résultat du lot exécuté :** les tokens sont centralisés et les primitives partagées existent. Login et Profil consomment le footer commun; la section Account du Profil réutilise AppCard/AppListItem/AppDivider et demande une confirmation avant la déconnexion. Les composants financiers composent désormais les primitives tout en reprenant leurs styles de panneau et titres antérieurs.
+
+**Tests réels :** `npx tsc --noEmit` réussi; `npx expo install --check` réussi; `npx expo-doctor` 16/18. Doctor signale un champ Android non conforme au schéma (`usesCleartextTraffic`) et des dossiers natifs non synchronisés automatiquement avec certaines propriétés Prebuild. Aucun fichier de configuration native n’a été modifié dans ce lot.
+
+**À poursuivre :** migration/adaptation de chaque écran et sous-page; vérification visuelle en Light/Dark, français/anglais, petites/grandes tailles, Android/iOS; tests d’interactions d’appareils. `package.json` ne définit pas de scripts lint, unitaires ou E2E.
+
+## Audit mobile UX — Phase 01 (10 décembre 2026)
+
+Le rapport détaillé de l’état initial, avec les anomalies UX-01 à UX-17 (priorité, fichiers concernés, impact et solution), se trouve dans [`UX_AUDIT.md`](UX_AUDIT.md). Cette section actualise les vérifications faites à la date indiquée; elle complète l’audit historique de préparation aux stores ci-dessus sans remplacer les preuves anciennes.
+
+### État initial de la Phase 01
+
+- Architecture actuelle : Expo SDK 54, React Native 0.81.5, TypeScript strict; 86 fichiers sous `src`; navigation et orchestration dans `src/app/MobileApp.tsx` (710 lignes à la date du contrôle).
+- Parent/élève : le code conditionne les accès et conserve une sélection globale durant la navigation; le profil scolaire propre d’un compte élève n’a pas de carte récapitulative dédiée. La capture antérieure peut provenir d’un build différent; aucune reproduction d’appareil n’a été faite ici.
+- Vérifications : `npx tsc --noEmit` réussi; `npx expo install --check` réussi; `npx expo-doctor` 16/18, avec propriété `android.usesCleartextTraffic` non reconnue et avertissement de synchronisation Prebuild/natif.
+- Lint/tests : aucun script déclaré; tests unitaires, E2E, API et accessibilité non exécutés.
+- Signature Android : le fichier courant `android/app/build.gradle` assigne encore `signingConfigs.debug` au type release. Cette anomalie demeure bloquante pour un artefact local de publication jusqu’à vérification/correction de la signature release.
+
+## Phase 02 — Design System (10 décembre 2026)
+
+La Phase 02 a été explicitement validée après la Phase 01. `src/theme/tokens.ts` fournit maintenant les palettes sémantiques Light/Dark, une palette fonctionnelle pour dix domaines, les espacements et gaps normalisés, les rayons, les dimensions d’icônes/avatars/contrôles, les variantes typographiques et les paramètres de bordure/motion. Les API historiques de `src/theme.ts` restent compatibles.
+
+### Migration et contrôle de contraste
+
+Les palettes d’icônes Accueil/Menu, les couleurs de présence et calendrier, le module Élèves, le Profil et les accents de la carte financière sont raccordés aux fonctions du thème. Deux accents Light (Présences et Finances) ont été assombris car ils n’atteignaient pas 3:1 sur leur fond pastel; les nouveaux rapports sont respectivement 3,97:1 et 3,61:1. Les textes sémantiques de base dépassent 4,5:1; les rapports détaillés sont dans `DESIGN_SYSTEM.md`.
+
+Avec la même mesure `rg -n '#[0-9A-Fa-f]{3,8}\b|rgba\(' src/components src/features -g '*.ts' -g '*.tsx`, les couleurs littérales passent de 138 lignes/208 occurrences à 30 lignes/44 occurrences. Les valeurs restantes sont principalement les couleurs blanches de marque, transparences décoratives, illustration et écrans à migrer pendant leurs phases propres; les remplacements ne sont pas faits à l’aveugle.
+
+### Vérifications réelles et limites
+
+- `npx tsc --noEmit` : réussi après les derniers changements.
+- `npx expo install --check` : paquets conformes à la carte locale; sortie précise que l’environnement est hors ligne et que la validation distante est non fiable.
+- `npx expo-doctor` : 15/18. Les alertes `android.usesCleartextTraffic` et projets natifs + Prebuild étaient déjà documentées; le troisième échec est une réponse inattendue du registre React Native Directory. Aucun fichier natif/configuration Expo n’a été modifié dans cette phase.
+- `git diff --check` : réussi, avec avertissements habituels de conversion LF/CRLF.
+- Aucun appareil ou émulateur n’a été inspecté, et aucun lint/test unitaires/E2E n’est configuré. La vérification visuelle Light/Dark Android/iOS reste à faire avant d’affirmer un résultat visuel complet.
+
+La Phase 02 est limitée à la centralisation et à la migration ciblée du thème; les phases 03 à 15 ne sont pas commencées. Les anomalies P0 backend/signature et les alertes de configuration restent ouvertes.
+
+La phase suivante portait sur les parcours de profils et états vides; son état actualisé après autorisation figure dans le rapport Phase 04 ci-dessous.
+
+## Rapport — Phase 03 composants UI réutilisables (10 décembre 2026)
+
+**Résultat :** le noyau transversal `AppPrimitives` est passé de 10 à 15 exports; cinq composants ont été ajoutés (`AppPasswordInput`, `AppSearchInput`, `AppTabs`, `AppChip`, `AppSection`) et `src/shared/components/index.ts` est devenu l’entrée publique. `AppText`, `AppButton`, `AppInput`, `AppCard`, `AppIconButton`, `AppAvatar`, `AppBadge`, `AppDivider`, `AppListItem` et `AppSectionTitle` ont été étendus/standardisés selon les tokens Phase 02.
+
+**Écrans raccordés :** Profil, Menu, Élèves, Messages; les assemblages partagés finance/rapports utilisent maintenant les couleurs sémantiques dynamiques. Les actions, filtres, validations, navigation, traductions et appels API conservent leurs valeurs et callbacks existants. Aucune dépendance, route, permission, rôle, configuration native ou donnée n’a été ajoutée ou modifiée.
+
+**Données de réalisation :** 6 screens/domaines consommant les primitives; 5 primitives créées; aucun fichier supprimé; aucune dépendance ajoutée. Structures locales de recherche Élèves, champs password du Profil et filtres Messages remplacées par les primitives communes. `AppFooter`, `CampusIcon`, `EmptyState`, Skeletons et `SchoolProfileCard` ont été réutilisés/conservés.
+
+**Contrôles :** TypeScript réussi; Expo install check réussi; Expo Doctor 16/18 (les deux erreurs sont les problèmes de configuration déjà documentés); bundles JS Android et iOS exportés avec succès à 1009 modules chacun; `git diff --check` réussi. La mesure de couleurs utilise le même périmètre que Phase 02 : 30 lignes / 44 occurrences, sans hausse. Sorties d’export isolées sous `.expo/phase03-export-android` et `ios`; le `dist/` préexistant n’a pas été remplacé.
+
+**Limitations :** aucune revue d’appareil/émulateur n’a été exécutée; états Light/Dark, FR/EN, clavier et tailles physiques restent à examiner visuellement. Aucun test UI unitaire/E2E ou lint n’est déclaré dans le projet. Phase 03 est terminée techniquement; l’état de Phase 04 est documenté ci-dessous.
+
+## Rapport — Phase 04 profils (10 décembre 2026)
+
+### Réalisations
+
+- La sélection d’un dossier élève est centralisée et choisit automatiquement uniquement si un seul dossier autorisé est renvoyé. Les multi-inscriptions parent nécessitent un choix; plusieurs dossiers sur un compte élève sont présentés comme une ambiguïté à faire corriger par l’établissement.
+- Le profil élève reçoit une carte scolaire dédiée. Les routes « Mes enfants » sont réservées aux parents; les parcours de scolarité et paiements utilisent la sélection globale.
+- Les états parent sans enfant, élève sans dossier, élève ambigu, rôle mobile non pris en charge, année manquante et erreur de chargement sont différenciés. Le retry apparaît sur erreur; l’assistance s’ouvre uniquement depuis l’URL HTTPS officielle configurée.
+- Les données affichées sont filtrées par le scope utilisateur/établissement/année; absence d’année et profil non supporté empêchent les requêtes de données scolaires; déconnexion purge les états liés au compte.
+
+### Vérifications et limites
+
+- `npx tsc --noEmit` a réussi après intégration.
+- Dix assertions isolées sur les rôles `parent`, `student`, rôle non pris en charge, rôle mixte, zéro/une/plusieurs inscriptions ont réussi. Ce test ne simule ni API ni écran.
+- Pas d’accès serveur, de compte réel, de capture ou de test tactile Android/iOS pendant cette phase. Les parcours de profils et les erreurs réelles restent à tester avant de marquer la phase entièrement vérifiée.
+- Aucun changement backend, endpoint, permission, règle métier, configuration Expo/native ni donnée n’a été effectué.
+
+## Phase 05 — résultat technique (10 décembre 2026)
+
+Implémentés : routes typées et gardées, pile de navigation, BottomNavigation synchronisée, PageHeader partagé, Menu sans destination active, Retour Android et restauration de position.
+
+Vérifié : npm run typecheck; npx expo install --check; git diff --check; 25 assertions persistées dans src/navigation/verify-navigation.cjs couvrent destinations, correspondance onglets, parent/élève, permission Transport et flag Notes; commande npm run test:navigation.
+
+À vérifier avant clôture : essais tactiles/visuels Light/Dark. Exports Metro Android/iOS réussis. Expo Doctor : 15/18; deux alertes préexistantes de configuration et une réponse inattendue du registre React Native Directory. Les contrôles API/appareil de Phase 04 restent ouverts. Aucun contrat API ni rôle métier n’a changé; les changements Git préexistants sont préservés.
+
+## Rapport Phase 06 — Authentification et gestion de session (10 décembre 2026)
+
+### Changements
+
+- `AuthenticationScreen.tsx` réutilise `AppInput`, `AppIconButton`, `AppButton` et le footer partagé tout en gardant le design Login validé.
+- Les champs obligatoires présentent les erreurs au bon endroit. Les identifiants restent libres (email, nom utilisateur ou identifiant scolaire); le mot de passe n’est pas transformé ni persisté.
+- Les erreurs API sont classées en messages connus FR/EN sans afficher le texte technique brut. Le 403 n’entraîne pas une déconnexion générale.
+- Thème/langue sont restaurés avant l’interface; la session existante est vérifiée. Réseau/403 conserve le jeton; 401 l’invalide.
+- La déconnexion vide localement utilisateur, données scolaires/financières/messages, champs sensibles et navigation avant de tenter la révocation API sans bloquer. Les opérations async vérifient la génération de session; les 401 multiples sont dédupliqués.
+- Privacy Policy reste centralisée dans `config/legalLinks.ts`/`AppFooter`; l’année du footer et la version Profil restent dynamiques.
+
+### Fichiers
+
+Créés : `src/features/auth/authenticationRules.ts`, `src/features/auth/verify-auth.cjs`.
+
+Modifiés : `src/features/auth/screens/AuthenticationScreen.tsx`, `src/shared/components/AppPrimitives.tsx`, `src/app/MobileApp.tsx`, `src/i18n/translations/en.ts`, `package.json` et les documents Phase 06. Aucun fichier supprimé. Aucun endpoint, payload, rôle, permission, dépendance, configuration native ou signature modifié. Changements Git staged/unstaged antérieurs conservés; pas de commit/push.
+
+### Tests et limites
+
+- `npm run typecheck` réussi.
+- `npm run test:auth` : 14 assertions passées.
+- `npm run test:navigation` : 25 assertions passées.
+- `npx expo install --check` : dépendances à jour.
+- `npx expo-doctor` : 15/18; `android.usesCleartextTraffic` non reconnu, propriétés Prebuild avec dossiers natifs non synchronisées, réponse inattendue du registre React Native Directory.
+- `npx expo export --platform android` et `ios` : bundles JS réussis, 1013 modules par plateforme; ce n’est pas un build natif.
+- `git diff --check` sans erreur de whitespace; avertissements LF/CRLF uniquement.
+- Aucun appareil, capture, authentification backend de test, test E2E ou build natif. AUTH-01..27, clavier, SecureStore, accessibilité, Light/Dark et FR/EN sur appareil restent à faire. Phase 06 demeure 🧪; Phase 07 implémentée; validation utilisateur et contrôle terrain en attente.
+
+## Phase 07 — HomeScreen et tableau de bord intelligent
+
+Implémentation réalisée à partir des données/contextes déjà chargés. Le tableau personnalise l’accueil pour parent/élève, masque l’aperçu de cours sans inscription active, sépare les absences justifiées/non justifiées, garde les données valides si un retry échoue et fournit un retry ciblé par bloc. Emploi du temps et messages se rendent indépendamment. Aucun endpoint, contrat ou paquet n’a été ajouté.
+
+### Phase 07 — résultats de vérification
+
+- TypeScript, `test:home` (22 assertions), `test:auth` (14 assertions), `test:navigation` (25 contrôles) et `git diff --check` : réussis.
+- `expo install --check` : dépendances à jour. Exports JavaScript Android/iOS : réussis; ce ne sont pas des builds natifs.
+- Expo Doctor : 16/18 contrôles réussis. Les deux alertes portent sur `android.usesCleartextTraffic` et les propriétés natives non synchronisées avec les dossiers `android/ios`; la configuration n’a pas été modifiée dans cette phase.
+- L’export Android simultané initial a buté sur un verrou du dossier `dist`; les exports Android et iOS relancés séquentiellement dans des dossiers séparés réussissent.
+- `adb devices` ne détecte aucun appareil. Validation visuelle et test avec API authentifiée restent à effectuer; exports JS ne sont pas des builds natifs.
+- Les alertes Doctor, la signature Android et l’audit des autorisations backend restent ouverts; aucune configuration native ou règle d’accès n’a été modifiée en Phase 07.
+
+
+Phase 07 : les erreurs affichent une action de relance propre à chaque bloc (emploi du temps, assiduité, finances, messages). Cela remplace la limitation de rafraîchissement global mentionnée dans la première note UX.

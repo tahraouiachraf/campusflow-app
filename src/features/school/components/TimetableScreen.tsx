@@ -5,16 +5,17 @@ import type { ApiStudent } from '@/api';
 import type { TimetableItem } from '@/types';
 import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonBlock, SkeletonRows } from '@/components/Shared';
 import { Text, t, useLanguage } from '@/i18n';
 import { getSchoolPalette } from '@/theme';
 import { initials } from '@/utils';
 import { dateKey, durationMinutes, formatDuration, formatSelectedDate, formatWeekRange, intervalMinutes, isoWeekday, mondayOf, parseLocalDate, shortWeekday, timeLabel, timeMinutes } from './timetable.utils';
 
-type Props = { items: TimetableItem[]; isStudentAccount?: boolean; student: ApiStudent | null; students: ApiStudent[]; studentTotal: number; studentsReady: boolean; studentLoadError: boolean; canLoadMoreStudents?: boolean; loadingMoreStudents?: boolean; onLoadMoreStudents?: () => void; onStudentSelect: (student: ApiStudent) => void; yearStartsOn: string; yearEndsOn: string; loading: boolean; error: boolean; errorMessage?: string; onRetry: () => void; darkMode: boolean };
+type Props = { items: TimetableItem[]; isStudentAccount?: boolean; student: ApiStudent | null; students: ApiStudent[]; studentTotal: number; studentsReady: boolean; studentLoadError: boolean; canLoadMoreStudents?: boolean; loadingMoreStudents?: boolean; onLoadMoreStudents?: () => void; onStudentSelect: (student: ApiStudent) => void; yearStartsOn: string; yearEndsOn: string; loading: boolean; error: boolean; errorMessage?: string; onRetry: () => void; darkMode: boolean; schoolYearAvailable?: boolean };
 type CourseMarker = 'current' | 'next' | 'ended' | null;
 
-export function TimetableScreen({ items, isStudentAccount = false, student, students, studentTotal, studentsReady, studentLoadError, canLoadMoreStudents = false, loadingMoreStudents = false, onLoadMoreStudents, onStudentSelect, yearStartsOn, yearEndsOn, loading, error, errorMessage, onRetry, darkMode }: Props) {
+export function TimetableScreen({ items, isStudentAccount = false, student, students, studentTotal, studentsReady, studentLoadError, canLoadMoreStudents = false, loadingMoreStudents = false, onLoadMoreStudents, onStudentSelect, yearStartsOn, yearEndsOn, loading, error, errorMessage, onRetry, darkMode, schoolYearAvailable = true }: Props) {
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -92,6 +93,12 @@ export function TimetableScreen({ items, isStudentAccount = false, student, stud
   const moveWeek = (offset: number) => { const target = new Date(selectedDate); target.setDate(target.getDate() + offset * 7); selectDate(clampToYear(target)); };
   const goToday = () => selectDate(clampToYear(today));
   const formatFullDate = (date: Date) => formatSelectedDate(date, language);
+
+  if (!schoolYearAvailable) return <View style={s.root}><SchoolProfileState kind="no-academic-year" darkMode={darkMode} /></View>;
+  if (studentsReady && studentLoadError) return <View style={s.root}><SchoolProfileState kind="error" darkMode={darkMode} errorMessage={errorMessage} onRetry={onRetry} /></View>;
+  if (studentsReady && studentTotal === 0) return <View style={s.root}><SchoolProfileState kind={isStudentAccount ? 'student-empty' : 'parent-empty'} darkMode={darkMode} /></View>;
+  if (studentsReady && isStudentAccount && studentTotal > 1) return <View style={s.root}><SchoolProfileState kind="student-ambiguous" darkMode={darkMode} /></View>;
+  if (studentsReady && !isStudentAccount && studentTotal > 1 && !student) return <View style={s.root}><SchoolProfileState kind="parent-select" darkMode={darkMode} /></View>;
 
   return <Animated.View style={[s.root, { opacity: screenOpacity }]}>
     {studentsReady && studentTotal > 0 && student ? <View style={s.studentCard}>

@@ -13,7 +13,7 @@ export function createMessagesStyles(p: MessagesPalette) {
     summaryMeta: { color: p.muted, fontSize: 11, lineHeight: 15 },
     count: { minWidth: 28, color: p.accent, fontSize: 24, lineHeight: 30, fontWeight: '800', textAlign: 'center', textAlignVertical: 'center' },
     filterWrap: { height: 44, borderRadius: 14, borderWidth: 1, borderColor: p.border, backgroundColor: p.softSurface, padding: 3, flexDirection: 'row', position: 'relative' },
-    filterIndicator: { position: 'absolute', top: 3, bottom: 3, left: 3, width: '50%', borderRadius: 10, backgroundColor: p.surface, borderWidth: 1, borderColor: p.border, elevation: 1 },
+    filterIndicator: { top: 3, bottom: 3, borderRadius: 10, borderWidth: 1, borderColor: p.border, elevation: 1 },
     filterButton: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
     filterText: { color: p.muted, fontSize: 13, fontWeight: '600' },
     filterTextActive: { color: p.accent, fontWeight: '700' },

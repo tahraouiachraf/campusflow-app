@@ -1,8 +1,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Alert, Linking, Text as NativeText, Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-
-import { LinearGradient } from 'expo-linear-gradient';
+import { AccessibilityInfo, Alert, Linking, Text as NativeText, Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import { Text, useLanguage, t } from '@/i18n';
 import { C, getLoginPalette, styles } from '@/theme';
@@ -10,6 +8,9 @@ import { CampusIcon } from '@/components/CampusIcon';
 import { AnimatedLoginWaveBackground } from '@/components/AnimatedLoginWaveBackground';
 import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppFooter } from '@/components/AppFooter';
+import { AppButton, AppIconButton, AppInput } from '@/shared/components';
+import { validateCredentials } from '../authenticationRules';
 
 /* =========================================================
    TYPES
@@ -222,7 +223,6 @@ export function LoginScreen({
   login,
   darkMode = false,
   privacyPolicyUrl,
-  termsOfUseUrl,
   supportUrl,
 }: LoginScreenProps) {
   const language = useLanguage();
@@ -232,14 +232,8 @@ export function LoginScreen({
   const short = height < 820;
   const inputScale = Math.max(0.9, Math.min(1.08, width / 390));
   const palette = getLoginPalette(darkMode);
-  const fr = language === 'fr';
   const privacyUrl = getValidLegalUrl(privacyPolicyUrl) ?? getConfiguredLegalUrl('privacyPolicy');
-  const termsUrl = getValidLegalUrl(termsOfUseUrl) ?? getConfiguredLegalUrl('termsOfUse');
   const validSupportUrl = getValidLegalUrl(supportUrl) ?? getConfiguredLegalUrl('support');
-  const legalLinks = [
-    { label: fr ? 'Politique de confidentialité' : 'Privacy Policy', url: privacyUrl },
-    { label: fr ? 'Conditions d’utilisation' : 'Terms of Use', url: termsUrl },
-  ];
   const openLegal = async (url?: string) => {
     try {
       const validUrl = getValidLegalUrl(url);
@@ -252,13 +246,12 @@ export function LoginScreen({
   const passwordRef = useRef<TextInput>(null);
   const brandProgress = useRef(new Animated.Value(0)).current;
   const formProgress = useRef(new Animated.Value(0)).current;
-  const buttonScale = useRef(new Animated.Value(1)).current;
-  const usernameFocus = useRef(new Animated.Value(0)).current;
-  const passwordFocus = useRef(new Animated.Value(0)).current;
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [focusedField, setFocusedField] = useState<'username' | 'password' | null>(null);
+  const [touchedFields, setTouchedFields] = useState({ username: false, password: false });
   const [reduceMotion, setReduceMotion] = useState(true);
-  const disabled = busy || !username.trim() || !password;
+  const credentialErrors = validateCredentials(username, password);
+  const disabled = busy || Boolean(credentialErrors.username || credentialErrors.password);
 
   useEffect(() => {
     let mounted = true;
@@ -283,20 +276,9 @@ export function LoginScreen({
     return () => entrance.stop();
   }, [brandProgress, formProgress, reduceMotion]);
 
-  useEffect(() => {
-    Animated.timing(usernameFocus, { toValue: focusedField === 'username' ? 1 : 0, duration: reduceMotion ? 0 : 190, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-    Animated.timing(passwordFocus, { toValue: focusedField === 'password' ? 1 : 0, duration: reduceMotion ? 0 : 190, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
-  }, [focusedField, passwordFocus, usernameFocus, reduceMotion]);
-
-  const handleLogin = () => { if (!disabled) login(); };
-  const animateButton = (value: number, duration: number) => Animated.timing(buttonScale, { toValue: value, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  const usernameFieldStyle = {
-    borderColor: usernameFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.border, palette.primary] }),
-    backgroundColor: usernameFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.field, palette.focusField] }),
-  };
-  const passwordFieldStyle = {
-    borderColor: passwordFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.border, palette.primary] }),
-    backgroundColor: passwordFocus.interpolate({ inputRange: [0, 1], outputRange: [palette.field, palette.focusField] }),
+  const handleLogin = () => {
+    setTouchedFields({ username: true, password: true });
+    if (!disabled) login();
   };
 
   return <View style={[loginStyles.viewport, { backgroundColor: palette.background[0] }]}>
@@ -321,32 +303,78 @@ export function LoginScreen({
                 <View style={[loginStyles.errorIcon, { backgroundColor: darkMode ? '#57313D' : '#FCE4E6' }]}><Text style={[loginStyles.errorIconText, { color: darkMode ? '#FFADB9' : '#B83B4B' }]}>!</Text></View>
                 <Text accessibilityRole="alert" style={[loginStyles.errorText, { color: darkMode ? '#FFD0D6' : '#9D2F3D' }]}>{t(language, error)}</Text>
               </View>}
-              <View style={loginStyles.fieldGroup}>
-                <Text style={[loginStyles.fieldLabel, { color: palette.fieldLabel }]}>{t(language, 'Identifiant')}</Text>
-                <Animated.View style={[loginStyles.field, usernameFieldStyle]}>
-                  <CampusIcon name="profile" size={20} color={palette.primary} />
-                  <TextInput accessibilityLabel={t(language, 'Identifiant')} autoCapitalize="none" autoCorrect={false} autoComplete="username" textContentType="username" value={username} onChangeText={setUsername} style={[loginStyles.input, { color: palette.inputText, fontSize: 15 * inputScale }]} placeholder={t(language, 'Identifiant (e-mail ou CIN)')} placeholderTextColor={palette.placeholder} returnKeyType="next" onFocus={() => setFocusedField('username')} onBlur={() => setFocusedField(null)} onSubmitEditing={() => passwordRef.current?.focus()} />
-                </Animated.View>
-              </View>
+              <AppInput
+                label={t(language, 'Identifiant')}
+                value={username}
+                onChangeText={value => { setUsername(value); if (value.trim()) setTouchedFields(current => ({ ...current, username: false })); }}
+                placeholder={t(language, 'Identifiant (e-mail ou CIN)')}
+                icon="profile"
+                darkMode={darkMode}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="username"
+                textContentType="username"
+                keyboardType="default"
+                returnKeyType="next"
+                onFocus={() => setFocusedField('username')}
+                onBlur={() => { setFocusedField(null); setTouchedFields(current => ({ ...current, username: true })); }}
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                focused={focusedField === 'username'}
+                error={touchedFields.username ? t(language, credentialErrors.username ?? '') || undefined : undefined}
+                style={loginStyles.sharedInput}
+                inputStyle={{ fontSize: 15 * inputScale }}
+              />
 
-              <View style={loginStyles.fieldGroup}>
-                <Text style={[loginStyles.fieldLabel, { color: palette.fieldLabel }]}>{t(language, 'Mot de passe')}</Text>
-                <Animated.View style={[loginStyles.field, passwordFieldStyle]}>
-                  <CampusIcon name="lock" size={20} color={palette.primary} />
-                  <TextInput ref={passwordRef} accessibilityLabel={t(language, 'Mot de passe')} autoCapitalize="none" autoCorrect={false} secureTextEntry={!passwordVisible} autoComplete="current-password" textContentType="password" value={password} onChangeText={setPassword} style={[loginStyles.input, { color: palette.inputText, fontSize: 15 * inputScale }]} placeholder={t(language, 'Votre mot de passe')} placeholderTextColor={palette.placeholder} returnKeyType="go" onFocus={() => setFocusedField('password')} onBlur={() => setFocusedField(null)} onSubmitEditing={handleLogin} />
-                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe')} onPress={() => setPasswordVisible(value => !value)} activeOpacity={0.7} style={loginStyles.passwordToggle}>
-                    <CampusIcon name={passwordVisible ? 'eyeOff' : 'eye'} size={21} color={palette.secondary} />
-                  </TouchableOpacity>
-                </Animated.View>
-              </View>
+              <AppInput
+                inputRef={passwordRef}
+                label={t(language, 'Mot de passe')}
+                value={password}
+                onChangeText={value => { setPassword(value); if (value) setTouchedFields(current => ({ ...current, password: false })); }}
+                placeholder={t(language, 'Votre mot de passe')}
+                icon="lock"
+                darkMode={darkMode}
+                autoCapitalize="none"
+                autoCorrect={false}
+                secureTextEntry={!passwordVisible}
+                autoComplete="current-password"
+                textContentType="password"
+                returnKeyType="go"
+                onFocus={() => setFocusedField('password')}
+                onBlur={() => { setFocusedField(null); setTouchedFields(current => ({ ...current, password: true })); }}
+                onSubmitEditing={handleLogin}
+                focused={focusedField === 'password'}
+                error={touchedFields.password ? t(language, credentialErrors.password ?? '') || undefined : undefined}
+                style={loginStyles.sharedInput}
+                inputStyle={{ fontSize: 15 * inputScale }}
+                rightAccessory={<AppIconButton
+                  icon={passwordVisible ? 'eyeOff' : 'eye'}
+                  label={t(language, passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe')}
+                  onPress={() => {
+                    setPasswordVisible(value => !value);
+                    requestAnimationFrame(() => passwordRef.current?.focus());
+                  }}
+                  variant="ghost"
+                  darkMode={darkMode}
+                  color={palette.secondary}
+                  reduceMotion={reduceMotion}
+                />}
+              />
 
-              <Pressable accessibilityRole="button" accessibilityState={{ disabled, busy }} disabled={disabled} onPress={handleLogin} onPressIn={() => !reduceMotion && animateButton(0.98, 110)} onPressOut={() => !reduceMotion && animateButton(1, 190)}>
-                <Animated.View style={{ transform: [{ scale: buttonScale }] }}>
-                  <LinearGradient colors={disabled && !busy ? palette.buttonDisabled : palette.button} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={loginStyles.button}>
-                    {busy ? <><ActivityIndicator size="small" color="#FFFFFF" /><Text style={loginStyles.buttonText}>{t(language, 'Se connecter')}</Text></> : <><Text style={loginStyles.buttonText}>{t(language, 'Se connecter')}</Text><View style={loginStyles.buttonArrow}><CampusIcon name="next" size={20} color="#FFFFFF" /></View></>}
-                  </LinearGradient>
-                </Animated.View>
-              </Pressable>
+              <AppButton
+                label={t(language, 'Se connecter')}
+                onPress={handleLogin}
+                variant="primary"
+                fullWidth
+                disabled={disabled}
+                loading={busy}
+                reduceMotion={reduceMotion}
+                darkMode={darkMode}
+                rightIcon="next"
+                gradientColors={disabled && !busy ? palette.buttonDisabled : palette.button}
+                accessibilityLabel={t(language, 'Se connecter')}
+                accessibilityHint={t(language, 'Connectez-vous à votre espace scolaire')}
+                style={loginStyles.sharedButton}
+              />
 
               <View style={loginStyles.secureNote}>
                 <CampusIcon name="shield" size={19} color={palette.secure} />
@@ -354,21 +382,9 @@ export function LoginScreen({
               </View>
             </View>
 
+            <AppFooter variant="authentication" darkMode={darkMode} privacyPolicyUrl={privacyUrl} onOpenPrivacy={url => { void openLegal(url); }} />
             {!!validSupportUrl && <Pressable accessibilityRole="link" style={loginStyles.helpLink} onPress={() => void openLegal(validSupportUrl)}><NativeText style={[loginStyles.linkText, { color: palette.primary }]}>{t(language, 'Besoin d’aide ?')}</NativeText></Pressable>}
-
-
           </Animated.View>
-        </View>
-        <View style={loginStyles.footer}>
-          <View style={loginStyles.links}>
-            {legalLinks.map((link, index) => <React.Fragment key={link.label}>
-              {index > 0 ? <NativeText accessibilityElementsHidden style={[loginStyles.linkSeparator, { color: palette.secondary }]}>|</NativeText> : null}
-              {link.url
-                ? <Pressable accessibilityRole="link" style={loginStyles.legalLink} onPress={() => void openLegal(link.url)}><NativeText style={[loginStyles.linkText, { color: palette.legalLink }]}>{link.label}</NativeText></Pressable>
-                : <NativeText style={[loginStyles.linkText, loginStyles.legalText, { color: palette.legalLink }]}>{link.label}</NativeText>}
-            </React.Fragment>)}
-          </View>
-          <NativeText style={[loginStyles.legalFooter, { color: palette.secondary }]}>{t(language, '© CampusFlow — Tous droits réservés.')}</NativeText>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -388,6 +404,8 @@ const loginStyles = StyleSheet.create({
   welcomeText: { fontSize: 15, lineHeight: 22, marginTop: 4 },
   form: { width: '100%', maxWidth: 500, alignSelf: 'center', padding: 20, borderRadius: 24, borderWidth: 1, shadowOpacity: 0.045, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
   fieldGroup: { marginBottom: 14, gap: 8 },
+  sharedInput: { marginBottom: 14 },
+  sharedButton: { minHeight: 56, borderRadius: 16, marginTop: 2 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   field: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1 },
   input: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 10, paddingHorizontal: 0 },
@@ -402,11 +420,8 @@ const loginStyles = StyleSheet.create({
   secureNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 16 },
   secureText: { flexShrink: 1, textAlign: 'center', fontSize: 12 },
   helpLink: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
-  footer: { width: '100%', maxWidth: 440, alignSelf: 'center', marginTop: 'auto', paddingTop: 8 },
-  links: { minHeight: 28, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 10 },
-  legalLink: { minHeight: 28, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 3 },
-  legalText: { paddingHorizontal: 3 },
-  linkSeparator: { fontSize: 12 },
   linkText: { fontSize: 13, fontWeight: '500', textAlign: 'center' },
-  legalFooter: { textAlign: 'center', fontSize: 11, lineHeight: 16, marginTop: 12 },
 });
+
+
+

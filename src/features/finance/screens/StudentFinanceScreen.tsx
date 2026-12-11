@@ -59,22 +59,22 @@ export function StudentFinanceScreen({ student, students, studentTotal, onStuden
   for (let i = 0; i < visibleMonths.length; i += 2) gridRows.push([visibleMonths[i], visibleMonths[i + 1] ?? null]);
 
   return <View style={{ gap: 16 }}>
-    <LinearGradient colors={palette.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[ui.studentCard, { borderColor: isDark ? '#FFFFFF1F' : '#FFFFFF70' }]}>
-      <View pointerEvents="none" style={[ui.profileOrb, { borderColor: '#FFFFFF12' }]} />
-      <View pointerEvents="none" style={[ui.profileOrbSmall, { backgroundColor: '#FFFFFF0A' }]} />
+    <LinearGradient colors={palette.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[ui.studentCard, { borderColor: palette.studentCard.border }]}>
+      <View pointerEvents="none" style={[ui.profileOrb, { borderColor: palette.studentCard.orbBorder }]} />
+      <View pointerEvents="none" style={[ui.profileOrbSmall, { backgroundColor: palette.studentCard.orbSmall }]} />
       <View style={ui.profileTop}>
-        <View style={ui.avatarRing}><View style={[ui.avatar, { backgroundColor: isDark ? '#FFFFFF15' : '#FFFFFF20' }]}><Text style={ui.avatarText}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View></View>
+        <View style={[ui.avatarRing, { borderColor: palette.studentCard.avatarRing }]}><View style={[ui.avatar, { backgroundColor: palette.studentCard.avatar }]}><Text style={[ui.avatarText, { color: palette.studentCard.white }]}>{initials(`${student.first_name} ${student.last_name}`)}</Text></View></View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={ui.studentName} numberOfLines={1}>{student.first_name} {student.last_name}</Text>
-          <Text style={ui.studentMeta} numberOfLines={1}>{student.classroom ?? t(language, 'Classe non définie')} · {student.reference}</Text>
-          <Text style={ui.yearLabel} numberOfLines={1}>{t(language, 'Année scolaire')} · {yearName}</Text>
+          <Text style={[ui.studentName, { color: palette.studentCard.white }]} numberOfLines={1}>{student.first_name} {student.last_name}</Text>
+          <Text style={[ui.studentMeta, { color: palette.studentCard.meta }]} numberOfLines={1}>{student.classroom ?? t(language, 'Classe non définie')} · {student.reference}</Text>
+          <Text style={[ui.yearLabel, { color: palette.studentCard.year }]} numberOfLines={1}>{t(language, 'Année scolaire')} · {yearName}</Text>
         </View>
-        <View style={ui.schoolGlyph}><CampusIcon name="school" size={22} color="#FFFFFF" /></View>
+        <View style={[ui.schoolGlyph, { borderColor: palette.studentCard.glyphBorder, backgroundColor: palette.studentCard.glyphBackground }]}><CampusIcon name="school" size={22} color={palette.studentCard.white} /></View>
       </View>
       {studentTotal > 1 && students.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={ui.studentChips}>
-        {students.map(item => <TouchableOpacity key={item.enrollment_id} accessibilityRole="button" accessibilityState={{ selected: item.enrollment_id === student.enrollment_id }} onPress={() => onStudentSelect(item)} style={[ui.studentChip, item.enrollment_id === student.enrollment_id && ui.studentChipActive]}>
-          <Text numberOfLines={1} style={[ui.studentChipText, item.enrollment_id === student.enrollment_id && ui.studentChipTextActive]}>{item.first_name} {item.last_name}</Text>
-        </TouchableOpacity>)}
+        {students.map(item => { const active = item.enrollment_id === student.enrollment_id; return <TouchableOpacity key={item.enrollment_id} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => onStudentSelect(item)} style={[ui.studentChip, { backgroundColor: active ? palette.studentCard.chipActive : palette.studentCard.chip, borderColor: active ? palette.studentCard.chipActive : palette.studentCard.chipBorder }]}>
+          <Text numberOfLines={1} style={[ui.studentChipText, { color: active ? palette.studentCard.chipActiveText : palette.studentCard.white }, active && ui.studentChipTextActive]}>{item.first_name} {item.last_name}</Text>
+        </TouchableOpacity>; })}
       </ScrollView> : null}
     </LinearGradient>
 
@@ -189,7 +189,7 @@ function MonthDetailModal({ month, visible, onClose, palette, language, bottomIn
   const invoices = month.invoices;
   const services = getServices(invoices);
   return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-    <View style={ui.modalOverlay}>
+    <View style={[ui.modalOverlay, { backgroundColor: palette.modalBackdrop }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={t(language, 'Fermer')} onPress={onClose} style={StyleSheet.absoluteFill} />
       <View style={[ui.sheet, { backgroundColor: palette.surface, borderColor: palette.border, paddingBottom: Math.max(18, bottomInset + 12) }]}>
         <View style={[ui.sheetHandle, { backgroundColor: palette.border }]} />
@@ -245,18 +245,17 @@ const ui = StyleSheet.create({
   profileOrb: { position: 'absolute', width: 180, height: 180, borderRadius: 90, borderWidth: 1, right: -44, top: -93 },
   profileOrbSmall: { position: 'absolute', width: 104, height: 104, borderRadius: 52, right: -28, top: 20 },
   profileTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatarRing: { width: 58, height: 58, borderRadius: 20, padding: 3, borderWidth: 1, borderColor: '#FFFFFF55' },
+  avatarRing: { width: 58, height: 58, borderRadius: 20, padding: 3, borderWidth: 1 },
   avatar: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 17 },
-  avatarText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
-  studentName: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
-  studentMeta: { color: '#E4EEFF', fontSize: 11, marginTop: 3 },
-  yearLabel: { color: '#D1E3FF', fontSize: 10, marginTop: 3, fontWeight: '600' },
-  schoolGlyph: { width: 36, height: 36, borderRadius: 13, borderWidth: 1, borderColor: '#FFFFFF35', backgroundColor: '#FFFFFF18', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 17, fontWeight: '800' },
+  studentName: { fontSize: 16, fontWeight: '800' },
+  studentMeta: { fontSize: 11, marginTop: 3 },
+  yearLabel: { fontSize: 10, marginTop: 3, fontWeight: '600' },
+  schoolGlyph: { width: 36, height: 36, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   studentChips: { paddingTop: 12, gap: 7 },
-  studentChip: { maxWidth: 130, paddingVertical: 6, paddingHorizontal: 11, borderRadius: 14, backgroundColor: '#FFFFFF18', borderWidth: 1, borderColor: '#FFFFFF35' },
-  studentChipActive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
-  studentChipText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
-  studentChipTextActive: { color: '#174D9B', fontWeight: '800' },
+  studentChip: { maxWidth: 130, paddingVertical: 6, paddingHorizontal: 11, borderRadius: 14, borderWidth: 1 },
+  studentChipText: { fontSize: 11, fontWeight: '600' },
+  studentChipTextActive: { fontWeight: '800' },
   metrics: { flexDirection: 'row', gap: 9 },
   metricCard: { flex: 1, minWidth: 0, minHeight: 110, borderWidth: 1, borderRadius: 17, paddingVertical: 11, gap: 7, justifyContent: 'space-between' },
   metricIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
@@ -303,7 +302,7 @@ const ui = StyleSheet.create({
   historyTitle: { fontSize: 12, fontWeight: '700' },
   historyMeta: { fontSize: 10, marginTop: 3 },
   historyAmount: { fontSize: 12, fontWeight: '800' },
-  modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#0008' },
+  modalOverlay: { flex: 1, justifyContent: 'flex-end' },
   sheet: { maxHeight: '82%', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, paddingTop: 10, paddingHorizontal: 18 },
   sheetHandle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 14 },
   sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
