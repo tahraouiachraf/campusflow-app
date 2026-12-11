@@ -20,7 +20,9 @@
     "test:finance": "node src/features/finance/verify-finance.cjs",
     "test:messages": "node src/features/school/verify-messages.cjs",
     "test:profile": "node src/features/profile/verify-profile.cjs",
-    "test:feedback": "node src/shared/utils/verify-feedback.cjs"
+    "test:feedback": "node src/shared/utils/verify-feedback.cjs",
+    "test:contrast": "node src/app/verify-contrast.cjs",
+    "test:i18n": "node src/i18n/verify-i18n.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

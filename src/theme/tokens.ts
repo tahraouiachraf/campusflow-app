@@ -4,22 +4,22 @@ export const colors = {
   light: {
     primary: '#0756E8', primaryDark: '#1E40AF', primarySoft: '#EAF2FF', accent: '#00B8F5',
     background: '#F8FAFD', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', surfaceMuted: '#F2F5FA',
-    textPrimary: '#102043', textSecondary: '#64748B', textMuted: '#64748B',
+    textPrimary: '#102043', textSecondary: '#475569', textMuted: '#475569',
     border: '#E2E8F0', borderSubtle: '#EDF1F6', borderStrong: '#CBD5E1', divider: '#EDF1F6',
     success: '#258A62', successSoft: '#E6F5EE', warning: '#D97706', warningSoft: '#FFF4D8',
     danger: '#DC2626', dangerSoft: '#FFF0F1', dangerBorder: '#F4D7D7', successBorder: '#CDEBDD', info: '#2563EB', infoSoft: '#EAF2FF',
     disabled: '#94A3B8', overlay: 'rgba(11,25,48,0.48)', onPrimary: '#FFFFFF',
-    inputBackground: '#F8FAFD', placeholder: '#91A0B4', skeletonBase: '#E7EEF7', skeletonHighlight: '#F8FBFF',
+    inputBackground: '#F8FAFD', placeholder: '#64748B', skeletonBase: '#E7EEF7', skeletonHighlight: '#F8FBFF',
   },
   dark: {
     primary: '#38BDF8', primaryDark: '#1E40AF', primarySoft: '#17345C', accent: '#00B8F5',
     background: '#091426', surface: '#101F36', surfaceElevated: '#152A46', surfaceMuted: '#0D1B2E',
-    textPrimary: '#F8FAFC', textSecondary: '#B5C5DA', textMuted: '#94A3B8',
+    textPrimary: '#F8FAFC', textSecondary: '#CBD5E1', textMuted: '#CBD5E1',
     border: '#294363', borderSubtle: '#203B58', borderStrong: '#3B5878', divider: '#294363',
     success: '#69D8A5', successSoft: '#15372F', warning: '#FBBF24', warningSoft: '#44351F',
     danger: '#F87171', dangerSoft: '#44272F', dangerBorder: '#70414A', successBorder: '#285B4B', info: '#60A5FA', infoSoft: '#17345C',
     disabled: '#61748C', overlay: 'rgba(2,8,20,0.66)', onPrimary: '#FFFFFF',
-    inputBackground: '#152A46', placeholder: '#91A0B4', skeletonBase: '#26364C', skeletonHighlight: '#384C66',
+    inputBackground: '#152A46', placeholder: '#94A3B8', skeletonBase: '#26364C', skeletonHighlight: '#384C66',
   },
 } as const;
 
