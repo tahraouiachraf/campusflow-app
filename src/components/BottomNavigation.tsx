@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, StyleSheet, TouchableOpacity, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
-import { C, radii } from '../theme';
+import { C, colors, radii } from '../theme';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
@@ -11,11 +11,11 @@ import { BOTTOM_NAVIGATION_ITEMS } from '@/navigation/routes';
 import type { BottomTab } from '@/navigation/routes';
 export type { BottomTab } from '@/navigation/routes';
 
-export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, darkMode = false, showStudentsTab = true }: {
+export function BottomNavigation({ activeTab, onTabPress, unreadMessages = 0, darkMode, showStudentsTab = true }: {
   activeTab: BottomTab | null;
   onTabPress: (tab: BottomTab) => void;
   unreadMessages?: number;
-  darkMode?: boolean;
+  darkMode: boolean;
   showStudentsTab?: boolean;
 }) {
   const language = useLanguage();
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     zIndex: 20,
     ...Platform.select({
-      ios: { shadowColor: '#163B75', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.08, shadowRadius: 16 },
+      ios: { shadowColor: '#163B35', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.08, shadowRadius: 16 },
       android: { elevation: 10 },
       default: {},
     }),
@@ -98,14 +98,14 @@ const styles = StyleSheet.create({
   tab: { position: 'relative', flex: 1, minWidth: 0, minHeight: 58, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 1, overflow: 'visible' },
   activeIndicator: { ...StyleSheet.absoluteFillObject, borderRadius: 16, backgroundColor: C.navActive },
   activeIndicatorDark: { backgroundColor: C.navActiveDark },
-  containerDark: { backgroundColor: '#101F36', borderColor: '#294363' },
+  containerDark: { backgroundColor: colors.dark.surface, borderColor: colors.dark.border },
   iconBox: { width: '100%', height: 30, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   label: { width: '100%', color: C.navInactive, fontSize: 10.5, lineHeight: 13, fontWeight: '500', textAlign: 'center', includeFontPadding: false },
-  labelDark: { color: '#B5C5DA' },
+  labelDark: { color: colors.dark.textSecondary },
   labelActive: { color: C.blue, fontWeight: '600' },
   labelActiveDark: { color: C.navSelectedDark },
   badge: { position: 'absolute', top: -4, right: -5, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, backgroundColor: C.danger, borderWidth: 2, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
-  badgeDark: { borderColor: '#101F36' },
+  badgeDark: { borderColor: colors.dark.surface },
   badgeText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900' },
 });
 

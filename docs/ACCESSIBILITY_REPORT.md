@@ -50,3 +50,10 @@ Les paires réellement composites (opacité, gradient, image, overlay) ne sont p
 ## Phase 15.4 — vérification terrain
 
 Les contrastes automatisés restent PASS, mais TalkBack et VoiceOver n’ont pas été exécutés : aucun appareil Android/AVD, et aucun Xcode/simulateur iOS sur l’hôte Windows. Les cibles tactiles, ordre de lecture réel et grandes tailles de police restent **BLOCKED**, et non conformes par défaut. Matrice et limites : `MOBILE_ACCEPTANCE_TEST_MATRIX.md` et `MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md`.
+
+## Contrastes — identité Phase 15.4.0
+
+Les tokens réels Light/Dark ont été mesurés; le tableau complet se trouve dans `docs/BRAND_HARMONIZATION_REPORT.md`. Le script `npm run test:contrast` contrôle les surfaces texte principales, les placeholders et chaque arrêt du bouton vert contre le texte blanc. Le plus faible ratio de texte testé est 4.55:1 (placeholder Light/champ); le plus faible arrêt du bouton est 5.48:1. Cela ne remplace pas la vérification des données dynamiques et des captures sur appareils.
+## Mise à jour recette terrain — 14 décembre 2026
+
+Un seul format appareil a été observé : AVD Android 1080×2400 px à 420 dpi (environ 411×914 dp), font scale 1.0. Login Light/Dark et onboarding s’affichent dans Expo Go. Ce constat ne valide pas les tailles de texte agrandies, TalkBack, cibles tactiles au lecteur, Reduce Motion, ni les barres système dans un APK natif. La capture Dark laisse voir des icônes de StatusBar sombres sur fond sombre; à confirmer sur build natif. Aucun test iOS/VoiceOver n’a été fait.

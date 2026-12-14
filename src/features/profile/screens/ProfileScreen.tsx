@@ -21,7 +21,7 @@ type Props = {
     user: UserProfile;
     schoolName: string;
     profileType: MobileAccountProfile;
-    darkMode?: boolean;
+    darkMode: boolean;
     currentPassword: string;
     setCurrentPassword: (value: string) => void;
     newPassword: string;
@@ -42,7 +42,7 @@ export function ProfileScreen(props: Props) {
         user,
         schoolName,
         profileType,
-        darkMode = false,
+        darkMode,
         currentPassword,
         setCurrentPassword,
         newPassword,
@@ -106,7 +106,7 @@ export function ProfileScreen(props: Props) {
                         <CampusIcon
                             name="shield"
                             size={22}
-                            color={C.blue}
+                            color={profilePalette.primary}
                         />
                     </View>
 
@@ -289,7 +289,7 @@ function PasswordField({
             autoCorrect={false}
             spellCheck={false}
             editable={editable}
-            selectionColor={C.blue}
+            selectionColor={getProfilePalette(darkMode).primary}
             returnKeyType={onSubmitEditing ? 'done' : 'next'}
             onSubmitEditing={onSubmitEditing}
             accessibilityLabel={t(language, label)}

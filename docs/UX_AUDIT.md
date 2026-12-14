@@ -228,3 +228,7 @@ La section devoirs est placée après le planning et avant l’assiduité, repre
 ## Synthèse finale des phases 14–16 — 14 décembre 2026
 
 Implémentations des phases 14 et 16.1–16.4 documentées comme localement vérifiées; les parcours réels parent/élève, appareils, isolation API et publication n’ont pas été observés. La recette complète reste ouverte. Matrices : `docs/ACCESSIBILITY_REPORT.md`, `docs/RESPONSIVE_TEST_MATRIX.md`, `docs/RECETTE_FONCTIONNELLE.md`. Ne pas confondre tests de code et validation utilisateur.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+L’identité mobile, les assets, les tokens Light/Dark et les rapports sont mis à jour. Les contrôles locaux réussis : typecheck, 13 suites, Expo install-check, exports JavaScript Android/iOS. Expo Doctor reste à 17/18 (configuration native Expo non synchronisée); audit npm : 23 (0 critique, 2 élevés, 21 modérés). Aucun appareil ADB connecté; rendu natif Light/Dark non vérifié sur appareil. L’index Git comporte du staging partiel de fichiers de cette intervention, conservé après blocage du contrôle automatique sur une réinitialisation globale. Aucun commit/push/build/déploiement. Références : `docs/BRAND_HARMONIZATION_REPORT.md`, `docs/BRAND_ASSETS_INVENTORY.md`.

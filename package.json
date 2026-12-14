@@ -23,7 +23,8 @@
     "test:feedback": "node src/shared/utils/verify-feedback.cjs",
     "test:contrast": "node src/app/verify-contrast.cjs",
     "test:i18n": "node src/i18n/verify-i18n.cjs",
-    "test:homework": "node src/features/homework/verify-homework.cjs"
+    "test:homework": "node src/features/homework/verify-homework.cjs",
+    "test:theme": "node src/app/verify-theme.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",
@@ -37,7 +38,9 @@
     "expo-localization": "~17.0.9",
     "expo-notifications": "~0.32.17",
     "expo-secure-store": "~15.0.8",
+    "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",
+    "expo-system-ui": "~6.0.9",
     "react": "19.1.0",
     "react-native": "0.81.5",
     "react-native-safe-area-context": "~5.6.0",

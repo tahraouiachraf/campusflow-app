@@ -5,11 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, t, useLanguage } from '../i18n';
 import { CampusIcon } from './CampusIcon';
 import { AnimatedHeaderBackground } from './AnimatedHeaderBackground';
-import { C, getHeaderPalette, getMenuAccountPalette } from '../theme';
+import { C, getHeaderPalette, getMenuAccountPalette, isDarkModeActive } from '../theme';
 import { responsiveFontSize } from '@/theme/tokens';
 import { useResponsive } from '@/shared/hooks/useResponsive';
-import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
+import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
 
 type Props = {
   schoolName: string;
@@ -17,7 +17,7 @@ type Props = {
   unreadMessages: number;
   showActions: boolean;
   showMessages?: boolean;
-  darkMode?: boolean;
+  darkMode: boolean;
   userName?: string;
   avatarUrl?: string | null;
   onProfile?: () => void;
@@ -25,15 +25,15 @@ type Props = {
   onMessages: () => void;
 };
 
-/** Brand-only header retained for the menu panel; the authenticated app shell uses AppHeader. */
-export function BrandHeader({ action, darkMode = false, schoolName, yearName }: { action?: React.ReactNode; darkMode?: boolean; schoolName?: string; yearName?: string }) {
+/** Compact brand header retained for the menu panel; the authenticated app shell uses AppHeader. */
+export function BrandHeader({ action, darkMode = isDarkModeActive(), schoolName, yearName }: { action?: React.ReactNode; darkMode: boolean; schoolName?: string; yearName?: string }) {
   const language = useLanguage();
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const palette = getMenuAccountPalette(darkMode);
   return <LinearGradient colors={[...palette.gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.8 }} style={[s.brandRoot, (schoolName || yearName) && s.brandRootWithMeta, { minHeight: (responsive.compact ? 92 : 98) + insets.top, paddingHorizontal: responsive.pageGutter, paddingTop: insets.top + (responsive.compact ? 8 : 10), paddingBottom: responsive.compact ? 8 : 10, gap: (schoolName || yearName) ? (responsive.compact ? 6 : 9) : 0 }]}>
     <View pointerEvents="none" style={[s.waveBack, { backgroundColor: palette.decoration }]} />
-    <View pointerEvents="none" style={[s.waveFront, { backgroundColor: darkMode ? '#091426' : '#F8FAFD' }]} />
+    <View pointerEvents="none" style={[s.waveFront, { backgroundColor: darkMode ? '#102820' : '#F8FAFC' }]} />
     <View style={[s.row, { gap: responsive.compact ? 8 : 11 }]}>
       <View style={[s.logoBadge, responsive.compact && s.logoBadgeCompact]}><Image source={require('../../assets/campusflow-icon.png')} style={responsive.compact ? s.logoCompact : s.logo} resizeMode="contain" accessibilityLabel="CampusFlow" /></View>
       <View style={s.brand}>
@@ -50,13 +50,13 @@ export function BrandHeader({ action, darkMode = false, schoolName, yearName }: 
   </LinearGradient>;
 }
 
-/** Menu overlay header: retains the global blue treatment and exposes only its close action. */
-export function MenuOverlayHeader({ onClose, darkMode = false }: { onClose: () => void; darkMode?: boolean }) {
+/** Menu overlay header: shares the global green brand treatment and exposes only its close action. */
+export function MenuOverlayHeader({ onClose, darkMode = isDarkModeActive() }: { onClose: () => void; darkMode?: boolean }) {
   const language = useLanguage();
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const palette = getHeaderPalette(darkMode);
-  const reduceMotion = useReducedMotion();
+
 
   return <View style={[s.menuOverlayRoot, { paddingTop: insets.top + (responsive.compact ? 7 : 9), paddingHorizontal: responsive.pageGutter }]}>
     <LinearGradient pointerEvents="none" colors={[...palette.gradient]} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -68,11 +68,12 @@ export function MenuOverlayHeader({ onClose, darkMode = false }: { onClose: () =
   </View>;
 }
 
-export function AppHeader({ schoolName, yearName, unreadMessages, showActions, showMessages = true, darkMode = false, userName = '', avatarUrl, onProfile, onMenu, onMessages }: Props) {
+export function AppHeader({ schoolName, yearName, unreadMessages, showActions, showMessages = true, darkMode, userName = '', avatarUrl, onProfile, onMenu, onMessages }: Props) {
   const language = useLanguage();
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
+
   const palette = getHeaderPalette(darkMode);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const badgeScale = useRef(new Animated.Value(0)).current;
@@ -121,10 +122,11 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, s
   </View>;
 }
 
-export function MenuToggleButton({ open, onPress, compact = false, darkMode = false, iconColor = C.white }: { open: boolean; onPress: () => void; compact?: boolean; darkMode?: boolean; iconColor?: string }) {
+export function MenuToggleButton({ open, onPress, compact = false, darkMode = isDarkModeActive(), iconColor = C.white }: { open: boolean; onPress: () => void; compact?: boolean; darkMode: boolean; iconColor?: string }) {
   const language = useLanguage();
   const scale = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
+
   const palette = getHeaderPalette(darkMode);
   const animateScale = (toValue: number) => { if (reduceMotion) return; Animated.spring(scale, { toValue, speed: 30, bounciness: 2, useNativeDriver: true, isInteraction: false }).start(); };
   return <Animated.View style={{ transform: [{ scale }] }}>

@@ -51,3 +51,19 @@ Les plages définissent 137 scénarios uniques, chacun à exécuter sur Android 
 ## Témoin de sécurité de configuration
 
 En lecture seule : `MOBILE_FEATURES.grades=false`; devoirs autorisés en development/preview seulement selon environnement; `EXPO_PUBLIC_HOMEWORK_ENABLED=false` en production; `EXPO_PUBLIC_HOMEWORK_PROGRESS_ENABLED=false`. Valeurs non modifiées. Aucun test d’écriture en production.
+
+## Résultats d’exécution partielle — 14 décembre 2026
+
+Les statuts de la matrice ci-dessus décrivent les familles complètes de scénarios : aucun groupe n’est considéré entièrement passé. En complément, les cas manuels isolés ci-dessous ont été exécutés sur l’AVD `campusflow` via Expo Go. Cela ne valide pas l’APK de release ni les autres cas du groupe.
+
+| Cas isolé | Résultat | Appareil / build | Preuve |
+|---|---|---|---|
+| Splash natif Light de la build debug installée | PASS visuel partiel | AVD Android 17/API 37, avant chargement JS | `docs/screenshots/phase-15.4/android-emulator-launch.png` |
+| Démarrer Expo Go et afficher l’étape 1 de l’onboarding en Light | PASS | Android 17/API 37, 1080×2400, Expo Go | `docs/screenshots/phase-15.4/android-onboarding-light.png` |
+| Appuyer sur Ignorer et afficher Login en Light | PASS | Même AVD, Expo Go | `docs/screenshots/phase-15.4/android-login-light.png` |
+| Afficher Login en Dark après activation du mode nuit système | PASS visuel partiel | Même AVD, Expo Go; barre système à confirmer sur natif | `docs/screenshots/phase-15.4/android-login-dark.png` |
+| Compiler APK debug Android | PASS compilation | Gradle local; APK installé | Pas une preuve de lancement UI : bundle Metro inaccessible |
+| Lancer l’APK debug et charger son bundle dev-client | BLOCKED | AVD indisponible au second essai; hôte Metro LAN non joignable | Voir rapport fonctionnel |
+| Scénarios iOS / autres écrans authentifiés / profils | BLOCKED | Pas de Mac/Xcode ni API/compte de recette | Voir bloqueurs ci-dessous |
+
+Toutes les autres lignes de la matrice restent **BLOCKED ou non exécutées**. En particulier : aucun login, aucun test de compte Parent/Élève, aucun test d’API, aucun test Homework/progression/notes en production. Les exports JS Android/iOS et tests automatisés ne font pas passer les cases appareil.

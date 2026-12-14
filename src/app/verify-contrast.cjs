@@ -10,4 +10,6 @@ for (const [mode,p] of Object.entries(tokens)) {
   const pairs=[['textPrimary','background',4.5],['textPrimary','surface',4.5],['textPrimary','surfaceElevated',4.5],['textSecondary','background',4.5],['textSecondary','surface',4.5],['textSecondary','surfaceElevated',4.5],['textMuted','surface',4.5],['placeholder','inputBackground',4.5],['primary','surface',3],['danger','surface',3],['success','surface',3]];
   for(const [fg,bg,min] of pairs){const value=ratio(p[fg],p[bg]);console.log(`${mode} ${fg}/${bg}: ${value.toFixed(2)}:1 (min ${min}:1)`);if(value<min)failed=true;}
 }
+const buttonColors = ['#047857', '#065F46', '#064E3B'];
+for(const mode of ['light','dark']) for(const color of buttonColors){const value=ratio('#FFFFFF',color);console.log(`${mode} button text/${color}: ${value.toFixed(2)}:1 (min 4.5:1)`);if(value<4.5)failed=true;}
 if(failed)process.exit(1);

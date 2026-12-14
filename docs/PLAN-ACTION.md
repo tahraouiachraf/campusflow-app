@@ -373,3 +373,21 @@ Configuration Gradle corrigée pour que seule la variante debug utilise la signa
 - ⚠️ Ancien APK release signé Android Debug; ne constitue pas un build distribution. AAB absent. Aucun build EAS ou test production lancé.
 - ⏳ Attendre device(s), backend de recette, comptes fictifs, données de test et AAB signé avant de reprendre; production NO GO.
 - Rapports `MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md`, `MOBILE_ACCEPTANCE_TEST_MATRIX.md`, `MOBILE_DEFECT_REGISTER.md`. Phase 15.5 interdite avant validation.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+
+## Phase 15.4 — état actualisé au 14 décembre 2026
+
+Recette Android partielle via Expo Go (onboarding + login Light/Dark, captures réelles); APK debug construit et installé mais chargement Metro échoué. Suites automatisées (13), TypeScript, exports JS Android/iOS réussis. iOS, modules authentifiés et scénarios métier bloqués par absence de Mac/Xcode, API de recette et comptes fictifs. Expo Doctor 17/18 : stratégie CNG à décider, aucun prebuild/destructif. La Phase 15.5 reste NO GO. Aucun EAS/build release/commit/push/déploiement.
+
+## Nettoyage final mobile — 14 décembre 2026
+
+L’audit de référence a confirmé 232 fichiers suivis et 121 fichiers sous src/. La suppression de 17 icônes Android obsolètes et de 8 modules sans consommateur laisse 206 fichiers suivis, 113 sous src/, sans retirer d’assets de marque ou de dépendances. Les exports JS Android/iOS diminuent d’environ 4,8 Ko chacun; rapports comparatifs et commandes dans `docs/PROJECT_CLEANUP_REPORT.md`.
+
+Contrôles après nettoyage : TypeScript réussi; 13 suites réussies; Expo install check réussi; exports Android/iOS réussis. Expo Doctor 17/18 et 23 avis npm restent suivis comme risques ouverts; aucune validation native/App Store/Play Store supplémentaire n’est revendiquée. Aucun commit, push, build EAS ou déploiement.

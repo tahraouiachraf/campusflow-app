@@ -41,3 +41,10 @@ Aucune capture d’écran réelle n’a été prise pour cette clôture. Les con
 ## Phase 15.4 — dimensions non testées sur appareil
 
 Les six dimensions cibles (320×568, 360×640, 390×844, 430×932, 768×1024 et 1024×1366) restent non exécutées : aucun device/AVD et aucun simulateur iOS. Les exports Metro ne constituent pas un test de layout. Statut terrain **BLOCKED**, voir `MOBILE_ACCEPTANCE_TEST_MATRIX.md`.
+
+## Phase 15.4.0 — couverture responsive/visuelle
+Les assets recolorés conservent leurs dimensions source; le logo principal reste un PNG carré 1024×1024 et les composants gardent les tokens de dimensions et marges en place. Aucun ADB/device n’est connecté à la clôture; les dimensions appareil, captures Light/Dark, tablettes et tailles de police ne sont pas déclarées testées. Répéter la matrice UI-02 sur appareils après build native.
+
+## Mesure appareil effectuée — 14 décembre 2026
+
+Une seule configuration a été exécutée : Android Emulator `campusflow`, 1080×2400 px, 420 dpi, font scale 1.0 (viewport approximatif 411×914 dp). Onboarding et Login tiennent à l’écran dans Expo Go; les captures sont dans `docs/screenshots/phase-15.4/`. Les autres tailles de téléphone, tablette, orientation, texte agrandi, clavier, iOS et lecteur d’écran restent non testés. Ne pas extrapoler ce résultat à la matrice complète.

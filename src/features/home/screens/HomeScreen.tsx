@@ -17,19 +17,18 @@ import {
     brandGradient,
     C,
     getFeatureColors,
+    getThemeColors,
     styles,
 } from '@/theme';
 import type { FeatureColorKey } from '@/theme';
 
 import { CampusIcon } from '@/components/CampusIcon';
-import { EmptyState } from '@/components/EmptyState';
 import { AppErrorState } from '@/components/FeedbackStates';
 import { SchoolProfileCard } from '@/components/SchoolProfileCard';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { HomeDashboardSections } from '@/features/home/components/HomeDashboardSections';
 import { formatSchoolTime, getFirstName, getTimetablePreview } from '@/features/home/homeDashboard';
-import { AppButton } from '@/shared/components';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 import type { AttendanceItem, MessageItem, StudentFinance, TimetableItem, SchoolPage } from '@/types';
@@ -503,7 +502,7 @@ export function HomeScreen({
                     <CampusIcon
                         name="chevron"
                         size={15}
-                        color={C.blue}
+                        color={getThemeColors(darkMode).primary}
                     />
                 </TouchableOpacity>
             </View>
@@ -562,7 +561,7 @@ export function HomeScreen({
                                 <CampusIcon
                                     name="school"
                                     size={23}
-                                    color={C.blue}
+                                    color={getThemeColors(darkMode).primary}
                                 />
                             </View>
                             </TouchableOpacity>
@@ -582,7 +581,7 @@ export function HomeScreen({
                         <CampusIcon
                             name="calendar"
                             size={22}
-                            color={C.blue}
+                            color={getThemeColors(darkMode).primary}
                         />
                     </View>
 

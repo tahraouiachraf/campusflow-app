@@ -1,3 +1,7 @@
+## Identité de marque — mise à jour Phase 15.4.0
+
+La charte active est maintenant verte : #047857 / #065F46, accent #10B981, teinte douce #D1FAE5; Dark #101827, surfaces #1B2638, accent #34D399. Les bleus restent des accents sémantiques de fonctions (information, calendrier/transport, messagerie) et le rouge/orange gardent leurs sens erreur/avertissement. Cette mise à jour supersède les références bleues historiques ci-dessous. Rapport et ratios : docs/BRAND_HARMONIZATION_REPORT.md.
+
 # Design System CampusFlow — React Native
 
 ## Source de référence
@@ -13,7 +17,7 @@ Le screen Menu est la référence graphique unique. Sa mise en œuvre actuelle e
 | Texte principal | #0F2342 | #F1F5F9 | C.dark et palettes |
 | Texte secondaire | #64748B | #A4B5CB / #B4C7E0 selon contexte | Menu et palettes |
 | Bordure | #E2EAF5 | #344760 ou #2B3B51 selon composant | Tokens et palettes |
-| Bleu principal | #0753C8 | Accent #60A5FA dans les composants sombres | C.blue, palette de composant |
+| Vert principal | #047857 → #065F46 | Accent #34D399 dans les composants sombres | tokens primary / accent |
 | Header | #2563EB → #1E40AF | #1E3A5F → #172554 | getHeaderPalette, AppHeader, MenuOverlayHeader et StatusBar transparente |
 | Carte utilisateur | #0869DB → #003DA5 | #1C3457 → #142238 | getMenuAccountPalette |
 | Fond icône active | #EAF2FF | #243B5B | C.navActive et navActiveDark |
@@ -25,7 +29,7 @@ Les valeurs spécifiques d’un contrôle ne doivent pas être remplacées méca
 
 ## Langage visuel du Menu
 
-- Header de marque bleu, logo sur tuile blanche, nom blanc, sous-titre bleu clair, commandes translucides bordées; méta établissement/année sous une séparation légère.
+- Header de marque vert, logo officiel C sur fond teal, nom blanc, sous-titre bleu clair, commandes translucides bordées; méta établissement/année sous une séparation légère.
 - Fond gris bleuté uniforme, cartes blanches en Light et surfaces bleu ardoise en Dark.
 - Carte de compte en dégradé, avatar circulaire à anneau fin et silhouette/photo, décor de cercles subtil, nom blanc et ligne établissement avec icône école.
 - Entrées de liste dans une surface arrondie commune, séparateurs fins, tuile d’icône pastel avec couleur métier.
@@ -338,3 +342,11 @@ HomeworkSummaryCard mutualise les métriques (tons sémantiques), les lignes de 
 ## État global et validations responsive/accessibilité — 14 décembre 2026
 
 Les tokens de contraste vérifiés atteignent les seuils sur les paires listées dans `docs/ACCESSIBILITY_REPORT.md`. Les composites/overlays et tailles de cible nécessitent une inspection appareil; la matrice de validation est dans `docs/RESPONSIVE_TEST_MATRIX.md`. Les rapports ne certifient pas les tests VoiceOver/TalkBack ou rendu physique.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.

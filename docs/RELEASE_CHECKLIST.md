@@ -138,3 +138,23 @@ Phase 15.2 : validations locales terminées; **NO GO recette cible et production
 - [ ] AAB de distribution : l’APK local release présent est signé Android Debug, `versionCode=1`; artefact impropre à la validation Play.
 
 137 scénarios × 2 plateformes : 274 BLOCKED, aucun résultat appareil déclaré PASS. Voir `MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md` et `MOBILE_DEFECT_REGISTER.md`. Production NO GO; ne pas commencer Phase 15.5.
+
+## Phase 15.4.0 — identité et assets natifs
+- [x] Assets de marque, icônes adaptatives Android et ressources splash Light/Dark présents et référencés.
+- [x] Contraste tokens et script d’assertion; exécuter le bilan final rapporté dans docs/BRAND_HARMONIZATION_REPORT.md.
+- [ ] Build Android/iOS native installée puis vérification des icônes/splash et captures Light/Dark sur appareils.
+- [ ] Validation utilisateur de l’identité avant reprise de Phase 15.4.
+- Aucun AAB/EAS build, upload ou publication produit par cette phase.
+
+## Complément recette appareil — 14 décembre 2026
+
+- [x] AVD Android découvert et lancé; Expo Go affiche onboarding et Login en Light/Dark; preuves anonymes dans `docs/screenshots/phase-15.4/`.
+- [x] Vérifier compilation locale d’un APK debug (ne vaut pas release).
+- [ ] Reconnecter le dev-client natif à Metro; faire la recette native Android complète.
+- [ ] Tester sur appareil Android physique et petites/tablettes tailles réelles.
+- [ ] Recette iOS sur Xcode Simulator/device; aucun environnement iOS sur le poste actuel.
+- [ ] Recette Parent/Élève avec API de test et comptes synthétiques; production non utilisée.
+- [ ] Résoudre le contrôle Expo Doctor CNG avec stratégie approuvée; aucun prebuild réalisé.
+- [ ] Lever les risques P0/P1 de sécurité, isolation API et signature release avant GO.
+
+Les captures Expo Go ne prouvent pas l’apparence du splash ni de l’icône dans une release Play/TestFlight. Aucune publication ou build EAS n’a été lancé.

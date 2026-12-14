@@ -4,9 +4,8 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppErrorState, AppLoadingState } from '@/components/FeedbackStates';
 import { AppEmptyState } from '@/components/EmptyState';
-import { Text, t, useLanguage } from '../i18n';
 import { animations, getLoadingPalette } from '../theme';
-import { MotionPreferenceProvider, useReducedMotion, useMotionPreferences } from '@/shared/hooks/useMotionPreferences';
+import { MotionPreferenceProvider, useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 export * from '../shared/components/FinanceComponents';
 export { useReducedMotion, useMotionPreferences } from '@/shared/hooks/useMotionPreferences';
 
@@ -211,7 +210,6 @@ export function ScreenLoadingSkeleton() {
 }
 
 export function LoadingOrEmpty({ loading, emptyText = 'Aucune donnée financière à afficher.', error, onRetry }: { loading: boolean; emptyText?: string; error?: string; onRetry?: () => void }) {
-  const language = useLanguage();
   if (error) return <AppErrorState title="Une erreur est survenue." description={error} onRetry={onRetry} />;
   if (loading) return <AppLoadingState><FinanceReportSkeleton /></AppLoadingState>;
   return <AppEmptyState icon="report" title={emptyText} description="Aucune donnée disponible pour cette période." />;

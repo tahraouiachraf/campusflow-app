@@ -167,3 +167,11 @@ MobileApp détient un seul état de synthèse indexé par le périmètre utilisa
 - Configuration Expo corrigée uniquement pour retirer la propriété non reconnue `android.usesCleartextTraffic`; le manifeste Android principal conserve `false`. Les dossiers natifs existants restent la source effective de l’artefact tant qu’une synchronisation contrôlée n’est pas décidée.
 - `expo-print` et `expo-sharing` ont été retirés après recherche exhaustive sans référence applicative.
 - État de release et limites : `docs/FINAL_PROJECT_STATUS.md` et `docs/PRODUCTION_READINESS_REPORT.md`.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+L’identité mobile, les assets, les tokens Light/Dark et les rapports sont mis à jour. Les contrôles locaux réussis : typecheck, 13 suites, Expo install-check, exports JavaScript Android/iOS. Expo Doctor reste à 17/18 (configuration native Expo non synchronisée); audit npm : 23 (0 critique, 2 élevés, 21 modérés). Aucun appareil ADB connecté; rendu natif Light/Dark non vérifié sur appareil. L’index Git comporte du staging partiel de fichiers de cette intervention, conservé après blocage du contrôle automatique sur une réinitialisation globale. Aucun commit/push/build/déploiement. Références : `docs/BRAND_HARMONIZATION_REPORT.md`, `docs/BRAND_ASSETS_INVENTORY.md`.
+
+## Nettoyage des références — 14 décembre 2026
+
+Le shell utilise `bottomTabForRoute` depuis `src/navigation/routes.ts`; aucun consommateur ne dépendait de `src/navigation/activeTab.ts` ou des libellés historiques `navigationLabels.ts`, désormais retirés. Les anciens `FinanceScreen`, `ReportsScreen` et `MonthlyFinanceGrid` n’étaient pas routés/importés et ont été supprimés; les parcours actifs StudentFinance et la définition partagée FinanceReport restent conservés. Voir `docs/PROJECT_CLEANUP_REPORT.md` pour les tailles et contrôles.

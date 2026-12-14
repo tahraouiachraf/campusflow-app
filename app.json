@@ -8,9 +8,9 @@
     "splash": {
       "image": "./assets/campusflow-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F6F9FE"
+      "backgroundColor": "#F8FAFC"
     },
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
@@ -22,8 +22,8 @@
     "android": {
       "package": "ma.campusflow.app",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/campusflow-icon.png",
-        "backgroundColor": "#0753C8"
+        "foregroundImage": "./assets/campusflow-adaptive-foreground.png",
+        "backgroundColor": "#147D72"
       },
       "edgeToEdgeEnabled": true,
       "blockedPermissions": [
@@ -47,6 +47,19 @@
               "fr",
               "en"
             ]
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/campusflow-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#F8FAFC",
+          "dark": {
+            "image": "./assets/campusflow-icon.png",
+            "backgroundColor": "#101827"
           }
         }
       ]

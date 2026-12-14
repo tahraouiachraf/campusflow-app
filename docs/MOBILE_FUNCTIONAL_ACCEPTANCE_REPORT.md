@@ -81,3 +81,31 @@ Aucun défaut d’interface n’a pu être reproduit sans runtime. Aucune correc
 5. Produire un AAB de test signé par la chaîne attendue avant d’exécuter le parcours release; le présent brief n’autorise pas de build EAS.
 
 **Conclusion Phase 15.4 :** automatisation et exports locaux validés; recette fonctionnelle réelle **non validée / bloquée**. Attendre appareils et environnement de recette. Ne pas commencer Phase 15.5.
+
+## Actualisation de la recette — 14 décembre 2026
+
+Cette actualisation remplace le constat initial « aucun AVD/appareil » ci-dessus. Un AVD Android `campusflow` a pu démarrer (émulateur Pixel x86_64, Android 17 / API 37, 1080×2400, 420 dpi, font scale 1.0). Android Studio, SDK 36/36.1 et ADB sont installés. L’AVD est ensuite devenu indisponible pendant l’essai du development client.
+
+### Exécutions réellement réalisées
+
+- APK `debug` compilé localement avec `:app:assembleDebug` : **BUILD SUCCESSFUL**; installé avec `adb install -r`. C’est un build de débogage local, pas un artefact release ou Play.
+- L’APK installé n’a pas chargé le bundle Metro au premier démarrage et est resté sur le splash. Le lien dev-client a ensuite échoué à joindre Metro (adresse LAN `192.168.10.167:8081`); l’AVD s’est arrêté. Le démarrage natif de l’APK est donc **BLOCKED**, malgré compilation et installation réussies.
+- Expo Go sur le même AVD, avec le serveur Expo déjà actif dans ce dépôt, a rendu l’onboarding en Light; le bouton Ignorer a ouvert Login. Login a été observé en Light et en Dark après changement du mode nuit Android. Captures anonymes : splash natif Light (`android-emulator-launch.png`), onboarding Light (`android-onboarding-light.png`), Login Light (`android-login-light.png`) et Login Dark (`android-login-dark.png`) sous `docs/screenshots/phase-15.4/`.
+- Observation visuelle à confirmer sur binaire natif : dans la capture Expo Go Dark, les icônes de la barre système semblent sombres sur fond sombre. Ce n’est pas classé comme défaut confirmé car le conteneur de test était Expo Go et le test APK natif n’a pas atteint l’interface JS.
+- Aucun identifiant, mot de passe, token, dossier élève ou donnée financière n’a été utilisé ni capturé. Aucun appel manuel à `https://campusflow.ma` n’a été fait.
+
+### Contrôles automatiques et configuration
+
+- `npm run typecheck` : réussi.
+- Les 13 scripts `test:*` (API client, URL serveur, navigation, auth, Home, école, finance, messages, profil, feedback, contraste, i18n, devoirs) : réussis.
+- `npx expo install --check` : exit 0; contrôle effectué sur le catalogue local car le réseau est désactivé, donc versions distantes non vérifiées.
+- `npx expo-doctor` : 17/18. Le seul échec est le contrôle CNG : les dossiers `android/ios` coexistent avec propriétés natives Expo non synchronisées. Aucun prebuild n’a été exécuté.
+- Exports JavaScript Expo Android et iOS : réussis.
+- Build Android debug Gradle : réussi après fourniture temporaire de `ANDROID_HOME`/`ANDROID_SDK_ROOT` au processus; aucun fichier local.properties ni signature release modifié.
+- `git diff --check` : réussi. `git diff --cached --check` : échec avant nettoyage ciblé sur deux espaces finaux déjà présents dans `docs/BRAND_HARMONIZATION_REPORT.md`; le fichier est corrigé et restagé uniquement de façon ciblée; recontrôle final requis.
+
+### État de couverture / blocages
+
+Seuls les scénarios visuels de lancement onboarding, action Ignorer → Login et thème système Light/Dark sont passés dans Expo Go. Les scénarios parent/élève et tous les modules authentifiés demeurent bloqués : l’URL mobile configurée est la production `https://campusflow.ma`, aucune API/base de recette et aucun compte fictif parent/élève ne sont fournis. Aucune requête de test ne sera envoyée en production. Aucun appareil iOS, Xcode, simulateur iOS ou build iOS n’est disponible sur cet hôte Windows. Les tailles tablette, lecteur d’écran, Reduce Motion, taille de texte, erreurs réseau et tests de performance ne sont pas exécutés.
+
+**Décision Phase 15.4 :** recette partielle; la couverture fonctionnelle Android/iOS n’est pas complète. **Phase 15.5 : NO GO** tant que l’API/les comptes de recette, le lancement natif Android, la validation iOS et les risques P0/P1 de sécurité/signature ne sont pas levés.

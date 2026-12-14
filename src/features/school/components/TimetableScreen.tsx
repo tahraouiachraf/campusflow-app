@@ -3,14 +3,12 @@ import { Animated, Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, u
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TimetableItem } from '@/types';
 import { CampusIcon } from '@/components/CampusIcon';
-import { EmptyState } from '@/components/EmptyState';
 import { AppErrorState, AppLoadingState } from '@/components/FeedbackStates';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonBlock, SkeletonRows } from '@/components/Shared';
 import { useMotionPreferences } from '@/shared/hooks/useMotionPreferences';
 import { Text, t, useLanguage } from '@/i18n';
 import { getSchoolPalette } from '@/theme';
-import { AppButton } from '@/shared/components';
 import { durationMinutes, formatDuration, intervalMinutes, isValidTimeRange, safeTimetableDuration, sortTimetableItems, timeLabel, weekdayLabel } from './timetable.utils';
 
 type Props = { items: TimetableItem[]; isStudentAccount?: boolean; studentTotal: number; studentsReady: boolean; studentLoadError: boolean; hasSelectedStudent: boolean; loading: boolean; error: boolean; hasResolved?: boolean; errorMessage?: string; onRetry: () => void; onRetryStudents?: () => void; darkMode: boolean; schoolYearAvailable?: boolean; scopeKey?: string };

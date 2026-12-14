@@ -26,7 +26,7 @@ function SchoolServiceCard({ item, styles, darkMode, cardWidth }: { item: School
   return <Pressable accessibilityRole="button" onPress={item.onPress} style={({ pressed }) => [styles.serviceCard, { width: cardWidth, minWidth: 0, flexGrow: 0, flexShrink: 0 }, pressed && { opacity: 0.86, transform: [{ scale: 0.985 }] }]}>
     <View style={styles.serviceTop}>
       <View style={[styles.serviceIcon, { backgroundColor: background }]}><CampusIcon name={item.icon} size={23} color={color} /></View>
-      {item.badge && item.badge > 0 ? <View style={styles.badge}><Text style={styles.badgeText}>{item.badge > 99 ? '99+' : item.badge}</Text></View> : <CampusIcon name="chevron" size={18} color={darkMode ? '#8EA4C2' : '#8798AE'} />}
+      {item.badge && item.badge > 0 ? <View style={styles.badge}><Text style={styles.badgeText}>{item.badge > 99 ? '99+' : item.badge}</Text></View> : <CampusIcon name="chevron" size={18} color={palette.muted} />}
     </View>
     <View style={styles.serviceText}>
       <Text style={styles.serviceTitle} numberOfLines={2}>{t(language, item.title)}</Text>

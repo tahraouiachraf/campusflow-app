@@ -89,3 +89,19 @@ L’inventaire statique des 18 routes v1 et les tests API locaux sont consignés
 **Résultat : recette terrain BLOCKED, production NO GO.** Inventaire : Android SDK 36/36.1 et Android Studio présents, mais ADB ne voit aucun appareil et aucun AVD n’est créé. Windows ne fournit ni Xcode/`xcrun`, ni simulateur ou device iOS. L’URL configurée pour le mobile est l’API de production `campusflow.ma`; aucun endpoint de recette authentifiée ni comptes fictifs n’a été fourni, donc aucun trafic de recette/production n’a été généré. Le backend local utilise MySQL `manahij_school` dans son `.env`; seuls les tests PHPUnit explicitement forcés par `phpunit.xml` sur SQLite `:memory:` ont été lancés.
 
 La matrice compte 137 scénarios uniques, soit 274 exécutions Android/iOS : 0 PASS manuel, 0 FAIL, 274 BLOCKED, 0 NOT RUN (le blocage est explicitement enregistré). Exports JS Android/iOS réussis; aucune capture réelle. Un ancien APK `release` (7 déc., code 1, version 0.1.0) est signé `Android Debug` et ne valide pas le build Play. Détails : `docs/MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md`, `docs/MOBILE_ACCEPTANCE_TEST_MATRIX.md`, `docs/MOBILE_DEFECT_REGISTER.md`.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+
+Résultats actualisés Phase 15.4.0 : typecheck, 13 suites de vérification, Expo install-check et exports JS Android/iOS PASS. Expo Doctor 17/18 avec avertissement CNG de synchronisation native; npm audit 23 avis (2 élevés, 21 modérés). Aucun appareil connecté pour contrôle natif. Détails docs/BRAND_HARMONIZATION_REPORT.md.
+
+## État de recette Phase 15.4 — 14 décembre 2026
+
+Mise à jour de la recette après disponibilité temporaire d’un AVD. Les tests automatiques et exports Android/iOS sont verts; `expo-doctor` reste 17/18 (configuration native/CNG uniquement). APK debug local compilé et installé; le lancement de son bundle est resté bloqué par la liaison Metro et l’AVD s’est arrêté. Dans Expo Go, trois captures réelles sans données personnelles sont disponibles pour onboarding Light et Login Light/Dark (`docs/screenshots/phase-15.4/`).
+
+Aucune recette authentifiée, aucun écran de module connecté, aucun appel production et aucun test iOS physique/simulateur. Les P0/P1 et limites identifiés dans `MOBILE_DEFECT_REGISTER.md` restent ouverts. **Phase 15.4 est partiellement exécutée, pas une validation complète; décision de passage Phase 15.5 : NO GO.**

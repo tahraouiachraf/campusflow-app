@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { AppBadge, AppButton, AppCard, AppSection, AppText } from '@/shared/components';
 import { AppErrorState } from '@/components/FeedbackStates';
@@ -193,21 +193,6 @@ function StudentContext({ student, yearName, darkMode }: { student: ApiStudent; 
       <View style={{ flex: 1, minWidth: 0 }}><AppText variant="bodyMedium" darkMode={darkMode} numberOfLines={2}>{student.first_name} {student.last_name}</AppText><AppText variant="caption" tone="secondary" darkMode={darkMode} numberOfLines={2}>{[student.classroom, yearName ? `${t(language, 'Année scolaire')} ${yearName}` : null].filter(Boolean).join(' · ')}</AppText></View>
     </View>
   </AppCard>;
-}
-
-function HomeworkSummaryCards({ summary, darkMode }: { summary: HomeworkSummary; darkMode: boolean }) {
-  const language = useLanguage();
-  const metrics = [
-    { label: 'À faire', value: summary.pending_count, icon: 'calendar' as const, tone: 'warning' as const },
-    { label: 'Terminés', value: summary.completed_count, icon: 'check' as const, tone: 'success' as const },
-    { label: 'En retard', value: summary.overdue_count, icon: 'calendar' as const, tone: 'danger' as const },
-  ];
-  return <View accessibilityLabel={t(language, 'Synthèse des devoirs')} style={{ flexDirection: 'row', gap: 8 }}>
-    {metrics.map(metric => <AppCard key={metric.label} darkMode={darkMode} variant="outlined" padding="compact" style={{ flex: 1, minWidth: 0 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><CampusIcon name={metric.icon} size={15} color={getThemeColors(darkMode)[metric.tone]} /><AppText variant="caption" tone="secondary" darkMode={darkMode} numberOfLines={2} style={{ flex: 1 }}>{t(language, metric.label)}</AppText></View>
-      <AppText variant="sectionTitle" tone={metric.tone} darkMode={darkMode} style={{ marginTop: 6 }}>{metric.value}</AppText>
-    </AppCard>)}
-  </View>;
 }
 
 function SubjectPill({ label, selected, onPress, darkMode }: { label: string; selected: boolean; onPress: () => void; darkMode: boolean }) {

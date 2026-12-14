@@ -1,12 +1,12 @@
 import React from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 import type { ApiStudent } from '@/api';
 import type { AttendanceItem, MessageItem, StudentFinance } from '@/types';
-import { AppBadge, AppButton, AppCard, AppDivider, AppListItem, AppSection, AppText } from '@/shared/components';
+import { AppBadge, AppCard, AppDivider, AppListItem, AppSection, AppText } from '@/shared/components';
 import { SkeletonRows } from '@/components/Shared';
 import { AppErrorState } from '@/components/FeedbackStates';
 import { money } from '@/shared/utils/currency';
-import { Text, t, useLanguage } from '@/i18n';
+import { t, useLanguage } from '@/i18n';
 import { getThemeColors, spacing } from '@/theme/tokens';
 import { nearestOutstandingDueDate, summarizeAttendance } from '../homeDashboard';
 import { sortMessagesChronologically } from '@/features/school/components/messages/messages.utils';
@@ -74,8 +74,6 @@ function Metric({ label, value, tone, darkMode }: { label: string; value: number
 
 export function HomeDashboardSections({ student, attendance, attendanceLoading, attendanceError, attendancePeriod, finance, financeLoading, financeError, messages, messagesLoading, messagesError, homeworkSummary, homeworkSummaryLoading, homeworkSummaryError, retryHomeworkSummary, openHomework, openHomeworkDetail, retryAttendance, retryFinance, retryMessages, unreadMessages, darkMode, openAttendance, openPayments, openMessages }: Props) {
   const language = useLanguage();
-  const { width } = useWindowDimensions();
-  const columns = width >= 600 ? 4 : 2;
   const gap = spacing.sm;
   const attendanceSummary = summarizeAttendance(attendance);
   const period = formatPeriod(attendancePeriod, language);

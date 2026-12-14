@@ -25,12 +25,12 @@ type StudentsScreenProps = {
   select: (student: ApiStudent) => void;
   hasError?: boolean;
   errorText?: string;
-  darkMode?: boolean;
+  darkMode: boolean;
   retry?: () => void;
   schoolYearAvailable?: boolean;
 };
 
-export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, canLoadMore, loadMore, total, select, hasError = false, errorText, darkMode = false, retry, schoolYearAvailable = true }: StudentsScreenProps) {
+export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, canLoadMore, loadMore, total, select, hasError = false, errorText, darkMode, retry, schoolYearAvailable = true }: StudentsScreenProps) {
   const language = useLanguage();
   const palette = getStudentsPalette(darkMode);
   const styles = useMemo(() => createStudentsStyles(getStudentsPalette(darkMode)), [darkMode]);
@@ -45,7 +45,6 @@ export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, ca
     <View style={styles.section}>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.sectionTitle}>{t(language, 'Élèves associés')}</Text>
-        <Text style={styles.sectionSubtitle}>{t(language, 'Consultez les dossiers scolaires de vos enfants')}</Text>
       </View>
       <View style={styles.countBadge} accessibilityLabel={`${total} ${t(language, total === 1 ? 'enfant' : 'enfants')}`}>
         <Text style={styles.countText}>{total}</Text>

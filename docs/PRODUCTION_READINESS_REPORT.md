@@ -26,7 +26,7 @@
 | Contraste | Assertions passent; ratios détaillés ci-dessous |
 | Traductions | 219 clés littérales inspectées; aucun mapping littéral manquant selon le vérificateur |
 | `git diff --check`, `git diff --cached --check` | Réussis avant les dernières modifications dépendances/docs; relance finale requise |
-| npm audit | Après mise à jour compatible non-force : 25 avis, 0 critique, 3 élevés, 22 modérés; relance finale requise |
+| npm audit | Baseline antérieure : 25 avis; après modifications Phase 15.4.0 : 23 avis, 0 critique, 2 élevés, 21 modérés. |
 | Android release local | Configuration Gradle met `signingConfigs.debug` sur `release` : bloquant pour un build local distribuable |
 | API auth/isolation live, appareil Android/iOS, App Review/TestFlight | Non exécutés; ne pas annoncer réussite |
 
@@ -69,3 +69,16 @@ La couverture locale a été étendue au-delà des devoirs : 18 routes auditées
 ## Phase 15.4 — décision de recette (14 décembre 2026)
 
 NO GO production maintenu. Les scénarios appareil sont bloqués (aucun device/AVD Android; pas de Xcode/iOS) et l’API configurée est production, sans endpoint préproduction authentifié. Aucun appel de production n’a été fait. Les tests mobiles locaux (13 suites), exports JavaScript et 16 tests Laravel SQLite mémoire réussissent, mais ne remplacent pas la recette Parent/Élève. Un APK antérieur nommé release est signé par `Android Debug` (code 1, version 0.1.0); aucun AAB de distribution disponible. Voir le rapport Phase15.4 et le registre des blocages.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+
+Phase 15.4.0 : identité de marque mobile verte intégrée, mais publication demeure NO GO tant que la signature, les risques sécurité/dépendances et les validations terrain ne sont pas levés. Expo Doctor : 17/18 (config native non synchronisée); npm audit : 23 avis (2 élevés, 21 modérés). Exports JS réussis ne valent pas builds natifs. Voir docs/BRAND_HARMONIZATION_REPORT.md.
+## Mise à jour Phase 15.4 — 14 décembre 2026
+
+La recette réelle est partielle : tests automatiques/export Android-iOS réussis; compilation APK debug Android réussie; rendu Expo Go Android limité à Onboarding et Login Light/Dark avec captures. Aucun parcours parent/élève ni API de production n’a été testé. iOS appareil/simulateur reste indisponible. L’Expo Doctor demeure à 17/18 sur le contrôle de synchronisation native/CNG. Cette recette ne clôt ni le risque de signature AAB, ni l’isolation serveur P0/P1, ni les advisories npm ouverts. État production maintenu **NO GO**.

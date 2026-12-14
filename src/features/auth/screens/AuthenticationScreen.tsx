@@ -1,9 +1,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Linking, Text as NativeText, Animated, Easing, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Alert, Linking, Text as NativeText, Animated, Easing, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import { Text, useLanguage, t } from '@/i18n';
-import { C, getLoginPalette, styles } from '@/theme';
+import { C, getLoginPalette, getThemeColors, isDarkModeActive, styles } from '@/theme';
 import { CampusIcon } from '@/components/CampusIcon';
 import { AnimatedLoginWaveBackground } from '@/components/AnimatedLoginWaveBackground';
 import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
@@ -92,7 +92,7 @@ function AuthLayout({
               <CampusIcon
                 name="school"
                 size={31}
-                color={C.blue}
+                color={getThemeColors(isDarkModeActive()).primary}
               />
             </View>
 
@@ -128,6 +128,7 @@ export function SettingsScreen({
   back,
 }: SettingsScreenProps) {
   const language = useLanguage();
+  const themeColors = getThemeColors(isDarkModeActive());
 
   return (
     <AuthLayout
@@ -145,7 +146,7 @@ export function SettingsScreen({
         autoCorrect={false}
         keyboardType="url"
         placeholder="https://votre-ecole.example"
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor={themeColors.placeholder}
         value={draft}
         onChangeText={setDraft}
         style={styles.input}
@@ -176,7 +177,7 @@ export function SettingsScreen({
       </TouchableOpacity>
 
       <View style={styles.privacyNote}>
-        <CampusIcon name="shield" size={19} color="#16A34A" />
+        <CampusIcon name="shield" size={19} color={themeColors.success} />
 
         <Text style={styles.privacyText}>
           Votre mot de passe n’est pas enregistré.
@@ -228,6 +229,22 @@ export function LoginScreen({
 }: LoginScreenProps) {
   const language = useLanguage();
   const { width, height } = useWindowDimensions();
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSubscription = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
+    const hideSubscription = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+  const brandBottomMargin = keyboardVisible
+    ? Math.max(8, Math.min(16, height * 0.02))
+    : height < 640
+      ? Math.max(10, height * 0.02)
+      : Math.min(56, 14 + (height - 640) * 0.2);
   const insets = useSafeAreaInsets();
   const compact = width < 375;
   const short = height < 820;
@@ -280,7 +297,7 @@ export function LoginScreen({
     <KeyboardAvoidingView style={loginStyles.viewport} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={[loginStyles.scroll, { paddingHorizontal: compact ? 16 : 22, paddingTop: Math.max(insets.top + (short ? 4 : 10), short ? 10 : 24), paddingBottom: Math.max(insets.bottom, 10) }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentInsetAdjustmentBehavior="never">
         <View style={loginStyles.body}>
-          <Animated.View style={[loginStyles.brand, { marginBottom: short ? 18 : 24 }, { opacity: brandProgress, transform: [{ translateY: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}>
+          <Animated.View style={[loginStyles.brand, { marginBottom: brandBottomMargin }, { opacity: brandProgress, transform: [{ translateY: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}>
             <Image source={require('../../../../assets/campusflow-icon.png')} style={[loginStyles.brandIcon, { width: compact ? 64 : 72, height: compact ? 64 : 72, borderRadius: compact ? 19 : 21 }]} resizeMode="contain" accessibilityLabel="CampusFlow" />
             <NativeText style={[loginStyles.brandName, { color: palette.title, fontSize: compact ? 29 : 32 }]}>Campus<NativeText style={{ color: palette.flow }}>Flow</NativeText></NativeText>
             <Text style={[loginStyles.brandSub, { color: palette.secondary }]}>{language === 'fr' ? 'ESPACE SCOLAIRE' : 'SCHOOL SPACE'}</Text>

@@ -4,8 +4,8 @@
 - Phase 15 non clôturée. P0 isolation backend et certificat AAB; P1 vulnérabilités npm, appareils/API/store.
 - Production, Android et iOS : NO GO. Phases 17–21 non commencées.
 - TypeScript, 13 suites, Expo install-check et exports JS Android/iOS réussis après les mises à jour compatibles et la déduplication.
-- Expo Doctor 17/18. Npm audit : 25 avis (0 critique, 3 élevés, 22 modérés).
-- Aucune modification staged par cette intervention; aucun commit, push, build cloud ou publication.
+- Expo Doctor 17/18. Npm audit après installation du splash : 23 avis (0 critique, 2 élevés, 21 modérés).
+- L’index Git contient des ressources staged pendant l’intervention; aucun commit, push, build cloud ou publication.
 - Rapports consolidés : docs/FINAL_PROJECT_STATUS.md, docs/PRODUCTION_READINESS_REPORT.md et docs/RECETTE_FONCTIONNELLE.md.
 
 ---
@@ -52,7 +52,7 @@ Les constats détaillés, priorités, impacts, fichiers et solutions figurent da
 - [x] NAV-05-07 — Restaurer le scroll au retour et démarrer les nouvelles destinations en haut.
 - [🧪] NAV-05-08 — TypeScript, Expo install check, diff check, assertions et exports Metro Android/iOS passés; revue visuelle appareil en attente. Expo Doctor : 15/18, dont deux alertes de configuration déjà documentées et un échec réseau React Native Directory.
 
-Fichiers Phase 05 : src/navigation/routes.ts, src/navigation/useAppNavigation.ts, src/navigation/activeTab.ts, src/components/BottomNavigation.tsx, src/components/PageHeader.tsx, src/features/menu/screens/MenuScreen.tsx, src/app/MobileApp.tsx.
+Fichiers Phase 05 : src/navigation/routes.ts, src/navigation/useAppNavigation.ts, src/components/BottomNavigation.tsx, src/components/PageHeader.tsx, src/features/menu/screens/MenuScreen.tsx, src/app/MobileApp.tsx.
 Dernière action Phase 05 : assertions et exports Android/iOS. L’utilisateur a validé l’implémentation Phase 05; la revue appareil reste suivie comme une vérification terrain ouverte.
 
 ## Phase 06 — Authentification et session (10 décembre 2026)
@@ -318,3 +318,44 @@ Dernière tâche terminée : vérifications automatisées locales et rapports Ph
 - ⚠️ ACC-15.4-05 — Doctor 17/18; diff cached check conserve 5 whitespace préexistants; `npm audit` 23 (2 hauts, 21 modérés).
 - ⏳ ACC-15.4-06 — Reprendre uniquement quand device(s), API préproduction isolée et comptes fictifs sont fournis. Aucun test prod/EAS build/commit/push.
 - Rapports : `docs/MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md`, `docs/MOBILE_ACCEPTANCE_TEST_MATRIX.md`, `docs/MOBILE_DEFECT_REGISTER.md`. Production NO GO; Phase 15.5 non commencée.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+## Phase 15.4 — progression au 14 décembre 2026
+
+- ✅ Environnement inventorié : SDK/Studio/ADB, AVD `campusflow`, Expo Go; hôte iOS absent.
+- ✅ TypeScript, 13 suites automatisées, Expo install-check (mode hors ligne) et exports JS Android/iOS vérifiés.
+- ✅ APK debug compilé et installé; capture Expo Go Android onboarding + Login Light/Dark.
+- 🧪 Splash Expo SDK54 : `expo-system-ui ~6.0.9` ajouté et `userInterfaceStyle` réglé sur `automatic`; config introspectée sans les avertissements précédents. Rendu du vrai splash release reste à vérifier.
+- ⚠️ Expo Doctor 17/18 : dossiers natifs et config Expo non synchronisés sans CNG/prebuild.
+- ❌ Recette native APK, iOS, API, profils Parent/Élève, autres modules et accessibilité appareil bloqués (Metro/AVD, absence Xcode/API recette/comptes fictifs).
+- ❌ Phase 15.5 non autorisée à commencer : statut NO GO.
+
+Dernière tâche réalisée : recette réelle onboarding et Login Android Expo Go en Light/Dark; prochaine action : relancer Android avec bundler/dev-client accessible et obtenir API de recette + comptes synthétiques, puis exécuter les matrices Android/iOS. Aucun commit/push/build EAS/déploiement.
+
+## Nettoyage projet mobile — 14 décembre 2026
+
+- ✅ CLEANUP-02 — Retirer les ressources Android générées et modules TypeScript sans référence, alléger le shell sans modifier le comportement, préserver tous les changements Git antérieurs. 26 fichiers retirés (422 994 octets); aucun asset actif ni aucune dépendance supprimés.
+- ✅ Vérifications : typecheck normal et strict, 13/13 suites, Expo install-check, exports Android/iOS, diff checks.
+- ⚠️ Restent ouverts : Expo Doctor 17/18 (configuration native mixte), `npm audit` 23 avis (2 hauts, 21 modérés), recette appareil/natif et critères de publication suivis dans les rapports Phase 15.
+- Rapport : `docs/PROJECT_CLEANUP_REPORT.md`. Aucun commit, push, build EAS ou déploiement.
+## Correction My Children — 14 décembre 2026
+
+- ✅ Cause corrigée : `darkMode` était omis lors du rendu de `StudentsScreen`, qui retombait sur Light Mode. La page reçoit maintenant le thème global.
+- ✅ Palette de l'écran : surfaces, textes, placeholders, bordures et accents élèves dérivés des tokens Light/Dark; accents de marque élèves passés au vert. Cartes espacées de 12 dp.
+- ✅ Contrôle global ciblé : aucun autre écran vérifié n'a présenté de mélange Light/Dark confirmé; couleurs fonctionnelles (information, statut, erreur) restent sémantiques.
+- ✅ TypeScript, contrastes, i18n, 11 suites métier, `git diff --check` et `git diff --cached --check` exécutés avec succès.
+- ⚠️ Rendu visuel appareil FR/EN Light/Dark à confirmer sur appareil/émulateur après installation du build de développement.
+
+## Vérification globale des écrans — 14 décembre 2026
+
+- ✅ Corrections de thème confirmées : Header, erreur Vie scolaire, Menu, Home, Login/Configuration, Profil, icône par défaut; props de thème requises pour éviter les oublis.
+- ✅ TypeScript, 13 suites existantes, `test:theme`, contrastes, i18n, exports Android/iOS et diff checks réussis.
+- ⚠️ `expo-doctor` 16/18 (configuration native mixte; vérification React Native Directory bloquée réseau); `expo install --check` valide le cache local uniquement.
+- ❌ Recette visuelle/fonctionnelle sur appareil et matrice responsive bloquées : ADB et appareil non accessibles dans la session.
+- Rapport : `docs/GLOBAL_SCREENS_VALIDATION_REPORT.md`. Aucun changement backend, API, permission ou feature flag; aucun commit, push, build EAS ou déploiement.

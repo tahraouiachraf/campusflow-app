@@ -48,21 +48,21 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
             <View style={[s.appearanceCard, darkMode && s.darkCard]}>
               <View style={[s.appearanceInner, darkMode && s.darkInner]}>
                 <View style={[s.appearanceRow, s.appearanceDivider, darkMode && s.darkDivider]}>
-                    <View style={[s.languageIcon, darkMode && s.darkIconTile]}><CampusIcon name={darkMode ? 'moon' : 'sun'} size={20} color={C.blue}/></View>
+                    <View style={[s.languageIcon, darkMode && s.darkIconTile]}><CampusIcon name={darkMode ? 'moon' : 'sun'} size={20} color={themeColors.primary}/></View>
                     <Text style={[s.appearanceLabel, darkMode && s.darkText]}>{t(language, darkMode ? 'Mode sombre' : 'Mode clair')}</Text>
                     <Switch value={darkMode} onValueChange={onToggleDarkMode} accessibilityRole="switch" accessibilityLabel={t(language, 'Mode sombre')} trackColor={{ false: themeColors.border, true: themeColors.primarySoft }} thumbColor={themeColors.surface} />
                 </View>
                 <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: languageExpanded }} accessibilityLabel={t(language, 'Langue') + ': ' + (language === 'fr' ? t(language, 'Français') : 'English')} style={s.appearanceRow} onPress={() => setLanguageExpanded(value => !value)}>
-                    <View style={[s.languageIcon, darkMode && s.darkIconTile]}><CampusIcon name="language" size={20} color={C.blue}/></View>
+                    <View style={[s.languageIcon, darkMode && s.darkIconTile]}><CampusIcon name="language" size={20} color={themeColors.primary}/></View>
                     <Text style={[s.appearanceLabel, darkMode && s.darkText]}>{t(language, 'Langue')}</Text>
-                    <Text style={s.languageValue}>{language === 'fr' ? t(language, 'Français') : 'English'}</Text>
+                    <Text style={[s.languageValue, { color: themeColors.textSecondary }]}>{language === 'fr' ? t(language, 'Français') : 'English'}</Text>
                     <CampusIcon name="chevron" size={18} color={themeColors.textSecondary}/>
                 </TouchableOpacity>
-                {languageExpanded ? <View style={[s.languageChoices, darkMode && s.darkDivider]}>{(['fr', 'en'] as Language[]).map(option => <TouchableOpacity key={option} accessibilityRole="radio" accessibilityState={{ selected: language === option }} onPress={() => { changeLanguage(option); setLanguageExpanded(false); }} style={[s.languageChoice, language === option && s.languageChoiceActive]}><Text style={[s.languageChoiceText, language === option && s.languageChoiceTextActive]}>{option === 'fr' ? t(language, 'Français') : 'English'}</Text>{language === option ? <CampusIcon name="check" size={16} color={C.white}/> : null}</TouchableOpacity>)}</View> : null}
+                {languageExpanded ? <View style={[s.languageChoices, darkMode && s.darkDivider]}>{(['fr', 'en'] as Language[]).map(option => <TouchableOpacity key={option} accessibilityRole="radio" accessibilityState={{ selected: language === option }} onPress={() => { changeLanguage(option); setLanguageExpanded(false); }} style={[s.languageChoice, language === option && [s.languageChoiceActive, { backgroundColor: darkMode ? themeColors.primarySoft : themeColors.primary }]]}><Text style={[s.languageChoiceText, { color: themeColors.textSecondary }, language === option && s.languageChoiceTextActive, language === option && { color: darkMode ? themeColors.primary : themeColors.onPrimary } ]}>{option === 'fr' ? t(language, 'Français') : 'English'}</Text>{language === option ? <CampusIcon name="check" size={16} color={C.white}/> : null}</TouchableOpacity>)}</View> : null}
               </View>
             </View>
             <TouchableOpacity accessibilityRole="button" onPress={logout} style={[s.logout, darkMode && s.darkCard]}><CampusIcon name="logout" size={20} color={themeColors.danger}/><Text style={[s.logoutText, { color: themeColors.danger }]}>{t(language, 'Se déconnecter')}</Text></TouchableOpacity>
-            <Text style={s.footer}>CampusFlow · {t(language, !isSupportedProfile ? 'Compte' : isStudentAccount ? 'Espace élève' : 'Espace famille')}</Text>
+            <Text style={[s.footer, { color: themeColors.textSecondary } ]}>CampusFlow · {t(language, !isSupportedProfile ? 'Compte' : isStudentAccount ? 'Espace élève' : 'Espace famille')}</Text>
         </ScrollView>
     </View>;
 }

@@ -62,3 +62,20 @@ Les tests automatisés locaux ne cochent pas les cas terrain ci-dessus et ne rem
 **Résultat : recette terrain BLOCKED, production NO GO.** Inventaire : Android SDK 36/36.1 et Android Studio présents, mais ADB ne voit aucun appareil et aucun AVD n’est créé. Windows ne fournit ni Xcode/`xcrun`, ni simulateur ou device iOS. L’URL configurée pour le mobile est l’API de production `campusflow.ma`; aucun endpoint de recette authentifiée ni comptes fictifs n’a été fourni, donc aucun trafic de recette/production n’a été généré. Le backend local utilise MySQL `manahij_school` dans son `.env`; seuls les tests PHPUnit explicitement forcés par `phpunit.xml` sur SQLite `:memory:` ont été lancés.
 
 La matrice compte 137 scénarios uniques, soit 274 exécutions Android/iOS : 0 PASS manuel, 0 FAIL, 274 BLOCKED, 0 NOT RUN (le blocage est explicitement enregistré). Exports JS Android/iOS réussis; aucune capture réelle. Un ancien APK `release` (7 déc., code 1, version 0.1.0) est signé `Android Debug` et ne valide pas le build Play. Détails : `docs/MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md`, `docs/MOBILE_ACCEPTANCE_TEST_MATRIX.md`, `docs/MOBILE_DEFECT_REGISTER.md`.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+
+## Exécution observée — Phase 15.4, 14 décembre 2026
+
+Complément à la matrice prévue : AVD `campusflow` Android 17/API 37, Expo Go : onboarding Light, action Ignorer vers Login Light, puis Login Dark testés visuellement et capturés dans `docs/screenshots/phase-15.4/`. Ce sont les seuls scénarios manuels réussis; aucune API ni compte n’a été utilisé. APK debug compile/installe mais l’accès Metro échoue. Les cas métier, iOS, accessibilité lecteur d’écran, erreur réseau, multi-profils, tailles texte/tablette et mesures de performance restent à exécuter sur environnements adaptés. L’API de production n’a pas été sollicitée.
+
+
+## Vérification globale du 14 décembre 2026
+
+La validation statique et technique passe, mais la recette visuelle et responsive reste bloquée faute d’ADB/appareil dans la session. Résultats, écrans, limites et matrices : [GLOBAL_SCREENS_VALIDATION_REPORT.md](GLOBAL_SCREENS_VALIDATION_REPORT.md). Aucun parcours E2E sur appareil n’est revendiqué.

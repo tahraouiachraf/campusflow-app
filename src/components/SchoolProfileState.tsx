@@ -4,7 +4,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { AppErrorState } from '@/components/FeedbackStates';
 import { AppButton } from '@/shared/components';
 import { getConfiguredLegalUrl } from '@/config/legalLinks';
-import { Text, t, useLanguage } from '@/i18n';
+import { t, useLanguage } from '@/i18n';
 
 export type SchoolProfileStateKind =
   | 'parent-empty'
@@ -55,12 +55,12 @@ const copy: Record<SchoolProfileStateKind, { icon: 'children' | 'profile' | 'sch
 
 export function SchoolProfileState({
   kind,
-  darkMode = false,
+  darkMode,
   errorMessage,
   onRetry,
 }: {
   kind: SchoolProfileStateKind;
-  darkMode?: boolean;
+  darkMode: boolean;
   errorMessage?: string;
   onRetry?: () => void;
 }) {

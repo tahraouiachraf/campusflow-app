@@ -20,3 +20,18 @@ Aucun défaut fonctionnel de l’application n’a été classé FAIL : les parc
 - Anomalies visuelles fonctionnelles : NOT RUN/BLOCKED, non évaluables sans runtime.
 - Corrections de code produit : aucune; les seuls changements de cette phase sont les rapports/checklists.
 - État production : **NO GO** jusqu’à clôture des P0 et validation humaine du rapport.
+
+## Actualisation des bloqueurs et constats — 14 décembre 2026
+
+Cette section remplace les anciens constats d’absence totale d’environnement Android/capture. Aucune anomalie fonctionnelle confirmée n’a été corrigée dans le produit pendant cette recette; seuls `app.json` et les dépendances Splash nécessaires ont été ajustés pour permettre la configuration Dark Expo SDK 54. Les modifications de marque/native du lot 15.4.0 sont conservées.
+
+| ID | Priorité | Statut | Constat actualisé | Action |
+|---|---|---|---|---|
+| ACC-BLOCK-01 | P0 recette | Partiellement levé | SDK/ADB/Studio présents; AVD `campusflow` démarre et Expo Go a affiché onboarding puis Login Light/Dark. L’APK debug compile et s’installe, mais son client dev ne charge pas Metro; AVD ensuite indisponible. | Relancer AVD et connecter le dev-client via un hôte/port joignable; tester les parcours natifs complets. |
+| ACC-BLOCK-02 | P0 recette iOS | BLOCKED | Toujours Windows, sans `xcodebuild`, Xcode ou simulateur/appareil iOS. | Exécuter recette iOS sur Mac/Xcode ou device physique avec build installable. |
+| ACC-BLOCK-03 | P0 recette API | BLOCKED | Le mobile pointe vers production `https://campusflow.ma`; aucun environnement isolé ni compte synthétique; aucun appel production n’a été fait. | Fournir URL/base de recette et comptes fictifs contrôlés Parent 0/1/N + Élève. |
+| CONF-15.4-DARK-01 | P1 à confirmer | À confirmer | Capture Login Dark Expo Go : icônes/statusbar paraissent sombres sur fond sombre, alors que le contenu est en Dark. Le code racine choisit déjà le style clair lorsque Dark est actif. | Confirmer avec APK natif réellement chargé; ne pas attribuer à l’app avant test hors Expo Go. |
+| CONF-15.4-CNG-01 | P1 | Ouvert | `expo-doctor` 17/18; le seul échec porte sur `android/ios` présents avec des champs app.json non synchronisés sans prebuild. | Définir la stratégie native/CNG dans une phase autorisée; aucun prebuild ici. |
+| ACC-CAP-01 | P2 | Partiellement levé | Trois captures réelles Expo Go Android, onboarding Light et Login Light/Dark, sans données de compte. Aucune capture iOS, module authentifié ou binaire release. | Compléter les captures sur device/build recette, FR/EN et modules autorisés. |
+
+Les P0/P1 historiques restent ouverts : signature/chaîne AAB de distribution, isolation des données API en production, portée des rôles mobiles et audit de vulnérabilités npm (23 advisories : 2 hautes, 21 modérées, zéro critique au dernier état documenté). Aucun changement de permission ni vérification de production n’a été effectué.
