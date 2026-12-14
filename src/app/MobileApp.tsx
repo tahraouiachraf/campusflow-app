@@ -2,9 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { isRunningInExpoGo } from 'expo';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Appearance, BackHandler, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { AppState, Appearance, BackHandler, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { LanguageProvider, Text, t, useLanguage, useSetLanguage } from '@/i18n';
-import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
 import { AppLoadingState } from '@/components/FeedbackStates';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
@@ -19,7 +18,7 @@ import { ApiError } from '@/api';
 import type { ApiSchool, ApiStudent } from '@/api';
 import { C, setThemeMode, styles } from '@/theme';
 import { currentSchoolMonth, errorMessage, monthDates } from '@/utils';
-import type { AttendanceItem, GradeItem, LoginResult, MessageItem, Pagination, SchoolPage, StudentFinance, Tab, TimetableItem, TransportItem } from '@/types';
+import type { AttendanceItem, GradeItem, LoginResult, MessageItem, Pagination, SchoolPage, StudentFinance, TimetableItem, TransportItem } from '@/types';
 import { SettingsScreen, LoginScreen } from '@/features/auth/screens/AuthenticationScreen';
 import { HomeScreen } from '@/features/home/screens';
 import { StudentsScreen } from '@/features/students/screens';
@@ -33,7 +32,6 @@ import * as SecureStore from 'expo-secure-store';
 import { DEFAULT_SERVER_URL, MOBILE_FEATURES } from '@/config/app';
 import { STORAGE_KEYS } from '@/config/storageKeys';
 import { bottomTabForRoute, routeFromMenuDestination, routeFromSchoolPage, schoolPageFromRoute, ROUTE_PRESENTATION } from '@/navigation/routes';
-import type { AppRoute } from '@/navigation/routes';
 import { useAppNavigation } from '@/navigation/useAppNavigation';
 import { authenticate, endSession, fetchAccessibleSchools, fetchCurrentUser, updatePassword } from '@/features/auth/services/authApi';
 import { useResponsive } from '@/shared/hooks/useResponsive';
@@ -44,6 +42,8 @@ import { fetchStudentAttendance, fetchStudentFinance, fetchStudentGrades } from 
 import { getInitialStudentSelection, resolveMobileAccountProfile } from '@/shared/utils/accountRoles';
 import { loginErrorKey, sessionRestoreErrorKey } from '@/features/auth/authenticationRules';
 import { isAllowedServerUrl } from '@/features/auth/serverUrlRules';
+import { fetchHomeworkSummary } from '@/features/homework/homeworkApi';
+import type { HomeworkSummary } from '@/features/homework/homework.types';
 
 type StoredSession = { serverUrl: string; token: string };
 let notificationsModulePromise: Promise<typeof import('expo-notifications') | null> | null = null;
@@ -161,6 +161,9 @@ function MobileAppShell() {
   const financeDataScope = useRef('');
   const attendanceDataScope = useRef('');
   const [portalOpen, setPortalOpen] = useState(false);
+  const [homeworkDetailId, setHomeworkDetailId] = useState<string | null>(null);
+  const [homeworkSummaryState, setHomeworkSummaryState] = useState<{ scope: string; data: HomeworkSummary | null; loading: boolean; error: string }>({ scope: '', data: null, loading: false, error: '' });
+  const [homeworkSummaryRetryKey, setHomeworkSummaryRetryKey] = useState(0);
   const seenUnreadMessages = React.useRef(new Map<string, Set<string>>());
   const unreadRefreshInFlight = React.useRef(new Set<string>());
   const pushPermissionRequested = React.useRef(new Set<string>());
@@ -178,7 +181,7 @@ function MobileAppShell() {
   const isParentAccount = profileType === 'parent';
   const isSupportedProfile = profileType !== 'unsupported';
   const schoolYearAvailable = Boolean(year);
-  const appNavigation = useAppNavigation(profileType, Boolean(school?.permissions['services.manage']), MOBILE_FEATURES.grades);
+  const appNavigation = useAppNavigation(profileType, Boolean(school?.permissions['services.manage']), MOBILE_FEATURES.grades, MOBILE_FEATURES.homework);
   useEffect(() => {
     if (!menuOpen && !portalOpen) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -189,9 +192,8 @@ function MobileAppShell() {
     return () => subscription.remove();
   }, [menuOpen, portalOpen]);
   const route = appNavigation.route;
-  const tab: Tab = route === 'children' || route === 'finance' ? 'students' : route === 'timetable' || route === 'attendance' || route === 'learning' || route === 'transport' || route === 'messages' ? 'school' : route;
   const schoolPage: SchoolPage = schoolPageFromRoute(route) ?? 'home';
-  const studentPage: 'list' | 'finance' = route === 'finance' ? 'finance' : 'list';
+  const homeworkListVisibleBehindDetail = route === 'homeworkDetail' && appNavigation.history.at(-1)?.route === 'homework';
   const setSchoolPage = useCallback((value: SchoolPage) => { appNavigation.navigate(routeFromSchoolPage(value)); }, [appNavigation.navigate]);
   const studentScope = user && school && year && isSupportedProfile ? `${user.id}:${school.id}:${year.id}:${profileType}` : '';
   const studentScopeRef = useRef(studentScope);
@@ -221,6 +223,9 @@ function MobileAppShell() {
     setSelectedStudentValue(student);
     setSelectedStudentScope(studentScope);
   }, [appNavigation.recordScroll, profileType, selectedStudentValue?.enrollment_id, studentScope, studentsForScope, studentsTotalForScope]);
+  const openHomeworkDetail = useCallback((id: string) => { setHomeworkDetailId(id); appNavigation.navigate('homeworkDetail'); }, [appNavigation.navigate]);
+  const selectHomeworkStudent = useCallback((student: ApiStudent) => { setSelectedStudent(student); setHomeworkDetailId(null); if (appNavigation.route === 'homeworkDetail') appNavigation.navigate('homework', { replace: true }); }, [appNavigation.navigate, appNavigation.route, setSelectedStudent]);
+  const homeworkUnauthorized = useCallback(() => expireSession(), [token]);
   const clearStudentScopeData = () => {
     studentScopeRef.current = '';
     studentDataScope.current = '';
@@ -228,10 +233,11 @@ function MobileAppShell() {
     financeDataScope.current = '';
     attendanceDataScope.current = '';
     setSelectedStudent(null);
+    setHomeworkSummaryState({ scope: '', data: null, loading: false, error: '' });
     setStudents([]); setStudentPagination(null); setStudentsTotal(0); setStudentsError('');
     setStudentsDataScope(''); setStudentsResolvedScope(''); setStudentsErrorScope('');
     setStudentsLoading(false); setStudentsRefreshing(false); setStudentsMoreLoading(false);
-      setStudentQuery(''); appNavigation.reset('home');
+      setStudentQuery(''); setHomeworkDetailId(null); appNavigation.reset('home');
     setStudentFinance(null); setStudentFinanceLoading(false); setAttendance([]); setGrades([]); setAttendanceLoading(false); setAttendanceError('');
     setTimetable([]); setTransportRows([]); setMessages([]); setMessagePagination(null); setUnreadMessagesCount(0); setMessagesError(''); setMessagesRefreshing(false); setMessagesMoreLoading(false);
     setSchoolDataLoading(false); setScreenError(''); setMessagesFilterLoading(false);
@@ -249,6 +255,11 @@ function MobileAppShell() {
   const activeSchoolDataScope = user && school && year && isSupportedProfile ? `${user.id}:${school.id}:${year.id}:${profileType}` : '';
   const schoolDataReady = Boolean(activeSchoolDataScope && schoolDataScope.current === activeSchoolDataScope);
   const activeStudentDataScope = user && school && year && selectedStudent ? [user.id, school.id, year.id, selectedStudent.enrollment_id].join(':') : '';
+  const homeworkSummaryScopeRef = useRef(activeStudentDataScope);
+  homeworkSummaryScopeRef.current = activeStudentDataScope;
+  const homeworkSummaryForContext = MOBILE_FEATURES.homework && activeStudentDataScope && homeworkSummaryState.scope === activeStudentDataScope ? homeworkSummaryState.data : null;
+  const homeworkSummaryLoadingForContext = Boolean(MOBILE_FEATURES.homework && activeStudentDataScope && ['home', 'homework', 'homeworkDetail'].includes(route) && (homeworkSummaryState.scope !== activeStudentDataScope || homeworkSummaryState.loading));
+  const homeworkSummaryErrorForContext = activeStudentDataScope && homeworkSummaryState.scope === activeStudentDataScope ? homeworkSummaryState.error : '';
   const studentFinanceForContext = activeStudentDataScope && financeDataScope.current === activeStudentDataScope ? studentFinance : null;
   const financeErrorForContext = activeStudentDataScope && financeDataScope.current === activeStudentDataScope ? financeError : '';
   const activeAttendanceDataScope = activeStudentDataScope && (attendanceMonth || monthKey) ? `${activeStudentDataScope}:${attendanceMonth || monthKey}` : '';
@@ -836,6 +847,28 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
     setLoginError('Votre session a expiré. Veuillez vous reconnecter.');
   };
 
+  useEffect(() => {
+    if (!MOBILE_FEATURES.homework || !['home', 'homework', 'homeworkDetail'].includes(route) || !token || !user || !school || !year || !selectedStudent || !activeStudentDataScope) return;
+    const controller = new AbortController();
+    const requestedScope = activeStudentDataScope;
+    const requestedToken = token!;
+    const generation = sessionGenerationRef.current;
+    setHomeworkSummaryState(current => ({ scope: requestedScope, data: current.scope === requestedScope ? current.data : null, loading: true, error: '' }));
+    void fetchHomeworkSummary(serverUrl, school.id, selectedStudent.enrollment_id, year.id, requestedToken, controller.signal)
+      .then(data => {
+        if (controller.signal.aborted || homeworkSummaryScopeRef.current !== requestedScope || activeSessionTokenRef.current !== requestedToken || sessionGenerationRef.current !== generation) return;
+        setHomeworkSummaryState({ scope: requestedScope, data, loading: false, error: '' });
+      })
+      .catch(error => {
+        if (controller.signal.aborted || homeworkSummaryScopeRef.current !== requestedScope || activeSessionTokenRef.current !== requestedToken || sessionGenerationRef.current !== generation) return;
+        if (error instanceof ApiError && error.status === 401) { expireSession(); return; }
+        setHomeworkSummaryState(current => ({ scope: requestedScope, data: current.scope === requestedScope ? current.data : null, loading: false, error: errorMessage(error, languageRef.current) }));
+      });
+    return () => controller.abort();
+  }, [activeStudentDataScope, homeworkSummaryRetryKey, route, school, selectedStudent, serverUrl, token, user, year]);
+
+  const refreshHomeworkSummary = useCallback(() => setHomeworkSummaryRetryKey(value => value + 1), []);
+
   const saveServerUrl = async () => {
     const value = urlDraft.trim().replace(/\/$/, '');
     if (!isAllowedServerUrl(value, __DEV__)) {
@@ -981,12 +1014,12 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
     appNavigation.navigate(routeFromMenuDestination(destination), { replace: true });
   };
 
-  const studentsListView = <StudentsScreen rows={studentsForScope} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading || studentsPending} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} loadMore={loadMoreStudents} total={studentsTotalForScope} select={student => { setSelectedStudent(student); setStudentQuery(''); appNavigation.navigate('finance'); }} hasError={Boolean(studentsLoadFailed || (studentsError && studentsDataScope === studentScope))} errorText={studentsError} retry={() => setRetryKey(value => value + 1)} schoolYearAvailable={schoolYearAvailable} />;
+  const studentsListView = <StudentsScreen rows={studentsForScope} query={studentQuery} setQuery={setStudentQuery} loading={studentsLoading || studentsPending} moreLoading={studentsMoreLoading} canLoadMore={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} loadMore={loadMoreStudents} total={studentsTotalForScope} select={student => { setSelectedStudent(student); setStudentQuery(''); appNavigation.navigate('finance'); }} hasError={Boolean(studentsLoadFailed || (studentsError && studentsDataScope === studentScope))} errorText={studentsError} retry={() => setRetryKey(value => value + 1)} schoolYearAvailable={schoolYearAvailable} darkMode={darkMode} />;
 
   return <SafeAreaProvider><SafeAreaView style={styles.root} edges={safeAreaEdges}>
     <StatusBar style={darkMode || headerVisible ? 'light' : 'dark'} translucent={headerVisible || loginVisible} backgroundColor={headerVisible || loginVisible ? 'transparent' : undefined} />
     {token && menuOpen && !portalOpen && !showSettings ? <MenuScreen name={user?.name || ''} schoolName={school?.name || ''} avatarUrl={user?.avatar_url} unreadCount={unreadMessagesCount} darkMode={darkMode} isStudentAccount={isStudentAccount} showFamilyNavigation={isParentAccount} isSupportedProfile={isSupportedProfile} onToggleDarkMode={toggleDarkMode} language={language} changeLanguage={setLanguage} close={() => setMenuOpen(false)} navigate={navigateFromMenu} logout={() => { void logout(); }} /> : <AppLayout
-      header={token ? <AppHeader userName={user?.name ?? ''} avatarUrl={user?.avatar_url} onProfile={() => appNavigation.navigate('profile')} schoolName={school?.name || ''} yearName={year?.name || ''} unreadMessages={unreadMessagesCount} showActions={!showSettings} showMessages={isSupportedProfile} onMenu={() => setMenuOpen(true)} onMessages={() => navigateFromMenu('messages')} /> : null}
+      header={token ? <AppHeader darkMode={darkMode} userName={user?.name ?? ''} avatarUrl={user?.avatar_url} onProfile={() => appNavigation.navigate('profile')} schoolName={school?.name || ''} yearName={year?.name || ''} unreadMessages={unreadMessagesCount} showActions={!showSettings} showMessages={isSupportedProfile} onMenu={() => setMenuOpen(true)} onMessages={() => navigateFromMenu('messages')} /> : null}
       navigation={token && !portalOpen && !showSettings && isSupportedProfile ? <BottomNavigation activeTab={activeMenuDestination} onTabPress={navigateFromMenu} unreadMessages={unreadMessagesCount} darkMode={darkMode} showStudentsTab={isParentAccount} /> : null}
     >
 
@@ -995,16 +1028,16 @@ const initialAttendanceScope = [scope, attendanceMonth || monthKey].join(':');
         : portalOpen ? <View style={styles.portalWrap}><TouchableOpacity style={styles.portalBack} onPress={() => setPortalOpen(false)}><Text style={styles.portalBackText}>‹  Retour à l’application</Text></TouchableOpacity><WebView key={serverUrl} source={{ uri: serverUrl }} startInLoadingState renderLoading={() => <View style={{ flex: 1 }}><ScreenLoadingSkeleton /></View>} /> </View>
           : <>
             {ROUTE_PRESENTATION[route].showPageHeader ? <PageHeader route={route} darkMode={darkMode} onBack={route === 'children' ? undefined : () => { if (appNavigation.canGoBack) appNavigation.back(); else appNavigation.navigate('home', { replace: true }); }} /> : null}
-                        {schools.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schoolPicker}>{schools.map(item => <TouchableOpacity key={item.id} style={[styles.schoolChip, item.id === schoolId && styles.schoolChipActive]} onPress={() => { setSchoolId(item.id); setSelectedStudent(null); setStudentQuery(''); }}><Text style={[styles.schoolChipText, item.id === schoolId && styles.schoolChipTextActive]}>{item.name}</Text></TouchableOpacity>)}</ScrollView> : null}
-            {screenError && route !== 'home' && route !== 'finance' && !['timetable', 'attendance', 'transport'].includes(schoolPage) && !(route === 'children' && !students.length && studentsError) ? <View style={[styles.errorBanner, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}><Text style={[styles.error, { flex: 1, minWidth: 0, marginTop: 0 }]}>{screenError}</Text><TouchableOpacity accessibilityRole="button" onPress={() => setRetryKey(value => value + 1)} style={styles.secondaryButton}><Text style={styles.secondaryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Fermer')} onPress={() => setScreenError('')}><Text style={styles.error}>×</Text></TouchableOpacity></View> : null}
-            {!year ? <View style={[styles.content, { flex: 1, paddingHorizontal: responsive.pageGutter }]}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView ref={pageScrollRef} key={route} onScroll={event => appNavigation.recordScroll(event.nativeEvent.contentOffset.y)} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.pageGutter, paddingBottom: responsive.sectionGap + 40 }]} keyboardShouldPersistTaps="handled" refreshControl={route === 'children' ? <RefreshControl refreshing={studentsRefreshing} onRefresh={refreshStudents} tintColor={darkMode ? '#60A5FA' : C.blue} colors={[darkMode ? '#60A5FA' : C.blue]} /> : undefined}>
-              {route === 'home' && (isSupportedProfile ? <HomeScreen isStudentAccount={isStudentAccount} profileType={profileType} timetable={timetableForContext} loading={timetableLoadingForContext} hasError={Boolean(timetableErrorForContext)} retryTimetable={() => setTimetableRetryKey(value => value + 1)} unreadMessages={unreadMessagesCount} userName={user?.name} attendance={attendanceForContext} attendanceLoading={attendanceLoadingForContext} attendanceError={attendanceErrorForContext} attendancePeriod={attendanceMonth || monthKey} retryAttendance={() => setAttendanceRetryKey(value => value + 1)} finance={studentFinanceForContext} financeLoading={studentFinanceLoading} financeError={financeErrorForContext} retryFinance={() => setFinanceRetryKey(value => value + 1)} messages={schoolDataReady ? messages : []} messagesLoading={!schoolDataReady || homeMessagesLoading} messagesError={messagesError} retryMessages={refreshMessages} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentError={studentsLoadFailed} studentErrorText={studentsError} retryStudents={() => setStudentsRetryKey(value => value + 1)} studentsResolved={studentsResolved} yearName={year?.name ?? ''} schoolYearAvailable={schoolYearAvailable} schoolName={school?.name ?? ''} avatarUrl={user?.avatar_url} darkMode={darkMode} onStudentSelect={setSelectedStudent} openStudents={openStudents} openProfile={() => appNavigation.navigate('profile')} openPayments={openPayments} openMessages={() => appNavigation.navigate('messages')} openSchoolPage={page => appNavigation.navigate(routeFromSchoolPage(page))} /> : <EmptyState icon="shield" title="Profil non pris en charge" description="Ce type de compte ne dispose pas d’un espace mobile famille ou élève." />)}
+                        {schools.length > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.schoolPicker}>{schools.map(item => <TouchableOpacity key={item.id} style={[styles.schoolChip, item.id === schoolId && styles.schoolChipActive]} onPress={() => { setSchoolId(item.id); setSelectedStudent(null); setStudentQuery(''); setHomeworkDetailId(null); if (route === 'homeworkDetail') appNavigation.navigate('homework', { replace: true }); }}><Text style={[styles.schoolChipText, item.id === schoolId && styles.schoolChipTextActive]}>{item.name}</Text></TouchableOpacity>)}</ScrollView> : null}
+            {screenError && route !== 'home' && route !== 'finance' && !['timetable', 'attendance', 'transport', 'homework', 'homeworkDetail'].includes(schoolPage) && !(route === 'children' && !students.length && studentsError) ? <View style={[styles.errorBanner, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}><Text style={[styles.error, { flex: 1, minWidth: 0, marginTop: 0 }]}>{screenError}</Text><TouchableOpacity accessibilityRole="button" onPress={() => setRetryKey(value => value + 1)} style={styles.secondaryButton}><Text style={styles.secondaryText}>{t(language, 'Réessayer')}</Text></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={t(language, 'Fermer')} onPress={() => setScreenError('')}><Text style={styles.error}>×</Text></TouchableOpacity></View> : null}
+            {!year ? <View style={[styles.content, { flex: 1, paddingHorizontal: responsive.pageGutter }]}><Panel title="Année scolaire indisponible"><Text style={styles.muted}>Aucune année scolaire n’est configurée pour cet établissement.</Text></Panel></View> : <ScrollView ref={pageScrollRef} key={route === 'homeworkDetail' ? 'homework' : route} onScroll={event => appNavigation.recordScroll(event.nativeEvent.contentOffset.y)} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[styles.content, { paddingHorizontal: responsive.pageGutter, paddingBottom: responsive.sectionGap + 40 }]} keyboardShouldPersistTaps="handled" refreshControl={route === 'children' ? <RefreshControl refreshing={studentsRefreshing} onRefresh={refreshStudents} tintColor={darkMode ? '#34D399' : C.blue} colors={[darkMode ? '#34D399' : C.blue]} /> : undefined}>
+              {route === 'home' && (isSupportedProfile ? <HomeScreen isStudentAccount={isStudentAccount} profileType={profileType} timetable={timetableForContext} loading={timetableLoadingForContext} hasError={Boolean(timetableErrorForContext)} retryTimetable={() => setTimetableRetryKey(value => value + 1)} unreadMessages={unreadMessagesCount} userName={user?.name} attendance={attendanceForContext} attendanceLoading={attendanceLoadingForContext} attendanceError={attendanceErrorForContext} attendancePeriod={attendanceMonth || monthKey} retryAttendance={() => setAttendanceRetryKey(value => value + 1)} finance={studentFinanceForContext} financeLoading={studentFinanceLoading} financeError={financeErrorForContext} retryFinance={() => setFinanceRetryKey(value => value + 1)} messages={schoolDataReady ? messages : []} messagesLoading={!schoolDataReady || homeMessagesLoading} messagesError={messagesError} retryMessages={refreshMessages} canViewTransport={Boolean(school?.permissions['services.manage'])} selectedStudent={selectedStudent} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentError={studentsLoadFailed} studentErrorText={studentsError} retryStudents={() => setStudentsRetryKey(value => value + 1)} studentsResolved={studentsResolved} yearName={year?.name ?? ''} schoolYearAvailable={schoolYearAvailable} schoolName={school?.name ?? ''} avatarUrl={user?.avatar_url} darkMode={darkMode} onStudentSelect={setSelectedStudent} openStudents={openStudents} openProfile={() => appNavigation.navigate('profile')} openPayments={openPayments} openMessages={() => appNavigation.navigate('messages')} openSchoolPage={page => appNavigation.navigate(routeFromSchoolPage(page))} homeworkSummary={homeworkSummaryForContext} homeworkSummaryLoading={homeworkSummaryLoadingForContext} homeworkSummaryError={homeworkSummaryErrorForContext || undefined} retryHomeworkSummary={refreshHomeworkSummary} openHomework={() => appNavigation.navigate(routeFromSchoolPage('homework'))} openHomeworkDetail={openHomeworkDetail} /> : <EmptyState icon="shield" title="Profil non pris en charge" description="Ce type de compte ne dispose pas d’un espace mobile famille ou élève." />)}
               {route === 'finance' ? selectedStudent
                 ? <StudentFinanceScreen student={selectedStudent} finance={studentFinanceForContext} loading={studentFinanceLoading} hasError={Boolean(financeErrorForContext)} errorMessage={financeErrorForContext} onRetry={() => setFinanceRetryKey(value => value + 1)} darkMode={darkMode} scopeKey={activeStudentDataScope} students={studentsForScope} studentTotal={studentsTotalForScope} yearName={year?.name ?? ''} onStudentSelect={setSelectedStudent} />
                 : studentsLoadFailed ? <SchoolProfileState kind="error" darkMode={darkMode} errorMessage={studentsError} onRetry={() => setRetryKey(value => value + 1)} /> : studentsPending ? <FinanceLoadingSkeleton /> : isStudentAccount ? <SchoolProfileState kind={studentsTotalForScope > 1 ? 'student-ambiguous' : 'student-empty'} darkMode={darkMode} /> : studentsListView : null}
               {route === 'children' ? studentsListView : null}
-              {schoolPageFromRoute(route) && <SchoolScreen page={schoolPage} loading={schoolPage === 'timetable' ? timetableLoadingForContext : schoolPage === 'home' ? !schoolDataReady || schoolDataLoading : schoolPage === 'transport' ? transportLoadingForContext : schoolPage === 'messages' ? !schoolDataReady || schoolDataLoading || messagesFilterLoading : schoolPage === 'attendance' ? attendanceLoadingForContext : studentFinanceLoading} hasError={schoolPage === 'timetable' ? Boolean(timetableErrorForContext) : schoolPage === 'attendance' ? Boolean(attendanceErrorForContext) : schoolPage === 'transport' ? Boolean(transportErrorForContext) : schoolPage === 'messages' ? Boolean(messagesError) : Boolean(screenError)} errorMessage={schoolPage === 'timetable' ? timetableErrorForContext : schoolPage === 'attendance' ? attendanceErrorForContext : schoolPage === 'transport' ? transportErrorForContext : schoolPage === 'messages' ? messagesError : screenError} onRetry={() => setRetryKey(value => value + 1)} setPage={setSchoolPage} openStudents={openStudents} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentsError={studentsLoadFailed} studentsResolved={studentsResolved} canLoadMoreStudents={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} studentsMoreLoading={studentsMoreLoading} loadMoreStudents={loadMoreStudents} onStudentSelect={setSelectedStudent} timetable={timetableForContext} timetableLoading={timetableLoadingForContext} timetableHasResolved={timetableReadyForContext} timetableError={timetableErrorForContext} onRetryTimetable={() => setTimetableRetryKey(value => value + 1)} dataScopeKey={activeSchoolDataScope} messages={schoolDataReady ? messages : []} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendanceForContext} attendanceLoading={attendanceLoadingForContext} attendanceHasResolved={attendanceReadyForContext} attendanceError={attendanceErrorForContext} onRetryAttendance={() => setAttendanceRetryKey(value => value + 1)} grades={gradesForContext} transport={transportForContext} transportMonth={monthKey} transportLoading={transportLoadingForContext} transportHasResolved={transportReadyForContext} transportError={transportErrorForContext} onRetryTransport={() => setTransportRetryKey(value => value + 1)} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={attendanceMonth || monthKey} onMonthChange={setAttendanceMonth} yearName={year?.name ?? ''} yearStartsOn={year?.starts_on ?? ''} yearEndsOn={year?.ends_on ?? ''} schoolName={school?.name ?? ''} darkMode={darkMode} isStudentAccount={isStudentAccount} profileType={profileType} schoolYearAvailable={schoolYearAvailable} studentErrorMessage={studentsError} studentAvatarUrl={user?.avatar_url} messagesError={messagesError} messagesRefreshing={messagesRefreshing} refreshMessages={refreshMessages} retryMessages={refreshMessages} messagesFilter={messagesFilter} changeMessagesFilter={changeMessagesFilter} />}
-                            {tab === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} profileType={profileType} darkMode={darkMode} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
+              {schoolPageFromRoute(route) && <SchoolScreen page={schoolPage} loading={schoolPage === 'timetable' ? timetableLoadingForContext : schoolPage === 'home' ? !schoolDataReady || schoolDataLoading : schoolPage === 'transport' ? transportLoadingForContext : schoolPage === 'messages' ? !schoolDataReady || schoolDataLoading || messagesFilterLoading : schoolPage === 'attendance' ? attendanceLoadingForContext : studentFinanceLoading} hasError={schoolPage === 'timetable' ? Boolean(timetableErrorForContext) : schoolPage === 'attendance' ? Boolean(attendanceErrorForContext) : schoolPage === 'transport' ? Boolean(transportErrorForContext) : schoolPage === 'messages' ? Boolean(messagesError) : Boolean(screenError)} errorMessage={schoolPage === 'timetable' ? timetableErrorForContext : schoolPage === 'attendance' ? attendanceErrorForContext : schoolPage === 'transport' ? transportErrorForContext : schoolPage === 'messages' ? messagesError : screenError} onRetry={() => setRetryKey(value => value + 1)} setPage={setSchoolPage} openStudents={openStudents} students={studentsForScope} studentTotal={studentsTotalForScope} studentsLoading={studentsLoading || studentsPending} studentsError={studentsLoadFailed} studentsResolved={studentsResolved} canLoadMoreStudents={Boolean(studentPaginationForScope && studentPaginationForScope.current_page < studentPaginationForScope.last_page)} studentsMoreLoading={studentsMoreLoading} loadMoreStudents={loadMoreStudents} onStudentSelect={setSelectedStudent} timetable={timetableForContext} timetableLoading={timetableLoadingForContext} timetableHasResolved={timetableReadyForContext} timetableError={timetableErrorForContext} onRetryTimetable={() => setTimetableRetryKey(value => value + 1)} dataScopeKey={activeSchoolDataScope} messages={schoolDataReady ? messages : []} unreadMessagesCount={unreadMessagesCount} messageCanLoadMore={Boolean(messagePagination && messagePagination.current_page < messagePagination.last_page)} messagesMoreLoading={messagesMoreLoading} loadMoreMessages={loadMoreMessages} attendance={attendanceForContext} attendanceLoading={attendanceLoadingForContext} attendanceHasResolved={attendanceReadyForContext} attendanceError={attendanceErrorForContext} onRetryAttendance={() => setAttendanceRetryKey(value => value + 1)} grades={gradesForContext} transport={transportForContext} transportMonth={monthKey} transportLoading={transportLoadingForContext} transportHasResolved={transportReadyForContext} transportError={transportErrorForContext} onRetryTransport={() => setTransportRetryKey(value => value + 1)} selectedStudent={selectedStudent} canViewTransport={Boolean(school?.permissions['services.manage'])} month={attendanceMonth || monthKey} onMonthChange={setAttendanceMonth} yearName={year?.name ?? ''} yearStartsOn={year?.starts_on ?? ''} yearEndsOn={year?.ends_on ?? ''} schoolName={school?.name ?? ''} darkMode={darkMode} isStudentAccount={isStudentAccount} profileType={profileType} schoolYearAvailable={schoolYearAvailable} studentErrorMessage={studentsError} studentAvatarUrl={user?.avatar_url} serverUrl={serverUrl} schoolId={school?.id ?? ''} yearId={year?.id ?? ''} token={token ?? ''} homeworkScopeKey={activeStudentDataScope} homeworkDetailId={homeworkDetailId} canWriteHomework={MOBILE_FEATURES.homeworkProgress} onHomeworkOpenDetail={openHomeworkDetail} onHomeworkUnauthorized={homeworkUnauthorized} onHomeworkStudentSelect={selectHomeworkStudent} homeworkSummary={homeworkSummaryForContext} homeworkSummaryLoading={homeworkSummaryLoadingForContext} homeworkSummaryError={homeworkSummaryErrorForContext || undefined} onRetryHomeworkSummary={refreshHomeworkSummary} onRefreshHomeworkSummary={refreshHomeworkSummary} homeworkListVisibleBehindDetail={homeworkListVisibleBehindDetail} messagesError={messagesError} messagesRefreshing={messagesRefreshing} refreshMessages={refreshMessages} retryMessages={refreshMessages} messagesFilter={messagesFilter} changeMessagesFilter={changeMessagesFilter} />}
+                            {route === 'profile' && user && <ProfileScreen user={user} schoolName={school?.name ?? ''} profileType={profileType} darkMode={darkMode} currentPassword={currentPassword} setCurrentPassword={setCurrentPassword} newPassword={newPassword} setNewPassword={setNewPassword} confirmation={passwordConfirmation} setConfirmation={setPasswordConfirmation} busy={passwordBusy} error={passwordError} success={passwordSuccess} savePassword={changePassword} logout={logout} />}
             </ScrollView>}
           </>}
     </AppLayout>}

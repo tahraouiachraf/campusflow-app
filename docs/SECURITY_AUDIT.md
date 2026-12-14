@@ -61,3 +61,39 @@ Date : 11 décembre 2026. Audit statique du dépôt mobile. Aucun test intrusif,
 - Aucun appareil ADB disponible; pas de mesure mémoire, trafic, temps de démarrage, tests hors-ligne sur appareil ou observation de storage natif.
 - Aucune migration de dépendance dans Phase 13; avis critiques/élevés à traiter avant de considérer le pipeline de release propre.
 - Aucune config native ni identifiant/signe de plateforme modifié.
+
+## Mise à jour dépendances et release — 14 décembre 2026
+
+`npm audit fix --ignore-scripts` a appliqué seulement les mises à jour compatibles sans `--force`; l’audit est passé de 26 (1 critique, 3 élevées, 22 modérées) à 25 (0 critique, 3 élevées, 22 modérées). Les avis restants comprennent notamment `css-what`, `glob`/`minimatch`, `postcss` et `tar` dans l’arbre Expo/RN. Les correctifs npm restants proposés pour certains chemins supposent des ruptures de version Expo/RN/SVG; pas de migration majeure appliquée. Après retrait de `expo-print` et `expo-sharing`, il reste 25 avis : la majorité est dans les outils/transitifs Expo/Metro et cela n’établit pas leur inclusion dans le binaire.
+
+Le champ Expo `android.usesCleartextTraffic` a été retiré de `app.json` après confirmation du schéma; le manifeste principal Android garde `android:usesCleartextTraffic="false"`. Expo Doctor reste à 17/18 à cause de propriétés natives `app.json` non synchronisées avec les dossiers `android/ios`. Le profil Gradle release local utilise toujours `signingConfigs.debug`; aucune clé n’a été créée ou remplacée. Risques P0 et contrôles de certificat restent ouverts.
+
+## Phase 15.1 — signature et transport Android (14 décembre 2026)
+
+- Correction locale : `buildTypes.release` utilise maintenant `signingConfigs.release`; seul `debug` utilise la clé debug. Aucune valeur de credential, clé, keystore de production ou mot de passe dans le dépôt.
+- `.gitignore` exclut `/credentials.json`. EAS profile résolu : credentials `remote`; existence et empreinte du keystore distant non vérifiées.
+- Main manifest conserve `usesCleartextTraffic=false`; cleartext autorisé uniquement par les manifestes `debug`/`debugOptimized`. La fusion release n’a pas pu être construite : Android SDK introuvable. Pas de preuve sur l’artefact fusionné.
+- Aucun AAB trouvé, aucun certificat vérifié; P0 signature toujours ouvert. Procédure détaillée dans `docs/ANDROID_SIGNING_VALIDATION.md`.
+
+## Phase 15.2 — isolation API et session (14 décembre 2026)
+
+- 18 routes Laravel v1 inventoriées; 17 protégées par `AuthenticateMobileToken`, une route login publique et limitée. Matrice : `docs/API_SECURITY_TEST_MATRIX.md`; détail backend : `C:\xampp\htdocs\manahij-school\docs\MOBILE_API_SECURITY_VALIDATION.md`.
+- Tests API ciblés backend : 16/16, 314 assertions sur SQLite `:memory:`. Les nouveaux tests couvrent le 429 après cinq essais/minute, refus du compte inactif, bearer absent, parent/sibling, école/année étrangère, finances, présence, notes, messages, transport et planning. Les tests Homework de Phase 16.2 sont réutilisés.
+- Suite Laravel complète : 162 réussis, 29 échecs, 2 749 assertions. Les 29 échecs sont les mêmes cas que ceux documentés au baseline Phase 16.2; aucun nouvel échec.
+- Mobile : `npm run typecheck` et les 13 suites automatisées passent, dont API/annulation, HTTPS, auth, navigation, école, finance, messages, Homework, contraste et i18n.
+- **P0 isolation serveur cible ouvert** : aucun environnement de préproduction autorisé ni compte synthétique disponible. Les tests locaux ne prouvent pas la version/configuration déployée.
+- **P1 portée des rôles mobiles à confirmer** : l’API permet certaines lectures staff selon les permissions; la visibilité des écrans n’est pas une barrière réseau. Aucun rôle ou accès n’a été modifié.
+- Concurrence MySQL non vérifiée; SQLite ne simule pas les verrous de ligne. Risque P0 signature Android inchangé.
+- Aucun appel à la production, build, déploiement, commit ou push.
+- Git diff checks : `git diff --check` ne relève pas d’espace fautif dans les modifications non indexées de cette phase. `git diff --cached --check` signale toutefois cinq espaces finaux préexistants dans les documents déjà indexés `ANDROID_SIGNING_VALIDATION.md`, `FINAL_PROJECT_STATUS.md`, `NATIVE_CONFIGURATION_REPORT.md` et `PRODUCTION_READINESS_REPORT.md`; l’index initial a été préservé, ils n’ont pas été retouchés ni réindexés.
+
+## Phase 15.3 — dépendances npm (14 décembre 2026)
+- Baseline capturée : `npm audit` 25 nœuds vulnérables (0 critique, 3 hautes, 22 modérées); après le correctif PostCSS : 23 (0 critique, 2 hautes, 21 modérées).
+- `postcss@8.5.23` est résolu par override de majeure 8; typecheck, 13 suites et exports Android/iOS réussis.
+- Restent notamment `image-size@1.2.1` (Metro demande ^1.0.2; fix amont 2.x) et `tar@7.5.24` (Expo CLI demande ^7.5.2; fixes 8.x); pas de forçage de majeure.
+- Modérés transitifs Expo/RN/SVG documentés; aucune assertion que l’audit npm représente exactement le contenu de l’APK/AAB.
+- P0 signature AAB et isolation backend / P1 permissions restent ouverts. Rapport : `DEPENDENCY_SECURITY_REPORT.md`.
+
+## Phase 15.4 — preuve et environnements
+
+Aucun trafic de production émis. Le client pointe sur `https://campusflow.ma`; l’API de recette n’est pas fournie. Tests backend limités aux tests PHPUnit existants sur SQLite `:memory:` (16 tests, 314 assertions), sans MySQL ni instance distante. Un APK local étiqueté release est signé par le certificat Android Debug; il ne valide pas la signature Play. Les 2 P0 signature AAB/isolation hébergée, P1 permissions staff et vulnérabilités npm résiduelles restent ouverts. Voir `docs/MOBILE_DEFECT_REGISTER.md`.

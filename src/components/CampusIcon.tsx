@@ -3,7 +3,7 @@ import { Animated, Easing, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { C, resolveIconColor } from '../theme';
+import { C, getThemeColors, isDarkModeActive, resolveIconColor } from '../theme';
 import { responsiveIconSize } from '../theme/tokens';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
@@ -14,7 +14,7 @@ const names: Record<CampusIconName, ComponentProps<typeof MaterialCommunityIcons
 const filledNames: Partial<Record<CampusIconName, ComponentProps<typeof MaterialCommunityIcons>['name']>> = {
   home: 'home', children: 'account-multiple', school: 'school', schoolLife: 'school', profile: 'account-circle',
 };
-export function CampusIcon({ name, size = 22, color = C.blue, active = false, menuOpen }: { name: CampusIconName; size?: number; color?: string; active?: boolean; menuOpen?: boolean }) {
+export function CampusIcon({ name, size = 22, color = getThemeColors(isDarkModeActive()).primary, active = false, menuOpen }: { name: CampusIconName; size?: number; color?: string; active?: boolean; menuOpen?: boolean }) {
   const { width } = useWindowDimensions();
   const iconSize = responsiveIconSize(size, width);
   if (name === 'message') return <MessageSquareIcon size={iconSize} color={resolveIconColor(color)} />;

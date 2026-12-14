@@ -76,5 +76,5 @@ export function AnimatedHeaderBackground({ darkMode, visible = true, animated = 
 }
 
 const styles = StyleSheet.create({
-  glow: { position: 'absolute', top: -40, right: -40, borderRadius: 999, backgroundColor: '#60A5FA', opacity: 0.06 },
+  glow: { position: 'absolute', top: -40, right: -40, borderRadius: 999, backgroundColor: '#10B981', opacity: 0.06 },
 });

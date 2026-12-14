@@ -9,16 +9,16 @@ const homeWelcomePalettes = {
   light: {
     darkMode: false,
     gradient: brandGradientLight,
-    title: '#102043', description: '#526783', border: '#FFFFFF', accent: '#0756E8',
+    title: '#102043', description: '#526783', border: '#FFFFFF', accent: '#047857',
     decoration: 'rgba(255,255,255,0.38)', decorationSecondary: 'rgba(255,255,255,0.24)',
-    illustration: { page: '#FFFFFF', pageShade: '#D7E9FF', pageLine: '#8BAED8', cover: '#0753C8', coverDark: '#0642A8', cap: '#0753C8', capLight: '#1688EB', capDark: '#0642A8', tassel: '#F2B84B', detail: '#3B82D4', glow: '#FFFFFF' },
+    illustration: { page: '#FFFFFF', pageShade: '#D1FAE5', pageLine: '#86B9A6', cover: '#047857', coverDark: '#065F46', cap: '#047857', capLight: '#10B981', capDark: '#065F46', tassel: '#F2B84B', detail: '#2E9D7E', glow: '#FFFFFF' },
   },
   dark: {
     darkMode: true,
-    gradient: ['#091426', '#152A46'] as const,
-    title: '#FFFFFF', description: '#B5C5DA', border: '#294363', accent: '#38BDF8',
-    decoration: 'rgba(56,189,248,0.13)', decorationSecondary: 'rgba(56,189,248,0.08)',
-    illustration: { page: '#E8F1FC', pageShade: '#AFC8E8', pageLine: '#6C8DB7', cover: '#2E70B7', coverDark: '#1B4E86', cap: '#276CB2', capLight: '#60A5FA', capDark: '#173D6C', tassel: '#F2C46D', detail: '#8FC2FF', glow: '#83B9F5' },
+    gradient: ['#10271F', '#152A46'] as const,
+    title: '#FFFFFF', description: '#B5C5DA', border: '#294363', accent: '#34D399',
+    decoration: 'rgba(52,211,153,0.13)', decorationSecondary: 'rgba(52,211,153,0.08)',
+    illustration: { page: '#E8F1FC', pageShade: '#C8E7D9', pageLine: '#6F9C88', cover: '#1F684F', coverDark: '#144A39', cap: '#1F684F', capLight: '#6EE7B7', capDark: '#144A39', tassel: '#E5C16D', detail: '#60A88C', glow: '#83C7A8' },
   },
 } as const;
 
@@ -36,32 +36,32 @@ export function getLoadingPalette() {
 /** Shared semantic palette for account/profile forms. */
 export function getProfilePalette(darkMode: boolean) {
   const c = getThemeColors(darkMode);
-  return { ...c, focused: c.primary, success: c.success, successSoft: c.successSoft, successBorder: c.successBorder, warning: c.warning, warningSoft: c.warningSoft, danger: c.danger, dangerSoft: c.dangerSoft, dangerBorder: c.dangerBorder, disabledGradient: darkMode ? ['#3B5878', '#294363'] as const : ['#A8C4E8', '#8EADD5'] as const };
+  return { ...c, focused: c.primary, success: c.success, successSoft: c.successSoft, successBorder: c.successBorder, warning: c.warning, warningSoft: c.warningSoft, danger: c.danger, dangerSoft: c.dangerSoft, dangerBorder: c.dangerBorder, disabledGradient: darkMode ? ['#3B5878', '#294363'] as const : ['#5D786D', '#536B62'] as const };
 }
 
 export function getMenuAccountPalette(darkMode: boolean) {
-  const gradient = darkMode ? ['#06152E', '#123D82'] as const : ['#2563EB', '#1E40AF'] as const;
+  const gradient = darkMode ? ['#17392F', '#10261F'] as const : ['#047857', '#065F46'] as const;
   return darkMode
-    ? { gradient, title: '#F1F5F9', subtitle: '#C4D5EE', border: 'rgba(196,213,238,0.18)', decoration: 'rgba(196,213,238,0.035)', decorationStrong: 'rgba(196,213,238,0.055)', avatarRing: 'rgba(241,245,249,0.34)', avatarBackground: 'rgba(96,165,250,0.16)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.08)', chevronBorder: 'rgba(241,245,249,0.16)', shadow: '#07182D', eyebrow: '#C6DAF8', meta: '#D8E8FF', chipBorder: 'rgba(255,255,255,0.28)', chipBackground: 'rgba(255,255,255,0.09)', chipActiveBackground: 'rgba(255,255,255,0.22)', chipActiveBorder: 'rgba(255,255,255,0.66)' }
+    ? { gradient, title: '#F1F5F9', subtitle: '#C4D5EE', border: 'rgba(196,213,238,0.18)', decoration: 'rgba(196,213,238,0.035)', decorationStrong: 'rgba(196,213,238,0.055)', avatarRing: 'rgba(241,245,249,0.34)', avatarBackground: 'rgba(110,231,183,0.16)', avatarIcon: '#D5E6FC', chevronBackground: 'rgba(241,245,249,0.08)', chevronBorder: 'rgba(241,245,249,0.16)', shadow: '#07182D', eyebrow: '#C6DAF8', meta: '#D8E8FF', chipBorder: 'rgba(255,255,255,0.28)', chipBackground: 'rgba(255,255,255,0.09)', chipActiveBackground: 'rgba(255,255,255,0.22)', chipActiveBorder: 'rgba(255,255,255,0.66)' }
     : { gradient, title: '#FFFFFF', subtitle: '#D6E5FF', border: 'rgba(255,255,255,0.18)', decoration: 'rgba(255,255,255,0.035)', decorationStrong: 'rgba(255,255,255,0.055)', avatarRing: 'rgba(255,255,255,0.42)', avatarBackground: 'rgba(255,255,255,0.13)', avatarIcon: '#FFFFFF', chevronBackground: 'rgba(255,255,255,0.09)', chevronBorder: 'rgba(255,255,255,0.18)', shadow: '#17376F', eyebrow: '#C6DAF8', meta: '#D8E8FF', chipBorder: 'rgba(255,255,255,0.28)', chipBackground: 'rgba(255,255,255,0.09)', chipActiveBackground: 'rgba(255,255,255,0.22)', chipActiveBorder: 'rgba(255,255,255,0.66)' };
 }
 
-/** Shared, subdued blue palette for the global header and the StatusBar area behind it. */
+/** Shared green brand palette for the global header and StatusBar area behind it. */
 export function getHeaderPalette(darkMode: boolean) {
   return darkMode
-    ? { gradient: ['#1E3A5F', '#172554'] as const, text: '#F1F5F9', muted: '#B4C7E0', icon: '#D6E5F8', accent: '#60A5FA', avatarSurface: 'rgba(96,165,250,0.16)', avatarBorder: 'rgba(214,229,248,0.36)', avatarText: '#FFFFFF', actionBackground: 'rgba(255,255,255,0.09)', actionBorder: 'rgba(214,229,248,0.20)', metadataBackground: 'rgba(9,20,38,0.30)', metadataBorder: 'rgba(180,199,224,0.20)', wavePrimary: '#315681', waveSecondary: '#203F68', waveBottom: '#172554', statusBase: '#1E3A5F' }
-    : { gradient: ['#2563EB', '#1E40AF'] as const, text: '#FFFFFF', muted: '#D6E5FF', icon: '#FFFFFF', accent: '#D8E8FF', avatarSurface: 'rgba(255,255,255,0.14)', avatarBorder: 'rgba(255,255,255,0.42)', avatarText: '#FFFFFF', actionBackground: 'rgba(255,255,255,0.13)', actionBorder: 'rgba(255,255,255,0.26)', metadataBackground: 'rgba(255,255,255,0.10)', metadataBorder: 'rgba(255,255,255,0.19)', wavePrimary: '#60A5FA', waveSecondary: '#3B82F6', waveBottom: '#1E40AF', statusBase: '#2563EB' };
+    ? { gradient: ['#174B3B', '#102820'] as const, text: '#F1F5F9', muted: '#C3D7CC', icon: '#D8EEE2', accent: '#6EE7B7', avatarSurface: 'rgba(110,231,183,0.16)', avatarBorder: 'rgba(214,229,248,0.36)', avatarText: '#FFFFFF', actionBackground: 'rgba(255,255,255,0.09)', actionBorder: 'rgba(214,229,248,0.20)', metadataBackground: 'rgba(9,20,38,0.30)', metadataBorder: 'rgba(180,199,224,0.20)', wavePrimary: '#275847', waveSecondary: '#1E4437', waveBottom: '#102820', statusBase: '#174B3B' }
+    : { gradient: ['#047857', '#065F46'] as const, text: '#FFFFFF', muted: '#D1FAE5', icon: '#FFFFFF', accent: '#D1FAE5', avatarSurface: 'rgba(255,255,255,0.14)', avatarBorder: 'rgba(255,255,255,0.42)', avatarText: '#FFFFFF', actionBackground: 'rgba(255,255,255,0.13)', actionBorder: 'rgba(255,255,255,0.26)', metadataBackground: 'rgba(255,255,255,0.10)', metadataBorder: 'rgba(255,255,255,0.19)', wavePrimary: '#6EE7B7', waveSecondary: '#34D399', waveBottom: '#065F46', statusBase: '#047857' };
 }
 export function getOnboardingPalette(darkMode: boolean) {
   return darkMode
-    ? { background: '#091426', surface: '#101F36', softSurface: '#152A46', title: '#FFFFFF', muted: '#B5C5DA', accent: '#38BDF8', border: '#294363', buttonGradient: ['#2563EB', '#1E40AF'] as const, decoration: 'rgba(56,189,248,0.07)', decorationLine: 'rgba(193,208,229,0.11)', phoneShadow: '#06152E', phoneNotch: '#294363', iconSurface: '#17345C', pillSurface: 'rgba(16,31,54,0.86)', pillText: '#C1D0E5', pillDot: '#38BDF8', track: '#294363', shadow: '#06152E' }
-    : { background: '#F8FAFD', surface: C.white, softSurface: '#FFFFFF', title: '#102043', muted: '#64748B', accent: '#0756E8', border: '#E2E8F0', buttonGradient: ['#2563EB', '#1E40AF'] as const, decoration: 'rgba(37,99,235,0.07)', decorationLine: 'rgba(37,99,235,0.12)', phoneShadow: '#C8D9F2', phoneNotch: '#CBD5E1', iconSurface: '#DBEAFE', pillSurface: 'rgba(255,255,255,0.82)', pillText: '#345477', pillDot: '#2563EB', track: '#D6E0EE', shadow: '#24466F' };
+    ? { background: '#101827', surface: '#1B2638', softSurface: '#223247', title: '#FFFFFF', muted: '#B5C5DA', accent: '#34D399', border: '#294363', buttonGradient: ['#047857', '#065F46'] as const, decoration: 'rgba(52,211,153,0.07)', decorationLine: 'rgba(193,208,229,0.11)', phoneShadow: '#06152E', phoneNotch: '#294363', iconSurface: '#17392F', pillSurface: 'rgba(16,31,54,0.86)', pillText: '#C1D0E5', pillDot: '#34D399', track: '#294363', shadow: '#06152E' }
+    : { background: '#F8FAFD', surface: C.white, softSurface: '#FFFFFF', title: '#102043', muted: '#64748B', accent: '#047857', border: '#E2E8F0', buttonGradient: ['#047857', '#065F46'] as const, decoration: 'rgba(4,120,87,0.07)', decorationLine: 'rgba(4,120,87,0.12)', phoneShadow: '#C8D9F2', phoneNotch: '#CBD5E1', iconSurface: '#D1FAE5', pillSurface: 'rgba(255,255,255,0.82)', pillText: '#345477', pillDot: '#047857', track: '#D6E0EE', shadow: '#24466F' };
 }
 export type OnboardingPalette = ReturnType<typeof getOnboardingPalette>;
 export function getMessagesPalette(darkMode: boolean) {
   return darkMode
-    ? { background: '#091426', surface: '#101F36', softSurface: '#152A46', selectedSurface: '#17345C', title: '#FFFFFF', muted: '#B5C5DA', accent: '#38BDF8', border: '#294363', unreadSurface: '#152A46', decoration: 'rgba(56,189,248,0.10)', shadow: '#06152E', error: '#FF9B9B' }
-    : { background: C.canvas, surface: C.white, softSurface: '#F8FAFD', selectedSurface: C.navActive, title: C.dark, muted: C.muted, accent: C.blue, border: C.border, unreadSurface: '#F2F7FF', decoration: 'rgba(7,86,232,0.08)', shadow: '#24466F', error: '#B42332' };
+    ? { background: '#101827', surface: '#1B2638', softSurface: '#152033', selectedSurface: '#17392F', title: '#FFFFFF', muted: '#B5C5DA', accent: '#34D399', border: '#294363', unreadSurface: '#152033', decoration: 'rgba(52,211,153,0.10)', shadow: '#06152E', error: '#FF9B9B' }
+    : { background: C.canvas, surface: C.white, softSurface: '#F8FAFC', selectedSurface: C.navActive, title: C.dark, muted: C.muted, accent: C.blue, border: C.border, unreadSurface: '#F1F5F9', decoration: 'rgba(4,120,87,0.08)', shadow: '#24466F', error: '#B42332' };
 }
 export type MessagesPalette = ReturnType<typeof getMessagesPalette>;
 export function getSchoolPalette(darkMode: boolean) {
@@ -85,48 +85,55 @@ export type SchoolPalette = ReturnType<typeof getSchoolPalette>;
 export function getStudentsPalette(darkMode: boolean) {
   const c = getThemeColors(darkMode);
   const accent = getFeatureColors('students', darkMode);
-  return darkMode
-    ? { background: c.background, surface: c.surface, surfaceSoft: c.surfaceElevated, border: c.border, title: c.textPrimary, muted: c.textSecondary, accent: accent.foreground, iconSurface: accent.background, shadow: '#06152E', error: c.danger, iconColor: '#8FC2FF', schoolIcon: '#76B6FA', referenceIcon: c.textSecondary, placeholder: c.placeholder, decorativeBorder: 'rgba(255,255,255,0.24)', decorativeSurface: 'rgba(255,255,255,0.07)', decorativeSurfaceStrong: 'rgba(255,255,255,0.10)', summaryIconBackground: 'rgba(255,255,255,0.16)', summaryEyebrow: '#C6DAF8', whiteText: '#FFFFFF', secondaryWhiteText: '#D6E6FC' }
-    : { background: c.background, surface: c.surface, surfaceSoft: c.inputBackground, border: c.border, title: c.textPrimary, muted: c.textSecondary, accent: accent.foreground, iconSurface: accent.background, shadow: '#24466F', error: c.danger, iconColor: '#3D6C9F', schoolIcon: '#52769B', referenceIcon: c.textSecondary, placeholder: c.placeholder, decorativeBorder: 'rgba(255,255,255,0.24)', decorativeSurface: 'rgba(255,255,255,0.07)', decorativeSurfaceStrong: 'rgba(255,255,255,0.10)', summaryIconBackground: 'rgba(255,255,255,0.16)', summaryEyebrow: '#C6DAF8', whiteText: '#FFFFFF', secondaryWhiteText: '#D6E6FC' };
+  const account = getMenuAccountPalette(darkMode);
+  return {
+    background: c.background, surface: c.surface, surfaceSoft: c.surfaceElevated, border: c.border,
+    title: c.textPrimary, muted: c.textSecondary, accent: accent.foreground, iconSurface: accent.background,
+    shadow: account.shadow, error: c.danger, iconColor: accent.foreground, schoolIcon: accent.foreground,
+    referenceIcon: c.textSecondary, placeholder: c.placeholder,
+    decorativeBorder: account.border, decorativeSurface: account.decoration, decorativeSurfaceStrong: account.decorationStrong,
+    summaryIconBackground: account.avatarBackground, summaryEyebrow: account.eyebrow,
+    whiteText: account.title, secondaryWhiteText: account.subtitle,
+  };
 }
 export type StudentsPalette = ReturnType<typeof getStudentsPalette>;
 export function getStudentFinancePalette(darkMode: boolean) {
   return darkMode
     ? {
-        surface: '#101F36', surfaceSoft: '#152A46', border: '#294363', text: '#F1F5F9', muted: '#B5C5DA', accent: '#60A5FA', currentBorder: '#60A5FA', shadow: '#06152E', backdrop: 'rgba(2,8,20,0.66)',
-        services: { schooling: { foreground: '#8FC2FF', background: '#17345C' }, transport: { foreground: '#59CDE1', background: '#1D3A43' }, canteen: { foreground: '#FFB35B', background: '#45372A' }, care: { foreground: '#69D8A5', background: '#1D3A30' }, other: { foreground: '#C1D0E5', background: '#26364C' } },
+        surface: '#1B2638', surfaceSoft: '#223247', border: '#294363', text: '#F1F5F9', muted: '#B5C5DA', accent: '#34D399', currentBorder: '#34D399', shadow: '#06152E', backdrop: 'rgba(2,8,20,0.66)',
+        services: { schooling: { foreground: '#8FC2FF', background: '#17392F' }, transport: { foreground: '#59CDE1', background: '#1D3A43' }, canteen: { foreground: '#FFB35B', background: '#45372A' }, care: { foreground: '#69D8A5', background: '#1D3A30' }, other: { foreground: '#C1D0E5', background: '#26364C' } },
         statuses: { paid: { foreground: '#69D8A5', background: '#1D3A30' }, partial: { foreground: '#FFB35B', background: '#45372A' }, due: { foreground: '#FF9B9B', background: '#44272F' }, cancelled: { foreground: '#B5C5DA', background: '#26364C' }, empty: { foreground: '#B5C5DA', background: '#26364C' } },
       }
     : {
-        surface: '#FFFFFF', surfaceSoft: '#F8FAFD', border: '#E2E8F0', text: '#102043', muted: '#64748B', accent: '#0756E8', currentBorder: '#93B9F4', shadow: '#24466F', backdrop: 'rgba(11,25,48,0.48)',
-        services: { schooling: { foreground: '#0756E8', background: '#EAF2FF' }, transport: { foreground: '#087EA4', background: '#E7F8FC' }, canteen: { foreground: '#B66A0C', background: '#FFF4E2' }, care: { foreground: '#18855A', background: '#E7F6EE' }, other: { foreground: '#526783', background: '#EDF3FA' } },
+        surface: '#FFFFFF', surfaceSoft: '#F8FAFD', border: '#E2E8F0', text: '#102043', muted: '#64748B', accent: '#047857', currentBorder: '#86EFAC', shadow: '#24466F', backdrop: 'rgba(11,25,48,0.48)',
+        services: { schooling: { foreground: '#047857', background: '#D1FAE5' }, transport: { foreground: '#087EA4', background: '#E7F8FC' }, canteen: { foreground: '#B66A0C', background: '#FFF4E2' }, care: { foreground: '#18855A', background: '#E7F6EE' }, other: { foreground: '#526783', background: '#EDF3FA' } },
         statuses: { paid: { foreground: '#18855A', background: '#E7F6EE' }, partial: { foreground: '#A66B0A', background: '#FFF4E2' }, due: { foreground: '#B42332', background: '#FFF0F1' }, cancelled: { foreground: '#64748B', background: '#EDF3FA' }, empty: { foreground: '#64748B', background: '#EDF3FA' } },
       };
 }
 export type StudentFinancePalette = ReturnType<typeof getStudentFinancePalette>;
 export function getFinancePalette(darkMode: boolean) {
   return darkMode
-    ? { background: '#031529', surface: '#0D233D', surfaceElevated: '#122D4B', border: '#294B70', title: '#FFFFFF', muted: '#B5C5DA', accent: '#60A5FA', accentSoft: '#173B63', success: '#34D399', successSoft: '#103E35', warning: '#FBBF24', warningSoft: '#44351F', danger: '#FCA5A5', dangerSoft: '#44272F', neutral: '#AFC2D9', neutralSoft: '#1A3049', shadow: '#020B18', gradient: ['#1E4D83', '#142E56'] as const, track: '#243B57', field: '#0A1D34', modalBackdrop: '#00000080', studentCard: { border: '#FFFFFF1F', orbBorder: '#FFFFFF12', orbSmall: '#FFFFFF0A', avatar: '#FFFFFF15', avatarRing: '#FFFFFF55', white: '#FFFFFF', meta: '#E4EEFF', year: '#D1E3FF', glyphBorder: '#FFFFFF35', glyphBackground: '#FFFFFF18', chip: '#FFFFFF18', chipBorder: '#FFFFFF35', chipActive: '#FFFFFF', chipActiveText: '#174D9B' } }
-    : { background: '#F6F8FC', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', border: '#E2E8F0', title: '#102043', muted: '#64748B', accent: '#0756E8', accentSoft: '#EAF2FF', success: '#15803D', successSoft: '#E8F7EF', warning: '#B45309', warningSoft: '#FFF4E0', danger: '#B42332', dangerSoft: '#FFF0F1', neutral: '#64748B', neutralSoft: '#F1F5F9', shadow: '#24466F', gradient: ['#2563EB', '#1E40AF'] as const, track: '#E6ECF4', field: '#F8FAFD', modalBackdrop: '#00000080', studentCard: { border: '#FFFFFF70', orbBorder: '#FFFFFF12', orbSmall: '#FFFFFF0A', avatar: '#FFFFFF20', avatarRing: '#FFFFFF55', white: '#FFFFFF', meta: '#E4EEFF', year: '#D1E3FF', glyphBorder: '#FFFFFF35', glyphBackground: '#FFFFFF18', chip: '#FFFFFF18', chipBorder: '#FFFFFF35', chipActive: '#FFFFFF', chipActiveText: '#174D9B' } };
+    ? { background: '#101827', surface: '#1B2638', surfaceElevated: '#223247', border: '#344760', title: '#FFFFFF', muted: '#B5C5DA', accent: '#34D399', accentSoft: '#17392F', success: '#6EE7B7', successSoft: '#103E35', warning: '#FBBF24', warningSoft: '#44351F', danger: '#FCA5A5', dangerSoft: '#44272F', neutral: '#AFC2D9', neutralSoft: '#1A3049', shadow: '#020B18', gradient: ['#047857', '#065F46'] as const, track: '#243B57', field: '#152033', modalBackdrop: '#00000080', studentCard: { border: '#FFFFFF1F', orbBorder: '#FFFFFF12', orbSmall: '#FFFFFF0A', avatar: '#FFFFFF15', avatarRing: '#FFFFFF55', white: '#FFFFFF', meta: '#E4EEFF', year: '#D1E3FF', glyphBorder: '#FFFFFF35', glyphBackground: '#FFFFFF18', chip: '#FFFFFF18', chipBorder: '#FFFFFF35', chipActive: '#FFFFFF', chipActiveText: '#065F46' } }
+    : { background: '#F8FAFC', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', border: '#E2E8F0', title: '#102043', muted: '#64748B', accent: '#047857', accentSoft: '#D1FAE5', success: '#15803D', successSoft: '#E8F7EF', warning: '#B45309', warningSoft: '#FFF4E0', danger: '#B42332', dangerSoft: '#FFF0F1', neutral: '#64748B', neutralSoft: '#F1F5F9', shadow: '#24466F', gradient: ['#047857', '#065F46'] as const, track: '#E6ECF4', field: '#F8FAFC', modalBackdrop: '#00000080', studentCard: { border: '#FFFFFF70', orbBorder: '#FFFFFF12', orbSmall: '#FFFFFF0A', avatar: '#FFFFFF20', avatarRing: '#FFFFFF55', white: '#FFFFFF', meta: '#E4EEFF', year: '#D1E3FF', glyphBorder: '#FFFFFF35', glyphBackground: '#FFFFFF18', chip: '#FFFFFF18', chipBorder: '#FFFFFF35', chipActive: '#FFFFFF', chipActiveText: '#174D9B' } };
 }
 export type FinancePalette = ReturnType<typeof getFinancePalette>;
 
 export function getLoginPalette(darkMode: boolean) {
   return darkMode
-    ? { background: ['#02152F', '#041D3C'] as const, card: '#0C2949', cardBorder: '#438DC4', field: '#0C2947', border: '#3C6389', title: '#FFFFFF', fieldLabel: '#FFFFFF', inputText: '#FFFFFF', flow: '#00B9EF', secondary: '#B4C7DF', placeholder: '#B4C7DF', primary: '#00C6EF', legalLink: '#FFFFFF', focusField: '#102F50', button: ['#00C6EF', '#078CFF', '#0645F5'] as const, buttonDisabled: ['#436F9F', '#344F91'] as const, shadow: '#06152E', secure: '#56C58A' }
-      : { background: ['#FFFFFF', '#F8FAFF', '#FFFFFF'] as const, card: '#FFFFFF', cardBorder: '#E7EDF6', field: '#F7F9FD', border: '#D9E3F1', title: '#0B1B3F', fieldLabel: '#0B1B3F', inputText: '#0B1B3F', flow: '#0756FF', secondary: '#647A99', placeholder: '#647A99', primary: '#0756FF', legalLink: '#0756FF', focusField: '#FFFFFF', button: ['#00C6EF', '#078CFF', '#0645F5'] as const, buttonDisabled: ['#61B7DC', '#6489E5'] as const, shadow: '#315B91', secure: '#16A34A' };
+    ? { background: ['#101827', '#101827'] as const, card: '#1B2638', cardBorder: '#344760', field: '#152033', border: '#344760', title: '#FFFFFF', fieldLabel: '#FFFFFF', inputText: '#FFFFFF', flow: '#34D399', secondary: '#B4C7DF', placeholder: '#B4C7DF', primary: '#34D399', legalLink: '#FFFFFF', focusField: '#203449', button: ['#047857', '#065F46', '#064E3B'] as const, buttonDisabled: ['#4A7668', '#3D6157'] as const, shadow: '#06152E', secure: '#56C58A' }
+      : { background: ['#FFFFFF', '#F8FAFC', '#FFFFFF'] as const, card: '#FFFFFF', cardBorder: '#E7EDF6', field: '#F7F9FD', border: '#D9E3F1', title: '#0B1B3F', fieldLabel: '#0B1B3F', inputText: '#0B1B3F', flow: '#047857', secondary: '#647A99', placeholder: '#647A99', primary: '#047857', legalLink: '#047857', focusField: '#FFFFFF', button: ['#047857', '#065F46', '#064E3B'] as const, buttonDisabled: ['#647E74', '#536B62'] as const, shadow: '#315B91', secure: '#16A34A' };
 }
 
 export function getLoginWavePalette(darkMode: boolean) {
   return darkMode
-    ? { background: ['#02152F', '#041D3C'] as const, wave: '#063E83', waveSecondary: '#0756BA', highlight: '#009DFF', light: false }
-      : { background: ['#FFFFFF', '#F8FAFF', '#FFFFFF'] as const, wave: '#DCEEFF', waveSecondary: '#A8D8FA', highlight: '#72B8F5', light: true };
+    ? { background: ['#101827', '#101827'] as const, wave: '#0B4B39', waveSecondary: '#0F6B51', highlight: '#10B981', light: false }
+      : { background: ['#FFFFFF', '#F8FAFC', '#FFFFFF'] as const, wave: '#DCFCE7', waveSecondary: '#A7F3D0', highlight: '#34D399', light: true };
 }
 
 /** Color tokens for the reusable animated brand backdrop used by auth and onboarding. */
 const brandBackgroundPalettes = {
-  light: { base: ['#E6F0FF', '#F8FAFD', '#FFFFFF', '#EAF3FF'], orb: ['#60A5FA55', '#0756E814'], small: ['#1688EB30', '#60A5FA12'], ring: '#60A5FA55', glow: '#60A5FA18', dot: '#1688EB66' },
-  dark: { base: ['#06152E', '#091426', '#101F36', '#123D82'], orb: ['#2563EB55', '#0756E818'], small: ['#1688EB40', '#60A5FA12'], ring: '#60A5FA44', glow: '#2563EB25', dot: '#60A5FA88' },
+  light: { base: ['#ECFDF5', '#F8FAFC', '#FFFFFF', '#ECFDF5'], orb: ['#34D39945', '#04785714'], small: ['#10B98130', '#6EE7B712'], ring: '#10B98155', glow: '#10B98118', dot: '#04785766' },
+  dark: { base: ['#101827', '#101827', '#1B2638', '#17392F'], orb: ['#04785755', '#04785718'], small: ['#10B98140', '#6EE7B712'], ring: '#34D39944', glow: '#04785725', dot: '#6EE7B788' },
 } as const;
 
 export function getBrandBackgroundPalette(darkMode: boolean) {
@@ -140,7 +147,7 @@ const lightStyles = StyleSheet.create({
   topbar: { minHeight: 68, backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.page, gap: 10 },
   homeTopbar: { minHeight: 86, backgroundColor: C.blue, borderBottomColor: 'transparent', paddingHorizontal: 16, paddingVertical: 12 },
   topbarSeparator: { width: 1, height: 38, backgroundColor: 'rgba(255,255,255,0.30)' },
-  homeHeaderAvatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#EAF2FF', borderWidth: 2, borderColor: '#B8DFFF', overflow: 'hidden', padding: 2 },
+  homeHeaderAvatar: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#D1FAE5', borderWidth: 2, borderColor: '#B8DFFF', overflow: 'hidden', padding: 2 },
   homeHeaderAvatarImage: { width: '100%', height: '100%', borderRadius: 22 },
   homeHeaderAvatarCore: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   homeHeaderAvatarInitials: { position: 'absolute', right: -1, bottom: -1, minWidth: 22, height: 20, paddingHorizontal: 4, borderRadius: 10, borderWidth: 1.5, borderColor: C.white, alignItems: 'center', justifyContent: 'center' },
@@ -181,8 +188,8 @@ const lightStyles = StyleSheet.create({
   languageOptionActive: { backgroundColor: C.blue },
   languageOptionText: { color: C.muted, fontSize: 12, fontWeight: '700' },
   languageOptionTextActive: { color: C.white },
-  familyIcon: { backgroundColor: '#EAF2FF' },
-  schoolIcon: { backgroundColor: '#EAF2FF' },
+  familyIcon: { backgroundColor: '#D1FAE5' },
+  schoolIcon: { backgroundColor: '#D1FAE5' },
   messageIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: '#FCEAF2', alignItems: 'center', justifyContent: 'center' },
   authHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, gap: 10 },
   authLanguageSwitch: { flexDirection: 'row', backgroundColor: C.canvas, borderRadius: 12, padding: 3 },
@@ -214,7 +221,7 @@ const lightStyles = StyleSheet.create({
   homeWelcomeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 22, gap: 12 },
   homeGreeting: { fontSize: 14, color: C.muted, fontWeight: '600' },
   homeName: { fontSize: 23, lineHeight: 30, color: C.dark, fontWeight: '800', marginTop: 2 },
-  homeAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.white, ...cardShadow },
+  homeAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.white, ...cardShadow },
   homeAvatarText: { color: C.blue, fontSize: 14, fontWeight: '800' },
   homeHero: { minHeight: 178, borderRadius: 22, backgroundColor: C.blue, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', padding: 18, marginBottom: 26 },
   homeHeroCopy: { flex: 1.2, zIndex: 1, minWidth: 0 },
@@ -232,7 +239,7 @@ const lightStyles = StyleSheet.create({
   homeTileGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 15, marginBottom: 23 },
   homeTile: { width: '23%', minWidth: 68, alignItems: 'center', gap: 7, paddingVertical: 4 },
   homeTileIcon: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  homeTileBlue: { backgroundColor: '#E7F1FF' },
+  homeTileBlue: { backgroundColor: '#ECFDF5' },
   homeTileTeal: { backgroundColor: '#E5F5F4' },
   homeTilePink: { backgroundColor: '#FCECF2' },
   homeTileYellow: { backgroundColor: '#FFF5D9' },
@@ -258,11 +265,11 @@ const lightStyles = StyleSheet.create({
   homeSectionCopy: { flex: 1, minWidth: 0 },
   homeQuickRow: { width: '100%', flexDirection: 'row', alignItems: 'stretch', marginBottom: 12 },
   homeClassDivider: { width: 1, height: 36, backgroundColor: C.border },
-  homeEmptyIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
+  homeEmptyIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center' },
   homeSectionSubtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
   homeQuickGrid: { width: '100%', marginBottom: 24 },
   homeQuickCard: { width: '100%', height: 116, paddingHorizontal: 6, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: radii.card, borderWidth: 1, borderColor: '#E5ECF6', backgroundColor: C.white, ...cardShadow },
-  homeQuickIcon: { width: 52, height: 52, borderRadius: 17, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  homeQuickIcon: { width: 52, height: 52, borderRadius: 17, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   homeQuickLabel: { color: C.dark, fontSize: 11, lineHeight: 15, fontWeight: '800', textAlign: 'center', maxWidth: '100%' },
   homeQuickBadge: { position: 'absolute', right: -4, top: -4, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 3, backgroundColor: '#E53E3E', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.white },
   homeQuickBadgeText: { color: C.white, fontSize: 8, lineHeight: 10, fontWeight: '900' },
@@ -271,7 +278,7 @@ const lightStyles = StyleSheet.create({
   homeClassList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: radii.card, paddingHorizontal: 13, overflow: 'hidden', ...cardShadow },
   homeClassRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderBottomColor: '#EDF1F6', paddingVertical: 10 },
   homeClassRowLast: { borderBottomWidth: 0 },
-  homeClassTime: { width: 47, minHeight: 47, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#EAF2FF' },
+  homeClassTime: { width: 47, minHeight: 47, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#D1FAE5' },
   homeClassStart: { color: C.blue, fontSize: 12, fontWeight: '900' },
   homeClassEnd: { color: '#59769E', fontSize: 10, marginTop: 2 },
   homeClassIcon: { width: 39, height: 39, borderRadius: 13, backgroundColor: '#F0F5FD', alignItems: 'center', justifyContent: 'center' },
@@ -286,16 +293,16 @@ const lightStyles = StyleSheet.create({
   studentsHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 9 },
   studentsTitle: { color: C.dark, fontSize: 17, fontWeight: '800' },
   studentsSubtitle: { color: C.muted, fontSize: 11, marginTop: 4 },
-  studentsCount: { minWidth: 30, height: 28, borderRadius: 10, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  studentsCount: { minWidth: 30, height: 28, borderRadius: 10, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   studentsCountText: { color: C.blue, fontWeight: '800', fontSize: 12 },
   studentsList: { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: radii.card, paddingHorizontal: 13, overflow: 'hidden', ...cardShadow },
   studentListRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EDF1F6', paddingVertical: 11 },
-  studentAvatarBlue: { backgroundColor: '#E7F1FF' },
+  studentAvatarBlue: { backgroundColor: '#ECFDF5' },
   studentAvatarTeal: { backgroundColor: '#E5F5F4' },
   studentAvatarPink: { backgroundColor: '#FCECF2' },
   studentAvatarYellow: { backgroundColor: '#FFF5D9' },
   studentArrow: { width: 32, height: 32, borderRadius: 11, backgroundColor: '#F3F7FC', alignItems: 'center', justifyContent: 'center' },
-  loadMoreButton: { minHeight: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 12, backgroundColor: '#EAF2FF' },
+  loadMoreButton: { minHeight: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 12, backgroundColor: '#D1FAE5' },
   loadMoreText: { color: C.blue, fontWeight: '800', fontSize: 13 },
   muted: { fontSize: 14, color: C.muted, lineHeight: 21, marginBottom: 16 },
   input: { minHeight: 52, borderRadius: 13, borderWidth: 1, borderColor: '#D8E4F2', backgroundColor: C.white, paddingHorizontal: 15, paddingVertical: 12, fontSize: 15, color: C.text, marginBottom: 12 },
@@ -309,9 +316,9 @@ const lightStyles = StyleSheet.create({
   welcomeCaption: { fontSize: 11, color: C.green, fontWeight: '800', letterSpacing: 1.1 },
   welcomeTitle: { fontSize: 22, color: C.dark, fontWeight: '800', marginTop: 8 },
   welcomeSub: { color: C.muted, fontSize: 13, marginTop: 6, lineHeight: 19 },
-  avatar: { width: 48, height: 48, borderRadius: 18, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
+  avatar: { width: 48, height: 48, borderRadius: 18, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center', marginLeft: 10 },
   avatarText: { color: C.green, fontSize: 15, fontWeight: '800' },
-  profileAvatar: { width: 62, height: 62, borderRadius: 22, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
+  profileAvatar: { width: 62, height: 62, borderRadius: 22, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center' },
   profileAvatarText: { color: C.green, fontSize: 20, fontWeight: '900' },
   profileDetails: { borderTopWidth: 1, borderTopColor: C.border, marginTop: 18, paddingTop: 14 },
   profileLabel: { fontSize: 11, color: C.muted, marginTop: 8 },
@@ -338,7 +345,7 @@ const lightStyles = StyleSheet.create({
   profileFieldLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 7 },
   profileFieldLabel: { color: C.dark, fontSize: 13, lineHeight: 18, fontWeight: '700' },
   profileInputWrap: { minHeight: 50, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#DCE6F3', borderRadius: 13, backgroundColor: C.white, paddingLeft: 13, paddingRight: 5 },
-  profileInputWrapFocused: { borderColor: '#1675DB', borderWidth: 1.5, backgroundColor: '#FBFDFF' },
+  profileInputWrapFocused: { borderColor: '#047857', borderWidth: 1.5, backgroundColor: '#FBFDFF' },
   profileInput: { flex: 1, minWidth: 0, minHeight: 48, color: C.dark, fontSize: 14, paddingVertical: 10 },
   profilePasswordVisibility: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
   profileValidation: { color: '#B45309', fontSize: 12, lineHeight: 17, marginTop: -5, marginBottom: 9 },
@@ -366,9 +373,9 @@ const lightStyles = StyleSheet.create({
 
   studentRow: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: '#EAF0F6', paddingHorizontal: 3, paddingVertical: 9 },
   studentSelected: { backgroundColor: '#EDF5FF' },
-  studentAvatar: { width: 42, height: 42, borderRadius: 15, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
+  studentAvatar: { width: 42, height: 42, borderRadius: 15, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center' },
   studentProfile: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 4, marginBottom: 16 },
-  studentProfileAvatar: { width: 58, height: 58, borderRadius: 21, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center' },
+  studentProfileAvatar: { width: 58, height: 58, borderRadius: 21, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center' },
   studentProfileInitial: { color: C.green, fontSize: 18, fontWeight: '800' },
   studentProfileName: { fontSize: 18, color: C.dark, fontWeight: '800' },
   studentProfileMeta: { fontSize: 12, color: C.muted, marginTop: 4 },
@@ -391,7 +398,7 @@ const lightStyles = StyleSheet.create({
   financeTotalValue: { fontSize: 28, fontWeight: '900', color: C.white, marginTop: 9 },
   financeTotalFoot: { fontSize: 13, color: '#E2EEFF', marginTop: 7 },
   periodRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 },
-  pill: { minHeight: 42, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 22, backgroundColor: '#EAF2FF', justifyContent: 'center' },
+  pill: { minHeight: 42, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 22, backgroundColor: '#D1FAE5', justifyContent: 'center' },
   pillActive: { backgroundColor: C.blue },
   pillText: { fontSize: 12, fontWeight: '700', color: C.muted },
   pillTextActive: { color: C.white },
@@ -466,7 +473,7 @@ const lightStyles = StyleSheet.create({
   loginDarkBrandIcon: { width: 58, height: 58, borderRadius: 17 },
   loginDarkBrandText: { fontSize: 26, lineHeight: 34, fontWeight: '900', letterSpacing: -0.7, flexShrink: 1 },
   loginDarkBrandCampus: { color: C.white },
-  loginDarkBrandFlow: { color: '#1688EB' },
+  loginDarkBrandFlow: { color: '#10B981' },
 
   loginBrandSub: {
     color: '#16365E',
@@ -684,7 +691,7 @@ const lightStyles = StyleSheet.create({
   authHeading: { fontSize: 27, lineHeight: 33, color: C.dark, fontWeight: '800', marginBottom: 8 },
   authDescription: { fontSize: 14, lineHeight: 21, color: C.muted, marginBottom: 22 },
   connectionHero: { marginBottom: 12 },
-  authHeroIcon: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#EAF2FF', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  authHeroIcon: { width: 58, height: 58, borderRadius: 20, backgroundColor: '#D1FAE5', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
   connectionMark: { width: 54, height: 54, borderRadius: 18, backgroundColor: C.softGreen, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   connectionMarkText: { fontSize: 28, fontWeight: '900', color: C.green },
   label: { fontSize: 13, fontWeight: '700', color: C.dark, marginBottom: 8, marginTop: 10 },
@@ -692,7 +699,7 @@ const lightStyles = StyleSheet.create({
   serverHint: { fontSize: 12, color: C.green, marginTop: 10 },
   serverCard: { borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: '#F7FAFE', padding: 13, marginBottom: 8 },
   serverLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 1, color: C.muted },
-  authSecurityBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 20, backgroundColor: '#EAF2FF', marginBottom: 10 },
+  authSecurityBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingVertical: 8, borderRadius: 20, backgroundColor: '#D1FAE5', marginBottom: 10 },
   authSecurityDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#5DBB91' },
   authSecurityText: { color: C.dark, fontSize: 11, fontWeight: '700' },
   authField: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 15, borderWidth: 1, borderColor: '#D8E4F2', backgroundColor: C.white, marginBottom: 7, paddingHorizontal: 14 },
@@ -762,12 +769,8 @@ export function resolveIconColor(color: string) {
   if (!activeDarkTheme) return color;
   const normalized = color.toUpperCase();
   const known: Record<string, string> = {
-    '#0753C8': '#6FAAFF', '#0756E8': '#38BDF8', '#2563EB': '#60A5FA', '#1E40AF': '#60A5FA', '#0043B8': '#75AFFF', '#1264D8': '#75AFFF', '#1479C9': '#69B6F2', '#1688EB': '#70C2FF',
-    '#E23D52': '#FF8795', '#DC2626': '#FF8282', '#C44955': '#FF8795', '#B3414D': '#FF929B',
-  '#18A66A': '#5CDB9E', '#16A34A': '#59D995', '#258A62': '#69D8A5', '#EE851B': '#FFB35B',
-    '#BC8B22': '#F3C66A', '#087EA4': '#59CDE1', '#3C63D8': '#91A8FF', '#375889': '#AFC8EE', '#536F99': '#AFC8EE',
-    '#465775': C.navDarkIcon, '#64748B': '#AAB8CB', '#718096': '#AAB8CB', '#8A98AB': '#AAB8CB',
-    '#D97706': '#FBBF24',
+    '#047857': '#34D399', '#065F46': '#6EE7B7', '#0756E8': '#34D399', '#0756FF': '#34D399', '#0753C8': '#34D399', '#0642A8': '#34D399', '#1688EB': '#6EE7B7', '#2563EB': '#60A5FA', '#1E40AF': '#60A5FA', '#0043B8': '#6EE7B7', '#1264D8': '#75AFFF', '#1479C9': '#69B6F2', '#00B8F5': '#6EE7B7', '#38BDF8': '#6EE7B7',
+    '#E23D52': '#FF8795', '#DC2626': '#FF8282', '#C44955': '#FF8795', '#B3414D': '#FF929B', '#18A66A': '#5CDB9E', '#16A34A': '#59D995', '#258A62': '#69D8A5', '#EE851B': '#FFB35B', '#BC8B22': '#F3C66A', '#087EA4': '#59CDE1', '#3C63D8': '#91A8FF', '#375889': '#AFC8EE', '#536F99': '#AFC8EE', '#465775': C.navDarkIcon, '#64748B': '#AAB8CB', '#718096': '#AAB8CB', '#8A98AB': '#AAB8CB', '#D97706': '#FBBF24',
   };
   if (known[normalized]) return known[normalized];
   if (normalized === '#FFFFFF' || normalized === '#FFF') return color;
@@ -777,26 +780,25 @@ export function resolveIconColor(color: string) {
   const max = Math.max(...channels), min = Math.min(...channels);
   if ((max + min) / 2 > 0.58) return color;
   const factor = 0.68 / Math.max(max, 0.01);
-  return `#${channels.map(value => Math.round(Math.min(1, value * factor) * 255).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+  return '#' + channels.map(value => Math.round(Math.min(1, value * factor) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
 /** Darken pastel icon backplates while preserving their functional hue. */
 export function resolveIconBackground(color: string) {
   if (!activeDarkTheme) return color;
   const known: Record<string, string> = {
-    '#EAF2FF': '#17345C', '#E7F1FD': '#17345C', '#EDF2FF': '#17345C', '#EAF4FF': '#17345C',
+    '#D1FAE5': '#17392F', '#ECFDF5': '#17392F', '#EFF6FF': '#1A3049', '#DBEAFE': '#1A3049',
     '#FFF0F1': '#452A34', '#E8F8EF': '#1D3A30', '#E6F5EE': '#1D3A30', '#FFF4E8': '#45372A',
-    '#E9F6FF': '#1F394B', '#E7F8FC': '#1D3A43', '#EDF3FA': '#293647',
-    '#DDF6FF': '#1D3A43',
+    '#E9F6FF': '#1F394B', '#E7F8FC': '#1D3A43', '#EDF3FA': '#293647', '#DDF6FF': '#1D3A43',
   };
   return known[color.toUpperCase()] ?? darkPastelSurface(color);
 }
 
 const colorMap: Record<string, string> = {
-  '#FFFFFF': '#101F36', '#FFF': '#101F36', '#FBFDFF': '#101F36', '#F8FCFF': '#101F36',
-  '#F8FAFD': '#091426', '#F3F7FC': '#091426', '#F5F8FD': '#091426', '#F7FAFE': '#091426', '#F7FAFF': '#091426', '#F5F9FF': '#152A46',
-  '#E2E8F0': '#294363', '#E2EAF5': '#294363', '#E7EDF7': '#294363', '#EAF0F6': '#294363', '#EDF1F6': '#294363', '#EDF4FC': '#152A46', '#EAF2FF': '#17345C', '#E6F5EE': '#1D3A30',
-  '#102043': '#FFFFFF', '#0F2342': '#FFFFFF', '#0B2149': '#FFFFFF', '#16365E': '#D6E0EE', '#25364E': '#D6E0EE', '#64748B': '#B5C5DA', '#8493A8': '#B5C5DA', '#465775': '#C1D0E5', '#253750': '#D6E0EE', '#24364E': '#D6E0EE', '#4E6480': '#B5C5DA', '#59769E': '#B5C5DA', '#687A92': '#B5C5DA', '#258A62': '#69D8A5',
+  '#FFFFFF': '#1B2638', '#FFF': '#101F36', '#FBFDFF': '#101F36', '#F8FCFF': '#101F36',
+  '#F8FAFD': '#101827', '#F8FAFC': '#101827', '#F3F7FC': '#101827', '#F5F8FD': '#101827', '#F7FAFE': '#101827', '#F7FAFF': '#101827', '#F5F9FF': '#152033',
+  '#E2E8F0': '#344760', '#E2EAF5': '#344760', '#E7EDF7': '#344760', '#EAF0F6': '#344760', '#EDF1F6': '#344760', '#EDF4FC': '#152033', '#D1FAE5': '#17392F', '#E6F5EE': '#1D3A30',
+  '#047857': '#34D399', '#065F46': '#6EE7B7', '#10B981': '#6EE7B7', '#2563EB': '#60A5FA', '#3C63D8': '#91A8FF', '#0756E8': '#34D399', '#0756FF': '#34D399', '#0753C8': '#34D399', '#1688EB': '#6EE7B7', '#1E40AF': '#60A5FA', '#102043': '#FFFFFF', '#0F2342': '#FFFFFF', '#0B2149': '#FFFFFF', '#16365E': '#D6E0EE', '#25364E': '#D6E0EE', '#64748B': '#B5C5DA', '#8493A8': '#B5C5DA', '#465775': '#C1D0E5', '#253750': '#D6E0EE', '#24364E': '#D6E0EE', '#4E6480': '#B5C5DA', '#59769E': '#B5C5DA', '#687A92': '#B5C5DA', '#258A62': '#69D8A5',
 };
 
 function darkenStyle(style: Record<string, unknown>) {
@@ -820,7 +822,7 @@ function darkenStyle(style: Record<string, unknown>) {
     const min = Math.min(...channels);
     const luminance = channels.reduce((sum, channel) => sum + channel, 0) / 3;
     const saturation = max === 0 ? 0 : (max - min) / max;
-    if (key === 'backgroundColor' && luminance > 0.93 && saturation < 0.12) result[key] = '#101F36';
+    if (key === 'backgroundColor' && luminance > 0.93 && saturation < 0.12) result[key] = '#1B2638';
     else if (key === 'backgroundColor' && luminance > 0.58) result[key] = darkPastelSurface(value);
     else if (['borderColor', 'borderTopColor', 'borderBottomColor'].includes(key) && luminance > 0.52 && saturation < 0.2) result[key] = '#294363';
     else if (key === 'color' && luminance < 0.42 && saturation < 0.22) result[key] = '#B5C5DA';

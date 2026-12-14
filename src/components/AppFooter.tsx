@@ -9,12 +9,12 @@ import { getLoginPalette, getThemeColors, typography } from '@/theme';
 
 type Props = {
   variant: 'authentication' | 'application';
-  darkMode?: boolean;
+  darkMode: boolean;
   privacyPolicyUrl?: string;
   onOpenPrivacy?: (url: string) => void;
 };
 
-export function AppFooter({ variant, darkMode = false, privacyPolicyUrl, onOpenPrivacy }: Props) {
+export function AppFooter({ variant, darkMode, privacyPolicyUrl, onOpenPrivacy }: Props) {
   const language = useLanguage();
   const legalUrl = getValidLegalUrl(privacyPolicyUrl) ?? getValidLegalUrl(getConfiguredLegalUrl('privacyPolicy'));
   if (variant === 'application') {

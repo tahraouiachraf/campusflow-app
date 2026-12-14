@@ -88,3 +88,73 @@
 - [Apple — App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
 - [Apple — suppression de compte](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)
 - [Google Play — suppression de compte](https://support.google.com/googleplay/android-developer/answer/13327111)
+
+## Phase 16.4 — Exercices et devoirs
+
+- [ ] Valider les quatre endpoints avec un compte parent et un compte élève sur une recette autorisée.
+- [ ] Vérifier les scopes utilisateur/école/année/inscription et changements de profil pendant les requêtes.
+- [ ] Tester états zéro/une/plusieurs inscriptions, 401/403/404/timeout, et permissions serveur.
+- [ ] Vérifier lecture seule et écriture de progression en recette uniquement, commentaire préservé/effacé et absence de double soumission.
+- [ ] Parcourir Home → résumé → détail → retour; liste → détail → retour avec filtres/scroll; contrôler Android et iOS.
+- [ ] Contrôler Light/Dark, FR/EN, textes agrandis et Safe Areas sur appareils.
+- [ ] Ne pas activer le flag production avant tous les critères de docs/HOMEWORK_FINAL_VALIDATION.md et la clôture des risques P0.
+
+## État de préparation consolidé — 14 décembre 2026
+
+**NO GO Android, iOS et production.** L’export JS et les tests automatisés n’équivalent pas à un AAB signé, TestFlight ou test terrain. Expo Doctor 17/18 (synchronisation native restante); Gradle release local signé avec la configuration debug; 25 avis npm (0 critique, 3 élevés, 22 modérés); isolation backend et compte de review non validés en recette. Voir `docs/PRODUCTION_READINESS_REPORT.md` et `docs/RECETTE_FONCTIONNELLE.md`.
+
+## Phase 15.1 — preuve de signature et configuration native
+
+- [x] Retirer le fallback debug pour `buildTypes.release`; conserver le signing debug pour `debug`.
+- [x] Vérifier profils EAS avec CLI compatible : development/preview internal, production store, credentials remote; devoirs et écritures off en production.
+- [x] Confirmer app IDs Android/iOS concordants (`ma.campusflow.app`), versions lues EAS Android 9 / iOS 8 (ne pas modifier automatiquement).
+- [x] Confirmer manifeste Android source main cleartext false, debug overlays isolés.
+- [x] Ignorer credentials.json et ne pas inspecter/modifier les credentials.
+- [ ] Fusion manifeste release et valider l’échec de signature locale sans credentials (SDK absent).
+- [ ] Lire EAS credential metadata et confirmer la clé d’importation sans action generate/update/reset.
+- [ ] Vérifier véritable AAB avec jarsigner/keytool et empreinte Play; AAB absent.
+- [ ] Clore le risque P0 avant tout GO ou publication.
+
+État Phase 15.1 : code de configuration corrigé, vérification native/artifact incomplète. Production reste NO GO.
+
+## Phase 15.2 — sécurité API
+
+- [x] Matrice des 18 routes v1 et contrôles par rôle/école/année/dossier documentée dans `docs/API_SECURITY_TEST_MATRIX.md` et rapport backend.
+- [x] Tests locaux SQLite : session, compte inactif, rate limit, isolation parent/enfant, école/année, finance, assiduité, notes, messages et Homework.
+- [x] Tests TypeScript et 13 suites mobiles passés.
+- [ ] Recette HTTP authentifiée en préproduction isolée (deux écoles, profils Parent/Élève/staff fictifs) — P0 ouvert.
+- [ ] Validation réelle de la concurrence `HomeworkProgress` sur MySQL isolé — infrastructure de test absente.
+- [ ] Décider le périmètre API pour les profils staff : ne pas compter les masquages d’UI comme contrôle serveur.
+- [ ] Vérifier l’absence de secrets dans les journaux de l’instance de recette et sa version exacte.
+
+Phase 15.2 : validations locales terminées; **NO GO recette cible et production** tant que les lignes P0 et la vérification AAB Phase 15.1 ne sont pas levées.
+
+## Phase 15.4 — recette fonctionnelle
+
+- [ ] Android sur appareil/AVD avec Expo Go ou development build; ADB ne détecte aucun appareil et aucun AVD n’existe actuellement.
+- [ ] iOS sur simulateur Xcode ou appareil; poste Windows sans Xcode/`xcrun`.
+- [ ] Comptes Parent/Élève synthétiques et API préproduction isolée; n’utiliser pas `campusflow.ma` de production pour la recette.
+- [ ] Parcours Light/Dark, FR/EN, responsive et accessibilité sur devices; aucune preuve réelle encore.
+- [ ] AAB de distribution : l’APK local release présent est signé Android Debug, `versionCode=1`; artefact impropre à la validation Play.
+
+137 scénarios × 2 plateformes : 274 BLOCKED, aucun résultat appareil déclaré PASS. Voir `MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md` et `MOBILE_DEFECT_REGISTER.md`. Production NO GO; ne pas commencer Phase 15.5.
+
+## Phase 15.4.0 — identité et assets natifs
+- [x] Assets de marque, icônes adaptatives Android et ressources splash Light/Dark présents et référencés.
+- [x] Contraste tokens et script d’assertion; exécuter le bilan final rapporté dans docs/BRAND_HARMONIZATION_REPORT.md.
+- [ ] Build Android/iOS native installée puis vérification des icônes/splash et captures Light/Dark sur appareils.
+- [ ] Validation utilisateur de l’identité avant reprise de Phase 15.4.
+- Aucun AAB/EAS build, upload ou publication produit par cette phase.
+
+## Complément recette appareil — 14 décembre 2026
+
+- [x] AVD Android découvert et lancé; Expo Go affiche onboarding et Login en Light/Dark; preuves anonymes dans `docs/screenshots/phase-15.4/`.
+- [x] Vérifier compilation locale d’un APK debug (ne vaut pas release).
+- [ ] Reconnecter le dev-client natif à Metro; faire la recette native Android complète.
+- [ ] Tester sur appareil Android physique et petites/tablettes tailles réelles.
+- [ ] Recette iOS sur Xcode Simulator/device; aucun environnement iOS sur le poste actuel.
+- [ ] Recette Parent/Élève avec API de test et comptes synthétiques; production non utilisée.
+- [ ] Résoudre le contrôle Expo Doctor CNG avec stratégie approuvée; aucun prebuild réalisé.
+- [ ] Lever les risques P0/P1 de sécurité, isolation API et signature release avant GO.
+
+Les captures Expo Go ne prouvent pas l’apparence du splash ni de l’icône dans une release Play/TestFlight. Aucune publication ou build EAS n’a été lancé.

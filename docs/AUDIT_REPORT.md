@@ -369,3 +369,28 @@ Les exports Metro Android/iOS ont réussi à 1015 modules; ils ne constituent pa
 - npm audit production arbre : 26 avis (1 critique, 3 élevés, 22 modérés), plusieurs transitifs d’outillage/build. Aucune mise à jour automatique car des fixes npm proposés rétrogradent Expo ou sautent une version majeure RN. Deux anomalies Expo Doctor existantes persistent.
 - P0 ouverts : vérifier autorisations/isolation tenant/élève sur API Laravel de test; vérifier la signature de l’AAB EAS publié. Le release Gradle local utilise debug signing et aucun changement natif/signature n’a été fait.
 - Protocole de test backend, inventaire stockage et risques détaillés dans `docs/SECURITY_AUDIT.md`; measurements et décisions cache/retry dans `docs/PERFORMANCE_REPORT.md`.
+
+
+## Mise à jour — Phase 16.3 mobile
+
+Homework mobile est implémenté sous Vie scolaire avec routes protégées, droits de suivi pilotés par serveur et flags non-production. Typecheck, toutes les suites existantes, 59 assertions homework, expo install check, exports JS Android/iOS et checks Git sont validés. Expo Doctor reste à 16/18 pour deux alertes de configuration décrites dans le rapport détaillé. L’absence d’API de recette authentifiée et d’essai appareil signifie que les routes, autorisations serveur et rendus ne sont pas validés en situation. Production et écritures restent désactivées. Les risques P0 existants (isolation backend, signature release, vulnérabilités) restent ouverts. Rapport : docs/HOMEWORK_MOBILE_IMPLEMENTATION.md.
+
+## Mise à jour — Phase 16.4 (13 décembre 2026)
+
+Le résumé de devoirs est intégré à Home et partagé avec la liste via HomeworkSummaryCard et l’état scope-aware de MobileApp. L’appel summary est unique, protégé par feature flag, sélection, session et scope; les compteurs ne sont pas dérivés de la page paginée. Les contrôles automatisés finaux, exports et recette terrain figurent dans docs/HOMEWORK_FINAL_VALIDATION.md. Les risques P0 et le NO GO production restent ouverts; aucune configuration prod ou backend n’a été modifiée.
+
+## Consolidation finale — 14 décembre 2026
+
+- Suites mobile relancées avant les mises à jour npm; les résultats post-correction sont donnés dans `docs/PRODUCTION_READINESS_REPORT.md` après leur exécution finale.
+- Champ Expo `android.usesCleartextTraffic` retiré du fichier app config, manifest principal Android toujours `false`; Expo Doctor 17/18, configuration native existante encore non synchronisée.
+- `npm audit fix` non-force a supprimé l’avis critique; reste 25 avis (3 élevés, 22 modérés). Aucun changement majeur forcé.
+- Production et distribution NO GO : debug signing dans la configuration Gradle `release`, isolation backend et certificats AAB non prouvés, recette appareils/stores incomplète.
+- État complet, risques et phases non commencées : `docs/FINAL_PROJECT_STATUS.md` et `docs/PRODUCTION_READINESS_REPORT.md`.
+
+## Phase 15.1 — audit natif/signature (14 décembre 2026)
+
+Le fallback Gradle `release -> debug` a été supprimé; la variante release requiert une config release distincte. EAS config localement résolu indique `credentialsSource=remote`; cela ne prouve pas l’identité de la clé distante. Le manifeste source main interdit cleartext; debug/debugOptimized ont des exceptions limitées. Les IDs Android/iOS sont `ma.campusflow.app`; version Expo 0.1.0, versionCode local 1, EAS distant Android 9 / iOS 8. Android SDK absent, fusion release non vérifiée, AAB absent, aucun certificat inspecté. P0 signature non résolu. Rapport : `docs/NATIVE_CONFIGURATION_REPORT.md` et `docs/ANDROID_SIGNING_VALIDATION.md`.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+L’identité mobile, les assets, les tokens Light/Dark et les rapports sont mis à jour. Les contrôles locaux réussis : typecheck, 13 suites, Expo install-check, exports JavaScript Android/iOS. Expo Doctor reste à 17/18 (configuration native Expo non synchronisée); audit npm : 23 (0 critique, 2 élevés, 21 modérés). Aucun appareil ADB connecté; rendu natif Light/Dark non vérifié sur appareil. L’index Git comporte du staging partiel de fichiers de cette intervention, conservé après blocage du contrôle automatique sur une réinitialisation globale. Aucun commit/push/build/déploiement. Références : `docs/BRAND_HARMONIZATION_REPORT.md`, `docs/BRAND_ASSETS_INVENTORY.md`.

@@ -215,3 +215,20 @@ Résultat des exports JS Expo : Android et iOS réussis (1 020 modules par plate
 | API-13-04 | P2 | Délai et erreurs réseau/timeout/annulation étaient peu différenciés dans le client XHR. | Délai 25 s central, classes dédiées timeout/annulation, traduction générique et aucun message brut serveur affiché. |
 
 Pas de retry automatique, cache de finance/messages, deduplication, modification du loader ou changement de navigation. Les impacts réels de démarrage, mémoire et FPS ne sont pas mesurés car `adb`/appareil manque. L’isolation serveur demeure P0 et ne peut être prouvée par les états UX du mobile.
+
+
+## Phase 16.3 — UX Exercices et devoirs
+
+Le parcours est accessible depuis Vie scolaire seulement pour Parent/Élève lorsque le flag l’autorise. États année/inscription absente, chargement, vide, erreur et pagination sont distincts. Le parent réutilise la sélection partagée; l’élève reste sur son dossier. Le statut provient du serveur. Les vérifications visuelles sur appareil restent à faire. Sans catalogue exhaustif de matières, options présentées comme progressives et non exhaustives.
+
+## Phase 16.4 — Home et devoirs
+
+La section devoirs est placée après le planning et avant l’assiduité, reprend les compteurs réels et les deux prochaines échéances au maximum. L’erreur de synthèse ne bloque pas les autres sections et propose un réessai local; des données valides du même élève restent affichées pendant un échec d’actualisation. La section est cachée si le module est désactivé ou aucun élève n’est sélectionné. Light/Dark et FR/EN passent par les composants/thèmes/i18n partagés; une validation visuelle réelle sur appareils reste requise.
+
+## Synthèse finale des phases 14–16 — 14 décembre 2026
+
+Implémentations des phases 14 et 16.1–16.4 documentées comme localement vérifiées; les parcours réels parent/élève, appareils, isolation API et publication n’ont pas été observés. La recette complète reste ouverte. Matrices : `docs/ACCESSIBILITY_REPORT.md`, `docs/RESPONSIVE_TEST_MATRIX.md`, `docs/RECETTE_FONCTIONNELLE.md`. Ne pas confondre tests de code et validation utilisateur.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+L’identité mobile, les assets, les tokens Light/Dark et les rapports sont mis à jour. Les contrôles locaux réussis : typecheck, 13 suites, Expo install-check, exports JavaScript Android/iOS. Expo Doctor reste à 17/18 (configuration native Expo non synchronisée); audit npm : 23 (0 critique, 2 élevés, 21 modérés). Aucun appareil ADB connecté; rendu natif Light/Dark non vérifié sur appareil. L’index Git comporte du staging partiel de fichiers de cette intervention, conservé après blocage du contrôle automatique sur une réinitialisation globale. Aucun commit/push/build/déploiement. Références : `docs/BRAND_HARMONIZATION_REPORT.md`, `docs/BRAND_ASSETS_INVENTORY.md`.

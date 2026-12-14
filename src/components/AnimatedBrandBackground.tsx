@@ -4,10 +4,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { getBrandBackgroundPalette } from '@/theme';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
-type Props = { darkMode?: boolean; visible?: boolean; showBase?: boolean };
+type Props = { darkMode: boolean; visible?: boolean; showBase?: boolean };
 
 
-export function AnimatedBrandBackground({ darkMode = false, visible = true, showBase = true }: Props) {
+export function AnimatedBrandBackground({ darkMode, visible = true, showBase = true }: Props) {
   const { width, height } = useWindowDimensions();
   const p = getBrandBackgroundPalette(darkMode);
   const drift = useRef(new Animated.Value(0)).current;

@@ -1,15 +1,19 @@
 import React from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 import type { ApiStudent } from '@/api';
 import type { AttendanceItem, MessageItem, StudentFinance } from '@/types';
-import { AppBadge, AppButton, AppCard, AppDivider, AppListItem, AppSection, AppText } from '@/shared/components';
+import { AppBadge, AppCard, AppDivider, AppListItem, AppSection, AppText } from '@/shared/components';
 import { SkeletonRows } from '@/components/Shared';
 import { AppErrorState } from '@/components/FeedbackStates';
 import { money } from '@/shared/utils/currency';
-import { Text, t, useLanguage } from '@/i18n';
+import { t, useLanguage } from '@/i18n';
 import { getThemeColors, spacing } from '@/theme/tokens';
 import { nearestOutstandingDueDate, summarizeAttendance } from '../homeDashboard';
 import { sortMessagesChronologically } from '@/features/school/components/messages/messages.utils';
+import { MOBILE_FEATURES } from '@/config/app';
+import { HomeworkSummaryCard } from '@/features/homework/HomeworkSummaryCard';
+import { HomeworkSummarySkeleton } from '@/features/homework/HomeworkSkeleton';
+import type { HomeworkSummary } from '@/features/homework/homework.types';
 
 type Props = {
   student: ApiStudent | null;
@@ -23,6 +27,12 @@ type Props = {
   messages: MessageItem[];
   messagesLoading: boolean;
   messagesError?: string;
+  homeworkSummary: HomeworkSummary | null;
+  homeworkSummaryLoading: boolean;
+  homeworkSummaryError?: string;
+  retryHomeworkSummary?: () => void;
+  openHomework?: () => void;
+  openHomeworkDetail?: (id: string) => void;
   retryAttendance?: () => void;
   retryFinance?: () => void;
   retryMessages?: () => void;
@@ -62,10 +72,8 @@ function Metric({ label, value, tone, darkMode }: { label: string; value: number
   </View>;
 }
 
-export function HomeDashboardSections({ student, attendance, attendanceLoading, attendanceError, attendancePeriod, finance, financeLoading, financeError, messages, messagesLoading, messagesError, retryAttendance, retryFinance, retryMessages, unreadMessages, darkMode, openAttendance, openPayments, openMessages }: Props) {
+export function HomeDashboardSections({ student, attendance, attendanceLoading, attendanceError, attendancePeriod, finance, financeLoading, financeError, messages, messagesLoading, messagesError, homeworkSummary, homeworkSummaryLoading, homeworkSummaryError, retryHomeworkSummary, openHomework, openHomeworkDetail, retryAttendance, retryFinance, retryMessages, unreadMessages, darkMode, openAttendance, openPayments, openMessages }: Props) {
   const language = useLanguage();
-  const { width } = useWindowDimensions();
-  const columns = width >= 600 ? 4 : 2;
   const gap = spacing.sm;
   const attendanceSummary = summarizeAttendance(attendance);
   const period = formatPeriod(attendancePeriod, language);
@@ -74,6 +82,12 @@ export function HomeDashboardSections({ student, attendance, attendanceLoading, 
 
   return <>
     {student ? <>
+      {MOBILE_FEATURES.homework ? <AppSection title={t(language, 'Exercices et devoirs')} description={t(language, 'Prochaines échéances')} icon="grades" actionLabel={t(language, 'Voir tout')} onAction={openHomework} darkMode={darkMode} style={{ marginTop: spacing.section }}>
+        {homeworkSummaryError && homeworkSummary ? <AppErrorState compact title="Actualisation de la synthèse impossible. Les données précédentes sont conservées." description={homeworkSummaryError} onRetry={retryHomeworkSummary} darkMode={darkMode} /> : null}
+        {homeworkSummaryLoading && !homeworkSummary ? <HomeworkSummarySkeleton />
+          : homeworkSummaryError && !homeworkSummary ? <AppErrorState compact title="Synthèse indisponible." description={homeworkSummaryError} onRetry={retryHomeworkSummary} darkMode={darkMode} />
+            : homeworkSummary ? <HomeworkSummaryCard summary={homeworkSummary} darkMode={darkMode} showUpcoming onHomeworkPress={openHomeworkDetail} /> : null}
+      </AppSection> : null}
       <AppSection title={t(language, 'Présences et retards')} description={period || undefined} icon="attendance" actionLabel={t(language, 'Voir le détail')} onAction={openAttendance} darkMode={darkMode} style={{ marginTop: spacing.section }}>
         <AppCard darkMode={darkMode} padding="compact">
           {attendanceLoading && !attendance.length ? <SkeletonRows count={2} variant="attendance" />

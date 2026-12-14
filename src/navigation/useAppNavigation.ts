@@ -7,7 +7,7 @@ import type { MobileAccountProfile } from '@/shared/utils/accountRoles';
 type Options = { replace?: boolean; currentScrollY?: number };
 
 /** Single source of truth for app destinations, guarded navigation and back history. */
-export function useAppNavigation(profile: MobileAccountProfile, canViewTransport: boolean, canViewGrades: boolean) {
+export function useAppNavigation(profile: MobileAccountProfile, canViewTransport: boolean, canViewGrades: boolean, canViewHomework = false) {
   const [route, setRoute] = useState<AppRoute>('home');
   const [history, setHistory] = useState<NavigationEntry[]>([]);
   const scrollYRef = useRef(0);
@@ -18,7 +18,7 @@ export function useAppNavigation(profile: MobileAccountProfile, canViewTransport
   historyRef.current = history;
 
   const navigate = useCallback((destination: AppRoute, options: Options = {}) => {
-    if (!isRouteAllowed(destination, profile, canViewTransport, canViewGrades)) return false;
+    if (!isRouteAllowed(destination, profile, canViewTransport, canViewGrades, canViewHomework)) return false;
     const current = routeRef.current;
     if (current === destination) return true;
     if (options.replace) {
@@ -33,11 +33,11 @@ export function useAppNavigation(profile: MobileAccountProfile, canViewTransport
     routeRef.current = destination;
     setRoute(destination);
     return true;
-  }, [canViewGrades, canViewTransport, profile]);
+  }, [canViewGrades, canViewHomework, canViewTransport, profile]);
 
   const back = useCallback(() => {
     const entries = historyRef.current;
-    const allowedPrevious = [...entries].reverse().find(entry => isRouteAllowed(entry.route, profile, canViewTransport, canViewGrades));
+    const allowedPrevious = [...entries].reverse().find(entry => isRouteAllowed(entry.route, profile, canViewTransport, canViewGrades, canViewHomework));
     if (!allowedPrevious) return false;
     const previousIndex = entries.lastIndexOf(allowedPrevious);
     historyRef.current = entries.slice(0, previousIndex);
@@ -47,22 +47,22 @@ export function useAppNavigation(profile: MobileAccountProfile, canViewTransport
     setRestoreScrollY(allowedPrevious.scrollY);
     setRoute(allowedPrevious.route);
     return true;
-  }, [canViewGrades, canViewTransport, profile]);
+  }, [canViewGrades, canViewHomework, canViewTransport, profile]);
 
   const reset = useCallback((destination: AppRoute = 'home') => {
-    const safeDestination = isRouteAllowed(destination, profile, canViewTransport, canViewGrades) ? destination : 'home';
+    const safeDestination = isRouteAllowed(destination, profile, canViewTransport, canViewGrades, canViewHomework) ? destination : 'home';
     historyRef.current = [];
     setHistory([]);
     routeRef.current = safeDestination;
     scrollYRef.current = 0;
     setRestoreScrollY(0);
     setRoute(safeDestination);
-  }, [canViewGrades, canViewTransport, profile]);
+  }, [canViewGrades, canViewHomework, canViewTransport, profile]);
 
   useEffect(() => {
-    if (isRouteAllowed(route, profile, canViewTransport, canViewGrades)) return;
+    if (isRouteAllowed(route, profile, canViewTransport, canViewGrades, canViewHomework)) return;
     reset('home');
-  }, [canViewGrades, canViewTransport, profile, reset, route]);
+  }, [canViewGrades, canViewHomework, canViewTransport, profile, reset, route]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', back);

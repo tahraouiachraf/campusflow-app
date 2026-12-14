@@ -5,16 +5,8 @@ import type { SchoolPage } from '@/types';
 export type BottomTab = 'home' | 'students' | 'school' | 'messages' | 'profile';
 
 export type AppRoute =
-  | 'home'
-  | 'children'
-  | 'finance'
-  | 'school'
-  | 'timetable'
-  | 'attendance'
-  | 'learning'
-  | 'transport'
-  | 'messages'
-  | 'profile';
+  | 'home' | 'children' | 'finance' | 'school' | 'timetable' | 'attendance' | 'learning'
+  | 'homework' | 'homeworkDetail' | 'transport' | 'messages' | 'profile';
 
 export type MenuDestination = BottomTab | 'finance';
 
@@ -36,11 +28,7 @@ export const MENU_NAVIGATION_ITEMS: readonly { key: MenuDestination; label: stri
 ];
 
 export const ROUTE_PRESENTATION: Record<AppRoute, {
-  title: string;
-  subtitle?: string;
-  icon?: CampusIconName;
-  showPageHeader: boolean;
-  bottomTab: BottomTab | null;
+  title: string; subtitle?: string; icon?: CampusIconName; showPageHeader: boolean; bottomTab: BottomTab | null;
 }> = {
   home: { title: 'Accueil', showPageHeader: false, bottomTab: 'home' },
   children: { title: 'Mes enfants', subtitle: 'Consultez les dossiers scolaires de vos enfants', icon: 'children', showPageHeader: true, bottomTab: 'students' },
@@ -49,17 +37,15 @@ export const ROUTE_PRESENTATION: Record<AppRoute, {
   timetable: { title: 'Emploi du temps', icon: 'calendar', showPageHeader: true, bottomTab: 'school' },
   attendance: { title: 'Présences et retards', icon: 'attendance', showPageHeader: true, bottomTab: 'school' },
   learning: { title: 'Notes et résultats', icon: 'grades', showPageHeader: true, bottomTab: 'school' },
+  homework: { title: 'Exercices et devoirs', icon: 'grades', showPageHeader: true, bottomTab: 'school' },
+  homeworkDetail: { title: 'Détail du devoir', icon: 'grades', showPageHeader: true, bottomTab: 'school' },
   transport: { title: 'Transport scolaire', icon: 'transport', showPageHeader: true, bottomTab: 'school' },
   messages: { title: 'Messages', subtitle: 'Restez en contact avec votre établissement', icon: 'message', showPageHeader: true, bottomTab: 'messages' },
   profile: { title: 'Mon profil', showPageHeader: true, bottomTab: 'profile' },
 };
 
 export const ROOT_ROUTE_BY_TAB: Record<BottomTab, AppRoute> = {
-  home: 'home',
-  students: 'children',
-  school: 'school',
-  messages: 'messages',
-  profile: 'profile',
+  home: 'home', students: 'children', school: 'school', messages: 'messages', profile: 'profile',
 };
 
 export function routeFromMenuDestination(destination: MenuDestination): AppRoute {
@@ -73,20 +59,18 @@ export function routeFromSchoolPage(page: SchoolPage): AppRoute {
 
 export function schoolPageFromRoute(route: AppRoute): SchoolPage | null {
   if (route === 'school') return 'home';
-  if (route === 'timetable' || route === 'attendance' || route === 'learning' || route === 'transport' || route === 'messages') return route;
+  if (route === 'timetable' || route === 'attendance' || route === 'learning' || route === 'homework' || route === 'homeworkDetail' || route === 'transport' || route === 'messages') return route;
   return null;
 }
 
-export function isRouteAllowed(route: AppRoute, profile: MobileAccountProfile, canViewTransport: boolean, canViewGrades: boolean): boolean {
+export function isRouteAllowed(route: AppRoute, profile: MobileAccountProfile, canViewTransport: boolean, canViewGrades: boolean, canViewHomework = false): boolean {
   if (profile === 'unsupported') return route === 'home' || route === 'profile';
   if (route === 'children') return profile === 'parent';
   if (route === 'transport') return canViewTransport;
   if (route === 'learning') return canViewGrades;
+  if (route === 'homework' || route === 'homeworkDetail') return canViewHomework && (profile === 'parent' || profile === 'student');
   return true;
 }
 
 export type NavigationEntry = { route: AppRoute; scrollY: number };
-
-export function bottomTabForRoute(route: AppRoute): BottomTab | null {
-  return ROUTE_PRESENTATION[route].bottomTab;
-}
+export function bottomTabForRoute(route: AppRoute): BottomTab | null { return ROUTE_PRESENTATION[route].bottomTab; }

@@ -2,24 +2,24 @@ import { Platform } from 'react-native';
 
 export const colors = {
   light: {
-    primary: '#0756E8', primaryDark: '#1E40AF', primarySoft: '#EAF2FF', accent: '#00B8F5',
-    background: '#F8FAFD', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', surfaceMuted: '#F2F5FA',
+    primary: '#047857', primaryDark: '#065F46', primarySoft: '#D1FAE5', accent: '#10B981',
+    background: '#F8FAFC', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', surfaceMuted: '#F1F5F9',
     textPrimary: '#102043', textSecondary: '#475569', textMuted: '#475569',
     border: '#E2E8F0', borderSubtle: '#EDF1F6', borderStrong: '#CBD5E1', divider: '#EDF1F6',
     success: '#258A62', successSoft: '#E6F5EE', warning: '#D97706', warningSoft: '#FFF4D8',
-    danger: '#DC2626', dangerSoft: '#FFF0F1', dangerBorder: '#F4D7D7', successBorder: '#CDEBDD', info: '#2563EB', infoSoft: '#EAF2FF',
+    danger: '#DC2626', dangerSoft: '#FFF0F1', dangerBorder: '#F4D7D7', successBorder: '#CDEBDD', info: '#2563EB', infoSoft: '#EFF6FF',
     disabled: '#94A3B8', overlay: 'rgba(11,25,48,0.48)', onPrimary: '#FFFFFF',
-    inputBackground: '#F8FAFD', placeholder: '#64748B', skeletonBase: '#E7EEF7', skeletonHighlight: '#F8FBFF',
+    inputBackground: '#F8FAFC', placeholder: '#64748B', skeletonBase: '#E7EEF7', skeletonHighlight: '#F8FBFF',
   },
   dark: {
-    primary: '#38BDF8', primaryDark: '#1E40AF', primarySoft: '#17345C', accent: '#00B8F5',
-    background: '#091426', surface: '#101F36', surfaceElevated: '#152A46', surfaceMuted: '#0D1B2E',
-    textPrimary: '#F8FAFC', textSecondary: '#CBD5E1', textMuted: '#CBD5E1',
-    border: '#294363', borderSubtle: '#203B58', borderStrong: '#3B5878', divider: '#294363',
-    success: '#69D8A5', successSoft: '#15372F', warning: '#FBBF24', warningSoft: '#44351F',
+    primary: '#34D399', primaryDark: '#065F46', primarySoft: '#17392F', accent: '#6EE7B7',
+    background: '#101827', surface: '#1B2638', surfaceElevated: '#223247', surfaceMuted: '#152033',
+    textPrimary: '#F1F5F9', textSecondary: '#CBD5E1', textMuted: '#CBD5E1',
+    border: '#344760', borderSubtle: '#29394C', borderStrong: '#465D77', divider: '#344760',
+    success: '#6EE7B7', successSoft: '#15372F', warning: '#FBBF24', warningSoft: '#44351F',
     danger: '#F87171', dangerSoft: '#44272F', dangerBorder: '#70414A', successBorder: '#285B4B', info: '#60A5FA', infoSoft: '#17345C',
     disabled: '#61748C', overlay: 'rgba(2,8,20,0.66)', onPrimary: '#FFFFFF',
-    inputBackground: '#152A46', placeholder: '#94A3B8', skeletonBase: '#26364C', skeletonHighlight: '#384C66',
+    inputBackground: '#152033', placeholder: '#94A3B8', skeletonBase: '#26364C', skeletonHighlight: '#384C66',
   },
 } as const;
 
@@ -28,11 +28,11 @@ export const getThemeColors = (darkMode: boolean): ThemeColorTokens | typeof col
 
 /** Semantic feature accents: stable pastel hues in Light and subdued surfaces in Dark. */
 export const featureColors = {
-  home: { light: { foreground: '#1264D8', background: '#EAF2FF' }, dark: { foreground: '#75AFFF', background: '#17345C' } },
-  timetable: { light: { foreground: '#1264D8', background: '#EAF2FF' }, dark: { foreground: '#75AFFF', background: '#17345C' } },
+  home: { light: { foreground: '#047857', background: '#D1FAE5' }, dark: { foreground: '#6EE7B7', background: '#17392F' } },
+  timetable: { light: { foreground: '#1264D8', background: '#EFF6FF' }, dark: { foreground: '#75AFFF', background: '#1A3049' } },
   grades: { light: { foreground: '#E23D52', background: '#FFF0F1' }, dark: { foreground: '#FF8795', background: '#452A34' } },
   attendance: { light: { foreground: '#168A58', background: '#E8F8EF' }, dark: { foreground: '#5CDB9E', background: '#1D3A30' } },
-  students: { light: { foreground: '#536F99', background: '#EDF3FA' }, dark: { foreground: '#AFC8EE', background: '#293647' } },
+  students: { light: { foreground: colors.light.primary, background: colors.light.primarySoft }, dark: { foreground: colors.dark.primary, background: colors.dark.primarySoft } },
   finance: { light: { foreground: '#C26A0B', background: '#FFF4E8' }, dark: { foreground: '#FFB35B', background: '#45372A' } },
   transport: { light: { foreground: '#1479C9', background: '#E9F6FF' }, dark: { foreground: '#69B6F2', background: '#1F394B' } },
   messages: { light: { foreground: '#3C63D8', background: '#EDF2FF' }, dark: { foreground: '#91A8FF', background: '#17345C' } },
@@ -46,7 +46,7 @@ export function getFeatureColors(feature: FeatureColorKey, darkMode: boolean) {
 
 /** Compatibility aliases used by legacy screen styles; new components should use semantic colors. */
 export const C = {
-  green: colors.light.success, blue: colors.light.primary, blueDark: colors.light.primaryDark,
+  green: colors.light.primary, blue: colors.light.primary, blueDark: colors.light.primaryDark,
   navActive: colors.light.primarySoft, navActiveDark: colors.dark.primarySoft, navSelectedDark: colors.dark.primary,
   navInactive: '#526783', navDarkIcon: '#C1D0E5', navBorder: colors.light.border,
   dark: colors.light.textPrimary, text: '#25364E', muted: colors.light.textSecondary,
@@ -100,7 +100,7 @@ export function responsiveIconSize(base: number, width: number) {
   return Math.max(14, Math.round(base * iconScale));
 }
 
-export const gradients = { primary: ['#1688EB', '#0756E8', '#1E40AF'], primaryLight: ['#FFFFFF', '#F0F6FF', '#DFEBFF'], skeletonLight: ['#E7EEF7', '#F8FBFF', '#E7EEF7'], skeletonDark: ['#26364C', '#384C66', '#26364C'] } as const;
+export const gradients = { primary: ['#047857', '#065F46', '#064E3B'], primaryLight: ['#FFFFFF', '#ECFDF5', '#D1FAE5'], skeletonLight: ['#E7EEF7', '#F8FBFF', '#E7EEF7'], skeletonDark: ['#26364C', '#384C66', '#26364C'] } as const;
 export const brandGradient = gradients.primary;
 export const brandGradientLight = gradients.primaryLight;
 

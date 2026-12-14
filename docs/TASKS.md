@@ -1,3 +1,8 @@
+## État courant — 14 décembre 2026
+
+Phases 01–14 et 16.1–16.4 sont réalisées techniquement selon leurs limites documentées. Phase 15 reste ouverte. Android, iOS et production sont NO GO jusqu’à la levée des risques P0/P1 et à la recette appareil/API/store. Contrôles post-dépendances : typecheck, 13 suites, Expo install-check et exports JS réussis; Expo Doctor 17/18; npm audit 25 (3 élevés, 22 modérés, aucun critique). Phases 17–21 non commencées.
+
+---
 # CampusFlow — suivi des tâches
 
 > Point de reprise : 2026-12-11 — Phase 13. Projet React Native : `C:\NDev\Projets\reactnative\manahij-app` (Expo SDK 54, React Native 0.81.5). Les changements staged et unstaged préexistants sont conservés. Phases 01–12 implémentées; contrôles terrain/API/production encore ouverts dans leurs lignes respectives. Phase 13 en clôture technique; P0 backend et signature restent ouverts.
@@ -162,7 +167,7 @@
 | AR-09 | Shared UI | Shared.tsx mélange panneaux, métriques, skeletons et états | Panel, Metric, ActivityRow et composants finance extraits; skeletons/états restent dans le barrel historique | 🔄 En cours de réalisation |
 | AR-10 | Internationalisation | Dictionnaire/provider/Text mélangés dans i18n.tsx | Provider déplacé, dictionnaires FR/EN séparés, clé langue centralisée dans config; barrel conservé; TypeScript validé | ✅ Terminé et testé |
 | AR-11 | App bootstrap/session | MobileApp.tsx contient providers, session, API, notifications | Entrée déplacée vers src/app/MobileApp.tsx, façade src/MobileApp.tsx conservée; shell de 577 lignes et effets restent à découper | 🔄 En cours de réalisation |
-| AR-12 | Navigation | Routes pilotées par état local dans MobileApp | Règle pure getActiveBottomTab extraite vers src/navigation/activeTab.ts et utilisée par le shell; le contrôleur des transitions de routes reste à extraire | 🔄 En cours de réalisation |
+| AR-12 | Navigation | Routes pilotées par état local dans MobileApp | L’onglet actif est dérivé des métadonnées de route dans routes.ts; l’ancien helper non consommé a été retiré le 14 décembre; le contrôleur des transitions reste séparé | 🔄 En cours de réalisation |
 | AR-13 | Modules fonctionnels | Screens dans src/screens | Auth, onboarding, home, menu, profile, students, school, finance et reports migrés; façades historiques conservées; typecheck et export Metro Android réussis après déplacement de src/app | ✅ Terminé et testé |
 | AR-14 | Alias d’import | Pas de babel.config ni chemins TypeScript configurés | Alias TypeScript @/*, @features/*, @shared/* et @services/* ajoutés; export Metro Android résolu après migration des écrans | ✅ Terminé et testé |
 | AR-15 | Tests / qualité | Pas de runner ni lint déclaré | Déterminer couverture minimale sans dépendance inutile | ⏳ À réaliser |
@@ -187,7 +192,7 @@
 
 | ID | Description | Priorité | État | Écrans | Fichiers modifiés | Tests / vérifications | Blocages |
 |---|---|---|---|---|---|---|---|
-| MSG-01 | Refonte boîte Messages : titre/sous-titre, icône partagée, résumé API, filtres API Tous/Non lus, liste extensible, états chargement/vide/erreur, pull-to-refresh, Light/Dark et FR/EN | Haute | 🧪 En cours de test | Messages, BottomNavigation, Menu, raccourci Home | `src/components/CampusIcon.tsx`; `src/components/EmptyState.tsx`; `src/features/school/components/messages/*`; `src/features/school/screens/MessagesScreen.tsx`; `src/features/school/screens/SchoolScreen.tsx`; `src/features/school/services/schoolApi.ts`; `src/app/MobileApp.tsx`; `src/theme.ts`; `src/shared/utils/navigationLabels.ts`; `src/i18n/translations/en.ts` | `npm run typecheck` réussi; `git diff --check` réussi; export Metro Android réussi (992 modules); `assembleDebug` réussi; émulateur Android 1080×2400 : ouverture via raccourci et BottomNavigation, titre/sous-titre, absence du bouton Retour en accès direct, filtre All/Unread et état vide vérifiés visuellement | Thème sombre et parcours FR non exécutés sur appareil; aucun message réel retourné pour valider une ligne, badge non nul, pagination, expansion, actualisation ou erreur API. Validation iOS non disponible. |
+| MSG-01 | Refonte boîte Messages : titre/sous-titre, icône partagée, résumé API, filtres API Tous/Non lus, liste extensible, états chargement/vide/erreur, pull-to-refresh, Light/Dark et FR/EN | Haute | 🧪 En cours de test | Messages, BottomNavigation, Menu, raccourci Home | `src/components/CampusIcon.tsx`; `src/components/EmptyState.tsx`; `src/features/school/components/messages/*`; `src/features/school/screens/MessagesScreen.tsx`; `src/features/school/screens/SchoolScreen.tsx`; `src/features/school/services/schoolApi.ts`; `src/app/MobileApp.tsx`; `src/theme.ts`; `src/navigation/routes.ts`; `src/i18n/translations/en.ts` | `npm run typecheck` réussi; `git diff --check` réussi; export Metro Android réussi (992 modules); `assembleDebug` réussi; émulateur Android 1080×2400 : ouverture via raccourci et BottomNavigation, titre/sous-titre, absence du bouton Retour en accès direct, filtre All/Unread et état vide vérifiés visuellement | Thème sombre et parcours FR non exécutés sur appareil; aucun message réel retourné pour valider une ligne, badge non nul, pagination, expansion, actualisation ou erreur API. Validation iOS non disponible. |
 
 - Dernière étape réalisée : écran Messages dédié relié au shell mobile; filtre Non lus branché au paramètre existant `unread=1`; état vide hors carte; détail inline par expansion sans modifier l’état lu; erreur de refresh conserve la liste. L’écran Android local a été ouvert et inspecté après compilation debug.
 - Limites fonctionnelles de l’API existante : `MessageItem` ne contient pas de nom d’expéditeur ni de pièces jointes, et aucune mutation pour marquer un message comme lu n’est disponible. La liste identifie donc l’établissement comme origine et l’ouverture n’altère pas `read_at`.
@@ -208,7 +213,7 @@
 
 | ID | Description | Priorité | État | Écrans | Fichiers concernés | Vérifications | Points restants |
 |---|---|---:|---|---|---|---|---|
-| SCH-01 | Refonte du hub Vie scolaire, sélection intégrée de l’élève, emploi du temps récurrent, présences filtrées par mois, notes publiées, transport et états chargement/vide/erreur en Light/Dark et FR/EN | Haute | 🧪 Validation partielle | Vie scolaire, emploi du temps, présences, notes, transport, Messages | `src/features/school/screens/SchoolScreen.tsx`, `src/features/school/components/SchoolProfileCard.tsx`, `SchoolServiceCard.tsx`, `school.styles.ts`, `src/app/MobileApp.tsx`, `src/components/CampusIcon.tsx`, `BottomNavigation.tsx`, `src/theme.ts`, `src/i18n/translations/en.ts`, `src/shared/utils/navigationLabels.ts`, `src/features/home/screens/HomeScreen.tsx`, `src/features/menu/screens/MenuScreen.tsx` | `npm run typecheck` réussi; export Expo Android réussi; build/install Android réussi; `git diff --check` exécuté; émulateur 1080×2400 : hub en clair et sombre, sélection entre deux enfants, navigation et état vide des présences contrôlés | Pas de simulateur iOS; les réponses réelles de présence étaient vides; emploi du temps, notes, transport, erreurs réseau, anglais et réduction des animations ne sont pas encore parcourus visuellement sur appareil. Les APIs existantes n’exposent pas de semaines datées, de moyennes/périodes, ni de photos élèves; aucune donnée dérivée fictive n’a été ajoutée. |
+| SCH-01 | Refonte du hub Vie scolaire, sélection intégrée de l’élève, emploi du temps récurrent, présences filtrées par mois, notes publiées, transport et états chargement/vide/erreur en Light/Dark et FR/EN | Haute | 🧪 Validation partielle | Vie scolaire, emploi du temps, présences, notes, transport, Messages | `src/features/school/screens/SchoolScreen.tsx`, `src/features/school/components/SchoolProfileCard.tsx`, `SchoolServiceCard.tsx`, `school.styles.ts`, `src/app/MobileApp.tsx`, `src/components/CampusIcon.tsx`, `BottomNavigation.tsx`, `src/theme.ts`, `src/i18n/translations/en.ts`, `src/navigation/routes.ts`, `src/features/home/screens/HomeScreen.tsx`, `src/features/menu/screens/MenuScreen.tsx` | `npm run typecheck` réussi; export Expo Android réussi; build/install Android réussi; `git diff --check` exécuté; émulateur 1080×2400 : hub en clair et sombre, sélection entre deux enfants, navigation et état vide des présences contrôlés | Pas de simulateur iOS; les réponses réelles de présence étaient vides; emploi du temps, notes, transport, erreurs réseau, anglais et réduction des animations ne sont pas encore parcourus visuellement sur appareil. Les APIs existantes n’exposent pas de semaines datées, de moyennes/périodes, ni de photos élèves; aucune donnée dérivée fictive n’a été ajoutée. |
 
 - Dernière tâche achevée : navigation Vie scolaire et sélecteur élève intégrés; écrans de détail reliés aux données et endpoints existants sans modifier les contrats API.
 - En cours : vérification partielle du rendu Android. Contrôle technique TypeScript et bundle Android réussis.
@@ -330,7 +335,7 @@
 
 | ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
 |---|---|---:|---|---|---|---|---|
-| FIN-MONTH-01 | Remplacer la liste plate de factures par une grille dynamique de deux colonnes; afficher services/montants/statut/total; ouvrir un BottomSheet avec le détail de facture, prestations, règlements comptabilisés et solde; conserver synthèse et historique séparé | Haute | 🧪 En cours de vérification | Finances élève | `src/features/finance/components/MonthlyFinanceGrid.tsx`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/theme.ts`, `src/types.ts`, `src/components/CampusIcon.tsx`, `src/i18n/translations/en.ts`, `src/app/MobileApp.tsx`, `docs/TASKS.md` | `npm run typecheck`, export Android (`campusflow-finance-month-grid`) et `git diff --check` réussis | Revue visuelle réelle Light/Dark, FR/EN et petits écrans non réalisée : émulateur précédemment indisponible. L’API mobile ne relie pas un reçu de paiement à une facture précise; le BottomSheet affiche `paid_cents` de la facture et l’historique global détaillé reste séparé. |
+| FIN-MONTH-01 | Remplacer la liste plate de factures par une grille dynamique de deux colonnes; afficher services/montants/statut/total; ouvrir un BottomSheet avec le détail de facture, prestations, règlements comptabilisés et solde; conserver synthèse et historique séparé | Haute | 🧪 En cours de vérification | Finances élève | `src/features/finance/screens/StudentFinanceScreen.tsx` (la grille historique sans import a été retirée le 14 décembre), `src/theme.ts`, `src/types.ts`, `src/components/CampusIcon.tsx`, `src/i18n/translations/en.ts`, `src/app/MobileApp.tsx`, `docs/TASKS.md` | `npm run typecheck`, export Android (`campusflow-finance-month-grid`) et `git diff --check` réussis | Revue visuelle réelle Light/Dark, FR/EN et petits écrans non réalisée : émulateur précédemment indisponible. L’API mobile ne relie pas un reçu de paiement à une facture précise; le BottomSheet affiche `paid_cents` de la facture et l’historique global détaillé reste séparé. |
 
 - Données : périodes d’année scolaire obtenues depuis les dates du serveur; factures multi-périodes regroupées dans une carte séparée sans duplication des montants; prestations affichées selon les lignes renvoyées par les factures émises. Les périodes sans facture restent visibles avec un état vide, sans montants inventés.
 - Réalisé : synthèse financière conservée en haut, historique des paiements conservé dans sa section, carte du mois courant soulignée en bleu, palettes Light/Dark centralisées et nouvelles chaînes anglaises ajoutées.
@@ -379,7 +384,7 @@
 
 | ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
 |---|---|---:|---|---|---|---|---|
-| LOADING-SKELETON-01 | Centraliser un shimmer accessible et synchronisé; harmoniser les palettes Light/Dark; adapter les placeholders aux pages principales et préserver les données pendant refresh/pagination | Haute | 🧪 En cours de vérification | Accueil, Mes enfants, Finances, Rapports, Messages, Emploi du temps, Vie scolaire, connexion | `src/theme.ts`, `src/components/Shared.tsx`, `src/app/MobileApp.tsx`, `src/components/SchoolProfileCard.tsx`, `src/features/home/screens/HomeScreen.tsx`, `src/features/students/screens/StudentsScreen.tsx`, `src/features/students/components/StudentsSummaryCard.tsx`, `src/features/finance/screens/FinanceScreen.tsx`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/reports/screens/ReportsScreen.tsx`, `src/features/school/screens/MessagesScreen.tsx`, `src/features/school/components/TimetableScreen.tsx`, `src/features/school/screens/SchoolScreen.tsx`, `docs/TASKS.md` | `npx tsc --noEmit` réussi; `npx expo export --platform android --no-bytecode` réussi; `git diff --check` réussi (avertissements LF/CRLF); audit statique des états de chargement effectué | Contrôle visuel Light/Dark et comportement Reduce Motion sur appareil iOS/Android à effectuer lorsque l’émulateur est disponible. L’export avec bytecode Hermes n’a pas pu écrire dans son répertoire Temp sandboxé; l’export JS Android sans bytecode a réussi. |
+| LOADING-SKELETON-01 | Centraliser un shimmer accessible et synchronisé; harmoniser les palettes Light/Dark; adapter les placeholders aux pages principales et préserver les données pendant refresh/pagination | Haute | 🧪 En cours de vérification | Accueil, Mes enfants, Finances, Rapports, Messages, Emploi du temps, Vie scolaire, connexion | `src/theme.ts`, `src/components/Shared.tsx`, `src/app/MobileApp.tsx`, `src/components/SchoolProfileCard.tsx`, `src/features/home/screens/HomeScreen.tsx`, `src/features/students/screens/StudentsScreen.tsx`, `src/features/students/components/StudentsSummaryCard.tsx`, `src/features/finance/screens/StudentFinanceScreen.tsx`, `src/features/school/screens/MessagesScreen.tsx`, `src/features/school/components/TimetableScreen.tsx`, `src/features/school/screens/SchoolScreen.tsx`, `docs/TASKS.md` | `npx tsc --noEmit` réussi; `npx expo export --platform android --no-bytecode` réussi; `git diff --check` réussi (avertissements LF/CRLF); audit statique des états de chargement effectué | Contrôle visuel Light/Dark et comportement Reduce Motion sur appareil iOS/Android à effectuer lorsque l’émulateur est disponible. L’export avec bytecode Hermes n’a pas pu écrire dans son répertoire Temp sandboxé; l’export JS Android sans bytecode a réussi. |
 
 - Réalisé : palettes de skeleton bleu clair et bleu nuit centralisées; provider unique `SkeletonAnimationProvider` avec shimmer 1 600 ms, pause en arrière-plan, arrêt quand aucun Skeleton n’est monté et nettoyage au démontage; Reduce Motion est respecté. Les blocs skeleton réutilisent une seule animation native, sans boucle indépendante par élément.
 - Variantes partagées ajoutées/complétées : texte, avatar, icône, carte, liste, bouton, champ, image, badge, métriques, formulaire et fondu de contenu réel. Les vues réelles apparaissent avec une transition douce après chargement.
@@ -391,7 +396,7 @@
 
 | ID | Description | Priorité | Statut | Écrans | Fichiers modifiés | Vérifications | Points restants |
 |---|---|---:|---|---|---|---|---|
-| CLEANUP-01 | Auditer et nettoyer le projet sans régression : imports morts, wrappers écran redondants, composants non référencés, dépendances/assets/configuration et documentation | Haute | 🧪 En cours de vérification | Tous les modules | `src/app/MobileApp.tsx`, `src/components/SchoolHeroIllustration.tsx` (supprimé), `src/features/finance/screens/FinanceScreen.tsx`, `src/features/onboarding/components/OnboardingIllustration.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `src/features/reports/screens/ReportsScreen.tsx`, `src/features/school/screens/SchoolScreen.tsx`, `src/features/students/components/StudentSearchBar.tsx`, `src/theme.ts`, `src/theme/tokens.ts`, `src/types.ts`, `src/screens/*` (supprimés), `.gitignore`, `README.md`, `docs/ARCHITECTURE.md`, `docs/PLAN-ACTION.md`, `docs/TASKS.md`, `docs/CLEANUP_REPORT.md` | `npm run typecheck`, TypeScript strict `--noUnusedLocals --noUnusedParameters`, `npx expo install --check`; Expo Doctor (16/18); exports JavaScript Android/iOS réussis avec `--no-bytecode`; `git diff --check` réussi | Deux alertes Expo Doctor sur `android.usesCleartextTraffic` et la synchronisation des projets natifs; aucune suite de tests ou lint configurée; validation visuelle appareil indisponible sans ADB; compilations natives Gradle/Xcode non exécutées. |
+| CLEANUP-01 | Nettoyage initial imports/wrappers et documentation (historique du 8 décembre) | Haute | ✅ Terminé et testé à l’époque | Tous modules | Voir le rapport historique `docs/CLEANUP_REPORT.md` | Contrôles de l’intervention initiale | Remplacé par l’audit final CLEANUP-02 du 14 décembre; son périmètre et ses mesures actuels sont dans `docs/PROJECT_CLEANUP_REPORT.md`.
 
 - Phase audit : 95 fichiers TS/TSX, 6 724 lignes, 46 dossiers sous `src`, 19 dépendances directes, cinq assets (5 238 905 octets). 29 changements Git déjà indexés avant le nettoyage ont été préservés; aucune remise à zéro utilisée.
 - Réalisé : branche `refactor/project-cleanup`; 48 diagnostics `noUnusedLocals/noUnusedParameters` corrigés; dix anciens réexports `src/screens`, l’illustration non référencée `SchoolHeroIllustration.tsx` et l’ancien export `dist` (23 fichiers/8,3 Mo, ignoré et reproductible) retirés après vérification des références; dossier vide `src/screens` retiré.
@@ -560,7 +565,7 @@
 |---|---|---:|---|---|---|---|---|
 | NAV-05-01 | Source typée des routes, pages, labels et destinations | P1 | ✅ Terminé, vérifié statiquement | Toutes les destinations mobiles | src/navigation/routes.ts | Correspondances routes/onglets | Essai visuel appareil |
 | NAV-05-02 | Pile centrale, garde d’accès, Retour header/Android et restauration de scroll | P1 | ✅ Terminé, vérifié statiquement | Menu, accueil, élèves, finances, école, messages, profil | src/navigation/useAppNavigation.ts, src/app/MobileApp.tsx | Assertions profils/permissions; TypeScript | Vérification interactive appareil |
-| NAV-05-03 | Onglet actif dérivé de la route; finance neutre | P1 | ✅ Terminé, vérifié statiquement | BottomNavigation et sous-pages | routes.ts, BottomNavigation.tsx, activeTab.ts | Correspondances destinations | Rendu appareil |
+| NAV-05-03 | Onglet actif dérivé de la route; finance neutre | P1 | ✅ Terminé, vérifié statiquement | BottomNavigation et sous-pages | routes.ts, BottomNavigation.tsx | Correspondances destinations | Rendu appareil |
 | NAV-05-04 | PageHeader partagé et Menu sans sélection persistante | P2 | ✅ Terminé, vérifié statiquement | Pages secondaires et Menu | PageHeader.tsx, MenuScreen.tsx, MobileApp.tsx | TypeScript | Revue visuelle Light/Dark |
 | NAV-05-05 | Validation de phase | P1 | 🧪 En cours de test | Projet complet | src/navigation/verify-navigation.cjs, package.json | npm run typecheck, npx expo install --check, 25 assertions, exports Metro, git diff --check réussis | Expo Doctor 15/18; essai appareil |
 
@@ -742,3 +747,100 @@ Mise à jour finale : exports JavaScript Expo Android et iOS réussis (1 020 mod
 | DOC-13-01 | Rapports et synthèses Phase 13 | P1 | ✅ Vérifié | `TASKS.md`, `docs/{TASKS,PLAN-ACTION,ARCHITECTURE,DESIGN_SYSTEM,UX_AUDIT,AUDIT_REPORT,PERFORMANCE_REPORT,SECURITY_AUDIT}.md` | Synthèses synchronisées; tests, exports et diff checks réussis |
 
 **Décisions :** API v1, endpoints, payloads, règles métier, permissions, rôles et UI inchangés. Aucun test de production, build natif, changement de signature, dépendance, commit ou push. Cache/memoization non ajoutés faute de mesures. `npx expo-doctor` conserve ses deux anomalies de configuration préexistantes.
+
+
+## Phase 16.3 — Exercices et devoirs mobile (13 décembre 2026)
+
+- ✅ Service, modèles, liste, détail, skeletons et raccord Vie scolaire réalisés; typecheck passe.
+- ✅ Test homework (59 assertions), toutes les suites existantes, typecheck, expo install check, exports JS Android/iOS et contrôles git diff passés. Expo Doctor est à 16/18 avec deux alertes de configuration documentées.
+- ✅ Feature flag homework indépendant; production et écritures désactivées; grades inchangé.
+- ⏳ Recette authentifiée et contrôles Android/iOS non exécutés.
+- 🧪 Phase 16.4 : section Accueil et synthèse partagée réalisées; typecheck, tests, exports JS et diff checks validés. Appareil/API recette non testés; production désactivée.
+- Limitation : catalogue complet de matières absent; les options chargées sont indiquées comme partielles.
+
+
+## Phase 16.4 — Intégration Homework Home et validation (13 décembre 2026)
+
+- ✅ Section Home et résumé serveur au maximum de deux échéances.
+- ✅ Synthèse centralisée et partagée; résultats filtrés par session et inscription.
+- ✅ Origine de navigation et actualisation après progression préservées.
+- ✅ Typecheck, 13 suites, Expo install, exports JS Android/iOS, diff checks.
+- ⚠️ Expo Doctor 16/18 : deux problèmes de configuration déjà présents.
+- ⏳ Recette authentifiée et appareils Android/iOS non disponibles.
+- ⏳ Production désactivée; validation utilisateur et critères P0/Phase 15 à lever.
+
+## Consolidation globale — 14 décembre 2026
+
+- ✅ TypeScript et 13 suites automatisées passés avant mise à jour npm; post-mise-à-jour à confirmer.
+- ✅ Nettoyage : retrait de expo-print / expo-sharing non référencés; suppression du champ Expo android.usesCleartextTraffic invalide, manifeste Android principal conservant `false`.
+- ⚠️ npm audit compatible non-force : 25 vulnérabilités (0 critique, 3 élevées, 22 modérées); migration majeure écartée.
+- ⚠️ Expo Doctor 17/18; propriétés natives encore non synchronisées avec les dossiers Android/iOS existants. Aucun prebuild lancé.
+- ❌ P0 recette backend d’isolation école/élève et certificat AAB de production non prouvés.
+- ⏳ Phase 15 non clôturée; validations appareil/API authentifiée, confidentialité/store et signature restent à faire.
+- ✅ Rapports ajoutés : `docs/FINAL_PROJECT_STATUS.md`, `docs/PRODUCTION_READINESS_REPORT.md`, `docs/RECETTE_FONCTIONNELLE.md`, `docs/ACCESSIBILITY_REPORT.md`, `docs/RESPONSIVE_TEST_MATRIX.md`.
+- ⏳ Phases 17–21 non commencées. Aucun commit/push/build cloud/publication.
+
+## Phase 15.1 — clôture de code, validation native suspendue
+
+La config locale `release` est désormais dédiée et ne retombe pas sur la clé debug. Les profils EAS et versions distantes ont été lus en lecture seule. Les contrôles TypeScript, 13 suites, expo install-check et exports JS passent. Expo Doctor 17/18, unique alerte: propriétés partagées de app.json non synchronisées dans le projet Android natif (iOS CNG). Gradle n’a pas pu fusionner le manifeste faute de SDK; aucun AAB ou certificat inspecté. **P0 signature toujours ouvert, NO GO publication.** Voir les rapports Phase 15.1 dans docs/.
+
+## Phase 15.2 — sécurité backend et isolation (14 décembre 2026)
+
+- ✅ SEC-15.2-01 — 18 endpoints mobiles recensés, matrice méthode/contrôleur/permissions/paramètres/données/tests créée.
+- ✅ SEC-15.2-02 — Tests auth ciblés : 5 essais puis 429, utilisateur inactif refusé, bearer absent; 3 tests passés.
+- ✅ SEC-15.2-03 — Test d’isolation parent/enfant, sibling, école/année, finance, présence, notes, messages, transport et planning; réussi.
+- ✅ SEC-15.2-04 — Tests Phase 16.2 Homework réutilisés sans répéter l’ensemble des cas.
+- ✅ SEC-15.2-05 — Typecheck et 13 suites automatisées mobiles réussis.
+- 🧪 SEC-15.2-06 — Suite Laravel complète : 162 réussis, 29 échecs (les 29 du baseline Phase 16.2), aucun nouveau.
+- ❌ SEC-15.2-P0 — Recette API cible non possible faute d’environnement/comptes synthétiques; production interdite pour les tests.
+- ⚠️ SEC-15.2-P1 — API expose les lectures permises à certains rôles staff; définir la portée mobile côté produit avant une éventuelle restriction.
+- ❌ SEC-15.2-P0 — Concurrence MySQL non testée; SQLite mémoire n’implémente pas le verrou de ligne.
+- ⏳ SIG-15.1-P0 — Signature AAB/manifeste fusionné reste ouverte et indépendante.
+
+Phase 15.2 locale terminée; aucune Phase 15.3, migration, build, commit, push ou déploiement commencé.
+
+## Phase 15.3 — Audit des dépendances (14 décembre 2026)
+- ✅ PostCSS 8.5.23 résolu par override 8.x; npm audit 25→23 nœuds (3→2 hauts, 22→21 modérés).
+- ✅ TypeScript et 13 suites; Expo install-check; exports Hermes Android/iOS (3.19/3.17 MB); `git diff --check`.
+- ⚠️ Expo Doctor 17/18 sur l’état de synchronisation natif/CNG déjà existant.
+- ⏳ Deux hauts (`image-size`, `tar`) et 21 nœuds modérés encore ouverts; correctifs principaux exigent mises à jour majeures upstream.
+- ⚠️ `git diff --cached --check` échoue sur 5 espaces finaux préexistants; index préservé.
+- Détails : `docs/DEPENDENCY_SECURITY_REPORT.md`, `docs/DEPENDENCY_UPGRADE_PLAN.md`. Production NO GO, P0 antérieurs inchangés.
+
+## Phase 15.4 — recette fonctionnelle mobile (14 décembre 2026)
+- ✅ 13 suites mobiles + typecheck; PHPUnit MobileApi 16 tests/314 assertions sur SQLite mémoire; Expo install check et exports Android/iOS réussis.
+- ⏳ 137 scénarios, 274 exécutions plateforme : BLOCKED (aucun appareil/AVD Android, iOS/Xcode absent, pas d’API recette authentifiée).
+- ⚠️ APK release local ancien, versionCode 1, signé Android Debug; aucun AAB de distribution.
+- ⚠️ Expo Doctor 17/18; 23 nœuds npm vulnérables (0 critiques/2 hauts/21 modérés); P0 signature et isolation API ouverts.
+- Voir les 3 rapports `MOBILE_*`; production NO GO, attendre les prérequis, ne pas commencer 15.5.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+
+## Mise à jour Phase 15.4 — 14 décembre 2026
+
+La recette appareil a progressé depuis l’inventaire initial : AVD actif temporairement et captures Expo Go onboarding/Login Light/Dark enregistrées. TypeScript, les 13 scripts et exports JS Android/iOS passent. APK debug compile et s’installe, mais son bundle Metro n’est pas chargé. Expo Doctor 17/18 (CNG), test natif complet, iOS et API de recette restent bloqués. Voir les rapports mobile Phase 15.4; aucun résultat de production n’est revendiqué.
+
+## Nettoyage final du projet mobile — 14 décembre 2026
+
+CLEANUP-02 est terminé et vérifié. 17 anciennes icônes Android et 8 modules TypeScript sans référence ont été retirés, soit 26 fichiers / 422 994 octets. Le routage continue de dériver l’onglet actif depuis routes.ts; les écrans actifs, ressources officielles, dépendances, API et flags restent en place. `npm run typecheck`, TypeScript strict `--noUnusedLocals --noUnusedParameters`, les 13 suites, Expo install check, exports Android/iOS et contrôles diff passent. Expo Doctor reste à 17/18 et npm audit conserve 23 avis; détails et comparatifs dans `docs/PROJECT_CLEANUP_REPORT.md`. Tests natifs/appareil non revendiqués.
+## Correction My Children — 14 décembre 2026
+
+- ✅ Cause corrigée : `darkMode` était omis lors du rendu de `StudentsScreen`, qui retombait sur Light Mode. La page reçoit maintenant le thème global.
+- ✅ Palette de l'écran : surfaces, textes, placeholders, bordures et accents élèves dérivés des tokens Light/Dark; accents de marque élèves passés au vert. Cartes espacées de 12 dp.
+- ✅ Contrôle global ciblé : aucun autre écran vérifié n'a présenté de mélange Light/Dark confirmé; couleurs fonctionnelles (information, statut, erreur) restent sémantiques.
+- ✅ TypeScript, contrastes, i18n, 11 suites métier, `git diff --check` et `git diff --cached --check` exécutés avec succès.
+- ⚠️ Rendu visuel appareil FR/EN Light/Dark à confirmer sur appareil/émulateur après installation du build de développement.
+
+## Vérification globale des écrans — 14 décembre 2026
+
+- ✅ Corrections de thème confirmées : Header, erreur Vie scolaire, Menu, Home, Login/Configuration, Profil, icône par défaut; props de thème requises pour éviter les oublis.
+- ✅ TypeScript, 13 suites existantes, `test:theme`, contrastes, i18n, exports Android/iOS et diff checks réussis.
+- ⚠️ `expo-doctor` 16/18 (configuration native mixte; vérification React Native Directory bloquée réseau); `expo install --check` valide le cache local uniquement.
+- ❌ Recette visuelle/fonctionnelle sur appareil et matrice responsive bloquées : ADB et appareil non accessibles dans la session.
+- Rapport : `docs/GLOBAL_SCREENS_VALIDATION_REPORT.md`. Aucun changement backend, API, permission ou feature flag; aucun commit, push, build EAS ou déploiement.

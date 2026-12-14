@@ -1,3 +1,8 @@
+## État courant — 14 décembre 2026
+
+Phases 01–14 et 16.1–16.4 : implémentation locale documentée et vérifications automatisées relancées. Phase 15 non clôturée. Recette, sécurité P0, signature de production, métadonnées store et validations appareil restent ouvertes. Aucun travail des Phases 17–21 démarré. Verdict Android/iOS/production : NO GO.
+
+---
 # Plan d’action — application mobile Manahij
 
 **Emplacement :** `C:\NDev\Projets\reactnative\manahij-app`
@@ -331,3 +336,58 @@ Correction de suivi : les exports JavaScript Expo Android et iOS sont maintenant
 - **Vérifications code :** TypeScript; API client 11 assertions; tests School, Messages, Auth; exports Android/iOS. Tests globaux et diff docs à terminer.
 - **Fichiers code :** `src/services/http/apiClient.ts`, `src/features/school/services/schoolApi.ts`, `src/app/MobileApp.tsx`, `src/shared/utils/errors.ts`, `src/i18n/translations/en.ts`, `src/services/http/verify-api-client.cjs`, `src/features/school/verify-messages.cjs`, `package.json`.
 - **Prochaine étape :** terminer les vérifications de non-régression, synchroniser les rapports d’audit, puis soumettre Phase 13 à validation avant Phase 14.
+
+
+## Phase 16.3 — intégration mobile Exercices et devoirs
+
+État au 13 décembre 2026 : module intégré sous Vie scolaire, routes protégées et sans nouvel onglet. Liste/détail appellent les endpoints validés via le client partagé. Flags : activable en développement/recette, désactivé en production; écriture désactivée par défaut. Typecheck et 59 assertions dédiées passent. Toutes les suites, Expo install check, exports JavaScript Android/iOS et Git checks sont passés; Expo Doctor 16/18 (deux alertes de configuration existantes documentées). Recette authentifiée et tests appareil non exécutés. Phase 16.4 en cours après validation explicite. La synthèse Home/School est maintenant partagée; rapport de validation : docs/HOMEWORK_FINAL_VALIDATION.md.
+
+
+## Phase 16.4 — état final technique
+
+Implémentation locale terminée. npm run typecheck, toutes les suites, npx expo install --check, exports JavaScript Android/iOS et contrôles Git ont réussi. npx expo-doctor conserve 16/18 (champ android.usesCleartextTraffic invalide dans le schéma et propriétés natives non synchronisées en CNG); ces configurations n’ont pas été modifiées. NO GO recette complète sans appareil et API authentifiée; NO GO production. Voir docs/HOMEWORK_FINAL_VALIDATION.md. Aucune Phase 15 ni activation production n’a été commencée.
+
+## Consolidation finale de préparation — 14 décembre 2026
+
+État actualisé après Phases 14–16.4 : implémentation et vérifications statiques locales consolidées; Phase 15 reste ouverte et les validations d’appareil/API authentifiée/store demeurent un prérequis distinct. Voir `docs/FINAL_PROJECT_STATUS.md`, `docs/PRODUCTION_READINESS_REPORT.md` et `docs/RECETTE_FONCTIONNELLE.md`. Aucune Phase 17–21 démarrée. Verdict : NO GO recette complète / Android / iOS / production jusqu’à levée des P0/P1 listés.
+
+## Phase 15.1 — Configuration native et signature Android (14 décembre 2026)
+
+Configuration Gradle corrigée pour que seule la variante debug utilise la signature debug; la release exige une config de distribution dédiée qui peut être injectée par EAS. Profils EAS et version source distante vérifiés sans build ni modification credential. Alerte Expo Doctor expliquée par le mode Android natif / iOS CNG; pas de prebuild. Manifeste main cleartext false et overlays debug isolés. Tests TypeScript, suites, expo install-check et exports JS passés. Android SDK local absent, donc manifest merge et validation de signature échouent avant test; aucun AAB trouvé. P0 certificat toujours ouvert. La Phase 15.1 est achevée pour les corrections locales; étape de preuve native/artifact demeure bloquée. Phases 15.2–15.6 non démarrées.
+
+## Phase 15.2 — sécurité backend et isolation
+
+État : validations locales terminées, validation du serveur cible suspendue. Inventaire 18 routes, 16 tests API ciblés/314 assertions réussis avec SQLite mémoire; suite Laravel 162 réussis et 29 échecs identiques à la baseline Phase 16.2. Typecheck et 13 suites mobile réussis. Les rapports sont `docs/API_SECURITY_TEST_MATRIX.md` côté mobile et `C:\xampp\htdocs\manahij-school\docs\MOBILE_API_SECURITY_VALIDATION.md` côté backend. P0 restant : API de préproduction authentifiée et preuve d’absence de fuite sur les données hébergées; MySQL concurrent non disponible. P1 : confirmer si les endpoints staff autorisés par permission doivent rester appelables par des utilisateurs du client mobile. Production reste NO GO; aucun changement roles/API, commit, push, build ou déploiement. Étape suivante après mise à disposition d’une recette isolée : exécuter les scénarios API-15.2 du rapport; Phase 15.3 non commencée.
+
+## Phase 15.3 — Dépendances (14 décembre 2026)
+- ✅ Correctif compatible essayé et validé : PostCSS 8.5.23, mêmes tests et exports Android/iOS réussis.
+- ⚠️ Reste npm audit : 0 critique, 2 hauts, 21 modérés. `image-size` et `tar` sont verrouillés par des plages des versions Metro/Expo CLI actuelles; pas de force/migration majeure.
+- ⚠️ Expo Doctor 17/18 : propriétés de configuration potentiellement non synchronisées avec android/ios; investigation native à part.
+- ⏳ Phase non suffisante pour déclarer la production prête; conserver P0 signature AAB / isolation backend et P1 permissions serveur ouverts.
+- Rapport et plan : `docs/DEPENDENCY_SECURITY_REPORT.md`, `docs/DEPENDENCY_UPGRADE_PLAN.md`. Aucun build natif, commit, push ou publication.
+
+## Phase 15.4 — recette fonctionnelle (14 décembre 2026)
+
+- ✅ Environnements recensés et contrôles locaux relancés (TypeScript, 13 suites mobiles, PHPUnit SQLite mémoire, Expo install/export, contrastes/i18n).
+- 🧪 Recette terrain : 137 scénarios × 2 plateformes, tous BLOCKED; aucun appareil/AVD Android, aucun Xcode/iOS, pas d’API/auth de recette.
+- ⚠️ Ancien APK release signé Android Debug; ne constitue pas un build distribution. AAB absent. Aucun build EAS ou test production lancé.
+- ⏳ Attendre device(s), backend de recette, comptes fictifs, données de test et AAB signé avant de reprendre; production NO GO.
+- Rapports `MOBILE_FUNCTIONAL_ACCEPTANCE_REPORT.md`, `MOBILE_ACCEPTANCE_TEST_MATRIX.md`, `MOBILE_DEFECT_REGISTER.md`. Phase 15.5 interdite avant validation.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+- Tokens, composants partagés, surfaces Light/Dark, gradients d’action, Header, Login, onboarding, navigation et couleurs natives harmonisés sur le favicon local vert. Bleu conservé pour les fonctions informatives et certains modules métier; rouge/orange restent sémantiques.
+- Icônes Expo/Android, splash Dark/Light, wordmark et illustrations onboarding mis à jour. `expo-splash-screen` ajouté selon la compatibilité SDK 54.
+- Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
+- Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
+- État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+
+## Phase 15.4 — état actualisé au 14 décembre 2026
+
+Recette Android partielle via Expo Go (onboarding + login Light/Dark, captures réelles); APK debug construit et installé mais chargement Metro échoué. Suites automatisées (13), TypeScript, exports JS Android/iOS réussis. iOS, modules authentifiés et scénarios métier bloqués par absence de Mac/Xcode, API de recette et comptes fictifs. Expo Doctor 17/18 : stratégie CNG à décider, aucun prebuild/destructif. La Phase 15.5 reste NO GO. Aucun EAS/build release/commit/push/déploiement.
+
+## Nettoyage final mobile — 14 décembre 2026
+
+L’audit de référence a confirmé 232 fichiers suivis et 121 fichiers sous src/. La suppression de 17 icônes Android obsolètes et de 8 modules sans consommateur laisse 206 fichiers suivis, 113 sous src/, sans retirer d’assets de marque ou de dépendances. Les exports JS Android/iOS diminuent d’environ 4,8 Ko chacun; rapports comparatifs et commandes dans `docs/PROJECT_CLEANUP_REPORT.md`.
+
+Contrôles après nettoyage : TypeScript réussi; 13 suites réussies; Expo install check réussi; exports Android/iOS réussis. Expo Doctor 17/18 et 23 avis npm restent suivis comme risques ouverts; aucune validation native/App Store/Play Store supplémentaire n’est revendiquée. Aucun commit, push, build EAS ou déploiement.

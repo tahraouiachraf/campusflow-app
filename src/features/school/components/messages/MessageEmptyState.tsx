@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
 import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
-import { animations } from '@/theme';
 import type { MessagesStyles } from './messages.styles';
 
 export function MessageEmptyState({ unreadOnly, noResults = false, hasMore = false, styles, accent, reduceMotion = true }: { unreadOnly: boolean; noResults?: boolean; hasMore?: boolean; styles: MessagesStyles; accent: string; reduceMotion?: boolean }) {

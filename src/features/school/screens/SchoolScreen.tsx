@@ -19,10 +19,12 @@ import { MessagesScreen } from './MessagesScreen';
 import { SchoolServicesGrid } from '../components/SchoolServiceCard';
 import type { SchoolService } from '../components/SchoolServiceCard';
 import { TimetableScreen } from '../components/TimetableScreen';
+import { HomeworkScreen } from '@/features/homework/HomeworkScreen';
+import type { HomeworkSummary } from '@/features/homework/homework.types';
+
 import { createSchoolStyles } from '../components/school.styles';
-import { attendanceKind, filterAttendance, parseLocalDate, sortAttendanceItems, sortWeeklyTimetableItems, summarizeAttendance, timeLabel } from '../components/timetable.utils';
+import { attendanceKind, filterAttendance, parseLocalDate, sortAttendanceItems, sortWeeklyTimetableItems, summarizeAttendance } from '../components/timetable.utils';
 import { MOBILE_FEATURES } from '@/config/app';
-import { AppButton, AppText } from '@/shared/components';
 
 type Props = {
   page: SchoolPage; loading: boolean; hasError?: boolean; errorMessage?: string; setPage: (value: SchoolPage) => void;
@@ -31,15 +33,18 @@ type Props = {
   unreadMessagesCount: number; messageCanLoadMore: boolean; messagesMoreLoading: boolean; loadMoreMessages: () => void;
   attendance: AttendanceItem[]; attendanceLoading?: boolean; attendanceHasResolved?: boolean; attendanceError?: string; onRetryAttendance?: () => void; grades: GradeItem[]; transport: TransportItem[]; selectedStudent: ApiStudent | null;
   canViewTransport: boolean; transportLoading?: boolean; transportHasResolved?: boolean; transportError?: string; transportMonth?: string; onRetryTransport?: () => void; month: string; onMonthChange: (month: string) => void; yearName: string; yearStartsOn: string; yearEndsOn: string; schoolName?: string;
-  darkMode?: boolean; isStudentAccount?: boolean; messagesError?: string; messagesRefreshing?: boolean; refreshMessages?: () => void; retryMessages?: () => void;
+  darkMode: boolean; isStudentAccount?: boolean; messagesError?: string; messagesRefreshing?: boolean; refreshMessages?: () => void; retryMessages?: () => void;
   profileType?: MobileAccountProfile; schoolYearAvailable?: boolean; studentErrorMessage?: string; studentAvatarUrl?: string | null;
   messagesFilter?: 'all' | 'unread'; changeMessagesFilter?: (filter: 'all' | 'unread') => void; onRetry?: () => void;
+  serverUrl?: string; schoolId?: string; yearId?: string; token?: string; homeworkScopeKey?: string; homeworkDetailId?: string | null; canWriteHomework?: boolean;
+  onHomeworkOpenDetail?: (id: string) => void; onHomeworkUnauthorized?: () => void; onHomeworkStudentSelect?: (student: ApiStudent) => void;
+  homeworkSummary?: HomeworkSummary | null; homeworkSummaryLoading?: boolean; homeworkSummaryError?: string; onRetryHomeworkSummary?: () => void; onRefreshHomeworkSummary?: () => void; homeworkListVisibleBehindDetail?: boolean;
 };
 
 export function SchoolScreen(props: Props) {
   const { page, loading, hasError = false, setPage, openStudents, students, studentTotal, studentsLoading, onStudentSelect, timetableLoading = false, timetableHasResolved = false, timetableError = '', onRetryTimetable = () => undefined, dataScopeKey = '', attendanceLoading = false, attendanceHasResolved = false, attendanceError = '', onRetryAttendance = () => undefined,
     timetable, messages, unreadMessagesCount, messageCanLoadMore, messagesMoreLoading, loadMoreMessages, attendance, grades,
-    transport, selectedStudent, canViewTransport, transportLoading = false, transportHasResolved = false, transportError = '', transportMonth = '', onRetryTransport = () => undefined, month, onMonthChange, yearName, yearStartsOn, yearEndsOn, schoolName = '', darkMode = false, isStudentAccount = false, profileType, schoolYearAvailable = true, studentsResolved = true, studentsError = false,
+    transport, selectedStudent, canViewTransport, transportLoading = false, transportHasResolved = false, transportError = '', transportMonth = '', onRetryTransport = () => undefined, month, onMonthChange, yearName, yearStartsOn, yearEndsOn, schoolName = '', darkMode, isStudentAccount = false, profileType, schoolYearAvailable = true, studentsResolved = true, studentsError = false,
     messagesError, messagesRefreshing = false, refreshMessages = () => undefined, retryMessages = () => undefined,
     messagesFilter = 'all', changeMessagesFilter = () => undefined, onRetry = () => undefined } = props;
   const language = useLanguage();
@@ -47,8 +52,8 @@ export function SchoolScreen(props: Props) {
   const palette = getSchoolPalette(darkMode);
   const s = useMemo(() => createSchoolStyles(palette), [darkMode]);
   const studentTimetable = useMemo(() => filterTimetableForStudent(timetable, selectedStudent), [timetable, selectedStudent]);
-  useEffect(() => { if (page === 'learning' && !MOBILE_FEATURES.grades) setPage('home'); }, [page, setPage]);
-  const pageName = page === 'home' ? t(language, 'Vie scolaire') : page === 'timetable' ? t(language, 'Emploi du temps') : page === 'attendance' ? t(language, 'Présences et retards') : page === 'learning' ? t(language, 'Notes et résultats') : page === 'transport' ? t(language, 'Transport scolaire') : t(language, 'Messages');
+  useEffect(() => { if (page === 'learning' && !MOBILE_FEATURES.grades || (page === 'homework' || page === 'homeworkDetail') && !MOBILE_FEATURES.homework) setPage('home'); }, [page, setPage]);
+  const pageName = page === 'home' ? t(language, 'Vie scolaire') : page === 'timetable' ? t(language, 'Emploi du temps') : page === 'attendance' ? t(language, 'Présences et retards') : page === 'learning' ? t(language, 'Notes et résultats') : page === 'homework' ? t(language, 'Exercices et devoirs') : page === 'homeworkDetail' ? t(language, 'Détail du devoir') : page === 'transport' ? t(language, 'Transport scolaire') : t(language, 'Messages');
   if (accountProfile === 'unsupported') return <View style={s.screen}><SchoolProfileState kind="unsupported" darkMode={darkMode} /></View>;
   if (page === 'learning' && !MOBILE_FEATURES.grades) return null;
   if (page === 'messages') return <MessagesScreen messages={messages} unreadCount={unreadMessagesCount} schoolName={schoolName} loading={loading} error={messagesError} refreshing={messagesRefreshing} canLoadMore={messageCanLoadMore} moreLoading={messagesMoreLoading} darkMode={darkMode} onRefresh={refreshMessages} onRetry={retryMessages} onLoadMore={loadMoreMessages} filter={messagesFilter} filtering={loading} onFilterChange={changeMessagesFilter} />;
@@ -56,6 +61,7 @@ export function SchoolScreen(props: Props) {
   const services: SchoolService[] = page === 'home' ? [
     { key: 'timetable', icon: 'calendar', title: 'Emploi du temps', description: 'Cours et horaires de la semaine', onPress: () => setPage('timetable') },
     { key: 'attendance', icon: 'attendance', title: 'Présences et retards', description: selectedStudent ? `${selectedStudent.first_name} ${selectedStudent.last_name}` : t(language, 'Suivi du profil scolaire'), onPress: () => setPage('attendance') },
+    ...(MOBILE_FEATURES.homework ? [{ key: 'homework', icon: 'grades' as const, title: 'Exercices et devoirs', description: 'Consignes et échéances scolaires', onPress: () => setPage('homework') }] : []),
     ...(canViewTransport ? [{ key: 'transport', icon: 'transport' as const, title: 'Transport scolaire', description: `${transport.length} ${t(language, 'élèves actifs')}`, onPress: () => setPage('transport') }] : []),
   ] : [];
 
@@ -64,6 +70,11 @@ export function SchoolScreen(props: Props) {
       <View style={s.headingCopy}><Text style={s.title}>{pageName}</Text><Text style={s.subtitle}>{t(language, isStudentAccount ? 'Suivez votre parcours scolaire.' : 'Retrouvez ici le suivi scolaire de vos enfants.')}</Text></View>
       <View style={s.headingIcon}><CampusIcon name="schoolLife" size={24} color={palette.accent} /></View>
     </View> : null}
+
+    {(page === 'homework' || page === 'homeworkDetail') && MOBILE_FEATURES.homework ? <>
+      {accountProfile === 'parent' && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={props.onHomeworkStudentSelect ?? onStudentSelect} onViewAll={openStudents} /> : null}
+      <HomeworkScreen serverUrl={props.serverUrl ?? ''} schoolId={props.schoolId ?? ''} enrollmentId={selectedStudent?.enrollment_id ?? ''} yearId={props.yearId ?? ''} yearName={yearName} token={props.token ?? ''} student={selectedStudent} studentTotal={studentTotal} studentsResolved={studentsResolved} studentsError={studentsError} studentsErrorMessage={props.studentErrorMessage} schoolYearAvailable={schoolYearAvailable} profileType={accountProfile} scopeKey={props.homeworkScopeKey ?? ''} detailId={page === 'homeworkDetail' ? props.homeworkDetailId ?? null : null} darkMode={darkMode} canWriteProgress={props.canWriteHomework ?? false} onUnauthorized={props.onHomeworkUnauthorized ?? onRetry} onOpenDetail={props.onHomeworkOpenDetail ?? (() => undefined)} onRetryStudents={onRetry} summary={props.homeworkSummary ?? null} summaryLoading={props.homeworkSummaryLoading ?? false} summaryError={props.homeworkSummaryError} onRetrySummary={props.onRetryHomeworkSummary ?? onRetry} onRefreshSummary={props.onRefreshHomeworkSummary ?? onRetry} loadListWhileDetail={props.homeworkListVisibleBehindDetail ?? false} />
+    </> : null}
 
     {page === 'home' ? <>
       {!schoolYearAvailable ? <View style={s.surfaceCard}><SchoolProfileState kind="no-academic-year" darkMode={darkMode} /></View>
@@ -78,7 +89,7 @@ export function SchoolScreen(props: Props) {
                   : <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={onStudentSelect} onViewAll={openStudents} />}
       <SectionTitle title="Services scolaires" subtitle="Accédez aux informations essentielles" s={s} />
       <SchoolServicesGrid items={services} styles={s} darkMode={darkMode} />
-      {hasError && !studentsError ? <RetryCard message={props.errorMessage ?? t(language, 'Impossible de charger les données scolaires.')} onRetry={onRetry} s={s} darkMode={darkMode} /> : null}
+      {hasError && !studentsError ? <RetryCard message={props.errorMessage ?? t(language, 'Impossible de charger les données scolaires.')} onRetry={onRetry} darkMode={darkMode} /> : null}
       {selectedStudent ? <SchoolHighlights student={selectedStudent} timetable={studentTimetable} attendance={attendance} loading={timetableLoading} hasError={Boolean(timetableError)} setPage={setPage} darkMode={darkMode} s={s} /> : null}
     </> : null}
 
@@ -92,7 +103,7 @@ export function SchoolScreen(props: Props) {
       <View style={s.surfaceHeader}><View style={s.smallIcon}><CampusIcon name="transport" size={19} color={palette.accent} /></View><View style={s.headingCopy}><Text style={s.sectionTitle}>{t(language, 'Transport scolaire')}</Text><Text style={s.meta}>{transportMonth || month}</Text></View></View>
       {transport.length ? <SkeletonFadeIn>{transport.map(row => <View key={row.enrollment_id} style={s.eventCard}><View style={[s.eventIcon, { backgroundColor: palette.iconBlueBg }]}><CampusIcon name="transport" size={18} color={palette.accent} /></View><View style={s.eventCopy}><Text style={s.eventTitle}>{row.student.name}</Text><Text style={s.eventMeta}>{row.classroom ?? t(language, 'Classe non définie')} · {row.route ?? t(language, 'Circuit non affecté')}{row.stop ? ` · ${row.stop}` : ''}</Text></View><Text style={s.meta}>{row.monthly_tariff_cents === null ? '—' : money(row.monthly_tariff_cents)}</Text></View>)}</SkeletonFadeIn> : null}
       {!transport.length && !transportHasResolved && transportLoading && !transportError ? <SkeletonRows count={4} variant="student" /> : null}{!transport.length && transportHasResolved ? <EmptyState icon="transport" title="Aucun élève avec transport actif pour ce mois." /> : null}
-      {transportError ? <RetryCard message={transportError} onRetry={onRetryTransport} s={s} darkMode={darkMode} /> : null}
+      {transportError ? <RetryCard message={transportError} onRetry={onRetryTransport} darkMode={darkMode} /> : null}
     </View> : <View style={s.surfaceCard}><EmptyState icon="shield" title="Accès indisponible" description="Votre compte ne dispose pas de l’autorisation de consulter le transport." /></View> : null}
   </View>;
 }
@@ -100,7 +111,7 @@ export function SchoolScreen(props: Props) {
 function SectionTitle({ title, subtitle, s }: { title: string; subtitle: string; s: ReturnType<typeof createSchoolStyles> }) {
   return <View style={s.sectionHeading}><View><Text style={s.sectionTitle}>{title}</Text><Text style={s.sectionSubtitle}>{subtitle}</Text></View></View>;
 }
-function RetryCard({ message, onRetry, s, darkMode }: { message: string; onRetry: () => void; s: ReturnType<typeof createSchoolStyles>; darkMode: boolean }) {
+function RetryCard({ message, onRetry, darkMode }: { message: string; onRetry: () => void; darkMode: boolean }) {
   return <AppErrorState title="Une erreur est survenue." description={message} onRetry={onRetry} darkMode={darkMode} compact />;
 }
 function SchoolHighlights({ student, timetable, attendance, loading, hasError, setPage, darkMode, s }: { student: ApiStudent; timetable: TimetableItem[]; attendance: AttendanceItem[]; loading: boolean; hasError: boolean; setPage: (page: SchoolPage) => void; darkMode: boolean; s: ReturnType<typeof createSchoolStyles> }) {
@@ -133,7 +144,7 @@ function AttendanceView({ student, items, month, yearStartsOn, yearEndsOn, onMon
     return sortAttendanceItems(filterAttendance(source, filter));
   }, [items, selectedDay, filter]);
   const monthChange = (nextMonth: string) => { setSelectedDay(null); onMonthChange(nextMonth); };
-  if (!student) return <StudentSelectionState loading={studentLoading} error={studentError} errorMessage={studentErrorMessage} onRetry={onRetry} profileType={profileType} total={studentTotal} schoolYearAvailable={schoolYearAvailable} s={s} darkMode={darkMode} />;
+  if (!student) return <StudentSelectionState loading={studentLoading} error={studentError} errorMessage={studentErrorMessage} onRetry={studentError ? onRetryStudents : onRetry} profileType={profileType} total={studentTotal} schoolYearAvailable={schoolYearAvailable} s={s} darkMode={darkMode} />;
   const metrics = [
     { key: 'Présences', value: monthEvents.present, icon: 'check' as const, color: palette.attendancePresent, bg: palette.iconTealBg },
     { key: 'Absences', value: monthEvents.absent, icon: 'close' as const, color: palette.attendanceAbsent, bg: palette.dangerBg },
@@ -156,7 +167,7 @@ function AttendanceView({ student, items, month, yearStartsOn, yearEndsOn, onMon
     {selectedEvents.length ? <SkeletonFadeIn>{selectedEvents.map((item, index) => { const kind = attendanceKind(item.status); const tone = kind === 'absence' ? palette.attendanceAbsent : kind === 'late' ? palette.attendanceLate : kind === 'present' ? palette.attendancePresent : palette.accent; const statusText = translateAttendance(item.status, language) + (kind === 'absence' && typeof item.justified === 'boolean' ? ' · ' + t(language, item.justified ? 'Justifiée' : 'Non justifiée') : ''); return <View key={`${item.date}-${item.slot}-${index}`} style={s.eventCard}><View style={[s.eventIcon, { backgroundColor: kind === 'absence' ? palette.dangerBg : kind === 'late' ? palette.iconAmberBg : kind === 'present' ? palette.iconTealBg : palette.iconBlueBg }]}><CampusIcon name={kind === 'absence' ? 'close' : kind === 'late' ? 'calendar' : kind === 'present' ? 'check' : 'attendance'} size={18} color={tone} /></View><View style={s.eventCopy}><Text style={s.eventTitle}>{statusText}{item.slot ? ` · ${item.slot}` : ''}</Text><Text style={s.eventMeta}>{formatDate(item.date, language)}{item.reason ? ` · ${item.reason}` : ''}</Text></View></View>; })}</SkeletonFadeIn> : null}
     {!items.length && !hasResolved && loading && !error ? <SkeletonRows count={4} variant="attendance" /> : null}
     {hasResolved && !items.length ? <EmptyState icon="attendance" title="Aucune donnée de présence pour ce mois." description="Aucun événement pour cette période." /> : null}{items.length > 0 && !selectedEvents.length ? <EmptyState icon="attendance" title="Aucun résultat pour ce filtre" description="Modifiez le filtre ou la journée sélectionnée." /> : null}
-    {error ? <RetryCard message={errorMessage || t(language, 'Impossible de charger les présences.')} onRetry={onRetry} s={s} darkMode={darkMode} /> : null}
+    {error ? <RetryCard message={errorMessage || t(language, 'Impossible de charger les présences.')} onRetry={onRetry} darkMode={darkMode} /> : null}
   </View>;
 }
 
@@ -203,7 +214,7 @@ function GradesView({ student, items, loading, error, onRetry, studentLoading, s
   return <View style={s.surfaceCard}>
     <View style={s.surfaceHeader}><View style={[s.smallIcon, { backgroundColor: palette.iconAmberBg }]}><CampusIcon name="grades" size={20} color={palette.warning} /></View><View style={s.headingCopy}><Text style={s.sectionTitle}>{t(language, 'Notes et résultats')}</Text><Text style={s.meta}>{student.first_name} {student.last_name} · {items.length} {t(language, 'évaluations publiées')}</Text></View></View>
     {grouped.length ? <SkeletonFadeIn>{grouped.map(([subject, entries]) => <View key={subject} style={s.gradeGroup}><Text style={s.gradeSubject}>{subject}</Text>{entries.map(item => <View key={item.id} style={s.eventCard}><View style={s.eventCopy}><Text style={s.eventTitle}>{item.item.title}</Text><Text style={s.eventMeta}>{item.item.assessment_type ? `${t(language, item.item.assessment_type)} · ` : ''}{item.item.due_on ? formatDate(item.item.due_on, language) : t(language, 'Date indisponible')}{item.comment ? ` · ${item.comment}` : ''}</Text></View><View style={s.scorePill}><Text style={s.scoreText}>{item.score === null ? '—' : `${item.score}/${item.item.scale}`}</Text></View></View>)}</View>)}</SkeletonFadeIn> : null}
-    {!items.length && loading && !error ? <SkeletonRows count={4} variant="grade" /> : null}{!items.length && !loading && !error ? <EmptyState icon="grades" title="Aucune note publiée pour cet élève." description="Les résultats apparaîtront ici après leur publication par l’établissement." /> : null}{error ? <RetryCard message={t(language, 'Impossible de charger les résultats.')} onRetry={onRetry} s={s} darkMode={darkMode} /> : null}
+    {!items.length && loading && !error ? <SkeletonRows count={4} variant="grade" /> : null}{!items.length && !loading && !error ? <EmptyState icon="grades" title="Aucune note publiée pour cet élève." description="Les résultats apparaîtront ici après leur publication par l’établissement." /> : null}{error ? <RetryCard message={t(language, 'Impossible de charger les résultats.')} onRetry={onRetry} darkMode={darkMode} /> : null}
   </View>;
 }
 

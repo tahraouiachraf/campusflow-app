@@ -1,7 +1,6 @@
 import type { ApiSchool } from './shared/types/api';
 
-export type Tab = 'home' | 'students' | 'school' | 'finance' | 'reports' | 'profile' | 'portal';
-export type SchoolPage = 'home' | 'timetable' | 'attendance' | 'learning' | 'transport' | 'messages';
+export type SchoolPage = 'home' | 'timetable' | 'attendance' | 'learning' | 'homework' | 'homeworkDetail' | 'transport' | 'messages';
 export type LoginResult = { token: string; expires_at: string; user: { id: string; name: string; username: string; avatar_url?: string | null; schools: ApiSchool[] } };
 export type UserProfile = { id: string; name: string; username: string; email?: string | null; avatar_url?: string | null };
 export type Dashboard = { school: { id: string; name: string }; academic_year: { id: string; name: string }; students?: { active: number; classes: number }; finance?: { received_cents: number; spent_cents: number; net_cents: number } };

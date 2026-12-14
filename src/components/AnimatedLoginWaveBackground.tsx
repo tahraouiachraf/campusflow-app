@@ -8,7 +8,7 @@ import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 const AnimatedView = Animated.View;
 
 /** Quiet, edge-confined waves for the login screen. */
-export function AnimatedLoginWaveBackground({ darkMode = false }: { darkMode?: boolean }) {
+export function AnimatedLoginWaveBackground({ darkMode }: { darkMode: boolean }) {
   const { width, height } = useWindowDimensions();
   const palette = getLoginWavePalette(darkMode);
   const topPrimary = useRef(new Animated.Value(0)).current;

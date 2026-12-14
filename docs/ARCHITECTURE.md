@@ -151,3 +151,27 @@ Les bundles JavaScript Expo Android et iOS ont été exportés avec succès à 1
 `src/services/http/apiClient.ts` demeure le transport XHR commun. Il définit le délai de 25 s, accepte le `signal` RequestInit, distingue les annulations explicites et timeout, et détache les listeners au règlement. Les services scolaires propagent le signal seulement aux GET possédés par un effet; pagination/refresh manuels restent des opérations indépendantes. `MobileApp.tsx` conserve ses guards génération/alive/scope comme protection contre les réponses tardives. Aucun cache ou dedupe global ne peut partager des données par inadvertance entre utilisateurs, établissements, années et élèves.
 
 Les sessions restent dans SecureStore; préférences/configuration non sensibles en AsyncStorage; données métier uniquement en mémoire. Le démarrage vérifie désormais le protocole de l’URL serveur avant de restaurer une session. Aucun endpoint, payload, retry, rôle ou permission n’a été ajouté. L’isolation des données et la signature de release restent des preuves externes P0, détaillées dans `docs/SECURITY_AUDIT.md`.
+
+
+## Module mobile Homework — Phase 16.3
+
+Le domaine src/features/homework contient contrats, service API via apiRequest, utilitaires, skeletons et écrans. SchoolScreen expose l’accès selon flag; MobileApp transmet session, établissement, année, inscription et navigation. useAppNavigation garde homework/homeworkDetail et le retour préserve le conteneur liste. Requêtes annulables et scoppées à l’inscription. Aucun changement backend. Détails : docs/HOMEWORK_MOBILE_IMPLEMENTATION.md.
+
+## Phase 16.4 — Résumé de devoirs partagé
+
+MobileApp détient un seul état de synthèse indexé par le périmètre utilisateur/école/année/inscription et le partage avec HomeScreen et HomeworkScreen. Seules les routes Home, homework et homeworkDetail peuvent démarrer GET /homework/summary; la garde de flag et la présence d’une inscription précèdent l’appel. Les données obsolètes de scope/session ne sont jamais rendues ni appliquées. HomeworkSummaryCard rend les compteurs et, sur Home, au plus deux éléments upcoming_homework dans l’ordre serveur. Le détail garde l’origine via l’historique de navigation; la liste n’est pas chargée derrière un détail ouvert depuis Home. Aucun cache persistant ajouté.
+
+## Consolidation finale — 14 décembre 2026
+
+- Drapeaux Homework restent dev/preview activables, écriture désactivée par défaut, production lecture/écriture désactivées; grades désactivés.
+- Configuration Expo corrigée uniquement pour retirer la propriété non reconnue `android.usesCleartextTraffic`; le manifeste Android principal conserve `false`. Les dossiers natifs existants restent la source effective de l’artefact tant qu’une synchronisation contrôlée n’est pas décidée.
+- `expo-print` et `expo-sharing` ont été retirés après recherche exhaustive sans référence applicative.
+- État de release et limites : `docs/FINAL_PROJECT_STATUS.md` et `docs/PRODUCTION_READINESS_REPORT.md`.
+
+## Phase 15.4.0 — harmonisation de marque verte (14 décembre 2026)
+
+L’identité mobile, les assets, les tokens Light/Dark et les rapports sont mis à jour. Les contrôles locaux réussis : typecheck, 13 suites, Expo install-check, exports JavaScript Android/iOS. Expo Doctor reste à 17/18 (configuration native Expo non synchronisée); audit npm : 23 (0 critique, 2 élevés, 21 modérés). Aucun appareil ADB connecté; rendu natif Light/Dark non vérifié sur appareil. L’index Git comporte du staging partiel de fichiers de cette intervention, conservé après blocage du contrôle automatique sur une réinitialisation globale. Aucun commit/push/build/déploiement. Références : `docs/BRAND_HARMONIZATION_REPORT.md`, `docs/BRAND_ASSETS_INVENTORY.md`.
+
+## Nettoyage des références — 14 décembre 2026
+
+Le shell utilise `bottomTabForRoute` depuis `src/navigation/routes.ts`; aucun consommateur ne dépendait de `src/navigation/activeTab.ts` ou des libellés historiques `navigationLabels.ts`, désormais retirés. Les anciens `FinanceScreen`, `ReportsScreen` et `MonthlyFinanceGrid` n’étaient pas routés/importés et ont été supprimés; les parcours actifs StudentFinance et la définition partagée FinanceReport restent conservés. Voir `docs/PROJECT_CLEANUP_REPORT.md` pour les tailles et contrôles.
