@@ -643,3 +643,21 @@ Object.assign(en, {
 });
 
 export default en;
+
+
+Object.assign(en, {
+  'Exercices et devoirs':'Homework', 'Détail du devoir':'Homework details', 'Consignes et échéances scolaires':'School instructions and due dates',
+  'À faire':'To do', 'Terminé':'Completed', 'Terminés':'Completed', 'En retard':'Overdue', 'Tous':'All', 'Filtres de statut':'Status filters', 'Matière':'Subject', 'Toutes les matières':'All subjects',
+  'Les matières proposées proviennent des devoirs déjà chargés et se complètent avec les pages suivantes.':'Subject options come from homework already loaded and expand as you load more pages.',
+  'Le filtre matière s’étend à mesure que vous chargez les devoirs.':'The subject filter expands as you load more homework.',
+  'Aucun devoir disponible':'No homework available', 'Prochaines échéances':'Upcoming deadlines', 'Aucune échéance à venir':'No upcoming deadlines', 'Aucun devoir ne correspond aux filtres':'No homework matches these filters',
+  'Les devoirs publiés par votre établissement apparaîtront ici.':'Homework published by your school will appear here.', 'Modifiez les filtres pour afficher d’autres devoirs.':'Change the filters to see other homework.',
+  'Date limite':'Due date', 'Aucune date limite':'No due date', 'Matière non précisée':'Subject not specified', 'Consignes':'Instructions', 'Aucune consigne détaillée.':'No detailed instructions.',
+  'Suivi de réalisation':'Completion progress', 'Marquer comme terminé':'Mark as completed', 'Commentaire':'Comment', 'Ajouter un commentaire (facultatif)':'Add a comment (optional)', 'Enregistrer':'Save', 'Enregistré':'Saved',
+  'La modification du suivi n’est pas activée dans cet environnement.':'Progress updates are not enabled in this environment.', 'L’année scolaire est clôturée. Le suivi est en lecture seule.':'The school year is closed. Progress is read-only.',
+  'Aucun commentaire.':'No comment.', 'Synthèse des devoirs':'Homework summary', 'Actualisation impossible.':'Could not refresh.', 'Synthèse indisponible.':'Summary unavailable.',
+  'Impossible de charger les devoirs.':'Could not load homework.', 'Chargement de la page suivante impossible.':'Could not load the next page.', 'Impossible de charger le devoir.':'Could not load homework details.',
+  'Enregistrement impossible.':'Could not save.', 'Actualiser les devoirs':'Refresh homework', 'Actualisation de la synthèse impossible. Les données précédentes sont conservées.':'Could not refresh the summary. Previous data is kept.'
+});
+
+Object.assign(en, { 'évaluations publiées': 'published assessments' });

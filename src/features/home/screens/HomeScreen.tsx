@@ -34,6 +34,7 @@ import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 import type { AttendanceItem, MessageItem, StudentFinance, TimetableItem, SchoolPage } from '@/types';
 import type { ApiStudent } from '@/api';
+import type { HomeworkSummary } from '@/features/homework/homework.types';
 import { MOBILE_FEATURES } from '@/config/app';
 import type { MobileAccountProfile } from '@/shared/utils/accountRoles';
 import { weekdayName } from '@/utils';
@@ -79,6 +80,12 @@ type Props = {
     retryAttendance?: () => void;
     retryFinance?: () => void;
     retryMessages?: () => void;
+    homeworkSummary?: HomeworkSummary | null;
+    homeworkSummaryLoading?: boolean;
+    homeworkSummaryError?: string;
+    retryHomeworkSummary?: () => void;
+    openHomework?: () => void;
+    openHomeworkDetail?: (id: string) => void;
     yearName: string;
     schoolYearAvailable?: boolean;
     schoolName?: string;
@@ -243,6 +250,12 @@ export function HomeScreen({
     retryAttendance,
     retryFinance,
     retryMessages,
+    homeworkSummary = null,
+    homeworkSummaryLoading = false,
+    homeworkSummaryError,
+    retryHomeworkSummary,
+    openHomework,
+    openHomeworkDetail,
     yearName,
     schoolYearAvailable = true,
     schoolName = '',
@@ -594,6 +607,12 @@ export function HomeScreen({
                 messages={messages}
                 messagesLoading={messagesLoading}
                 messagesError={messagesError}
+                homeworkSummary={homeworkSummary}
+                homeworkSummaryLoading={homeworkSummaryLoading}
+                homeworkSummaryError={homeworkSummaryError}
+                retryHomeworkSummary={retryHomeworkSummary}
+                openHomework={openHomework}
+                openHomeworkDetail={openHomeworkDetail}
                 unreadMessages={unreadMessages}
                 darkMode={darkMode}
                 retryAttendance={retryAttendance}

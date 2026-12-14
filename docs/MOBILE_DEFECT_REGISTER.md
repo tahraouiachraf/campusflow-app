@@ -1,0 +1,22 @@
+# CampusFlow — Registre des anomalies et blocages de recette (Phase 15.4)
+
+Aucun défaut fonctionnel de l’application n’a été classé FAIL : les parcours UI n’ont pas été exécutés. Les lignes ci-dessous décrivent des blocages ou constats vérifiés, pas des résultats de tests imaginés.
+
+| ID | Priorité | Statut | Module / plateforme | Constat et preuve | Impact | Action requise |
+|---|---|---|---|---|---|---|
+| ACC-BLOCK-01 | P0 | BLOCKED | Tous / Android | `adb devices -l` liste zéro appareil; `emulator -list-avds` ne liste aucun AVD, malgré SDK/Android Studio installés. | Aucun parcours fonctionnel, visuel, accessibilité, performance ni capture Android réelle. | Fournir/connecter un device autorisé ou AVD et lancer Expo Go/development build. |
+| ACC-BLOCK-02 | P0 | BLOCKED | Tous / iOS | Poste Windows 10; `xcrun` absent; aucun simulateur/appareil iOS observé. | Aucun parcours iOS terrain, VoiceOver ni capture iOS. | Fournir un Mac/Xcode Simulator ou appareil iOS avec build installable. |
+| ACC-BLOCK-03 | P0 | BLOCKED | API/Parent/Élève | App config `DEFAULT_SERVER_URL=https://campusflow.ma` (production); aucune URL/DB recette authentifiée identifiée. Le `.env` Laravel local pointe MySQL `manahij_school`, donc aucun test manuel n’y a été dirigé. | Impossible de vérifier les comptes et données multi-profils sur un environnement approuvé; production non sondée. | Fournir API de recette isolée et comptes fictifs Parent/Élève + données contrôlées. |
+| SEC-15.1-ART-01 | P0 | À corriger avant release | Signature Android | APK nommé `app-release.apk` préexistant daté 7 déc. 2026, versionCode 1 / versionName 0.1.0. `apksigner` le valide mais le certificat est `CN=Android Debug`, donc ce n’est pas la preuve d’un artefact de distribution. Aucun AAB trouvé dans outputs examinés. | Impossible de valider signature/certificat Play ou d’utiliser cet APK comme build release. | Générer ultérieurement un AAB signé via la chaîne approuvée, contrôler hash et certificat d’import Play; respecter l’autorisation distincte de build. |
+| CONF-15.1-01 | P1 | Ouvert | Expo / Android+iOS | Expo Doctor 17/18 : dossiers natifs existants et propriétés `app.json` non synchronisées (orientation, icon, splash, UI style, iOS/Android/plugins). | Risque que le build EAS/native n’utilise pas les valeurs Expo attendues. | Choisir et appliquer une stratégie native/CNG approuvée dans une phase dédiée; retester sans prebuild destructif non autorisé. |
+| DEP-15.3-01 | P1 | Ouvert | Supply chain | `npm audit`: 23 paquets/nœuds vulnérables (0 critique, 2 haut, 21 modérés); `image-size` et `tar` hauts restent sur des ranges bloqués par Metro/Expo CLI. | Risque de dépendances de build; ne pas confondre avec preuve d’inclusion dans le binaire. | Suivre les corrections upstream, réévaluer sur versions Expo/RN compatibles; voir rapport/plan Phase15.3. |
+| API-15.2-P1 | P1 | Ouvert | API mobile / rôles staff | Certains endpoints serveur autorisent des rôles staff via permissions serveur; la portée attendue côté mobile reste à confirmer. | Le masquage UI seul ne constitue pas une autorisation; recette réelle manquante. | Arbitrer produit/serveur et valider les réponses d’accès en préproduction; ne modifier aucune permission sans décision dédiée. |
+| GIT-QA-01 | P2 | Préexistant | Index Git / docs | `git diff --cached --check` échoue sur cinq lignes d’espaces finaux dans `docs/ANDROID_SIGNING_VALIDATION.md`, `docs/FINAL_PROJECT_STATUS.md` (2), `docs/NATIVE_CONFIGURATION_REPORT.md`, `docs/PRODUCTION_READINESS_REPORT.md`. État déjà présent avant cette phase et noté Phase15.3. | Le check staged reste rouge; corriger au prochain nettoyage autorisé. | Conserver l’index actuel; nettoyer précisément les lignes dans un lot séparé après confirmation du propriétaire des changements staged. |
+| ACC-CAP-01 | P2 | BLOCKED | Captures store / Android+iOS | Aucun appareil et aucune capture réelle produite dans cette phase. | Pas de preuve visuelle pour les parcours Light/Dark, FR/EN ou listing. | Capturer les vrais écrans anonymisés lors de la recette sur devices disponibles. |
+
+## Régressions produit
+
+- Régressions reproductibles introduites pendant cette phase : aucune.
+- Anomalies visuelles fonctionnelles : NOT RUN/BLOCKED, non évaluables sans runtime.
+- Corrections de code produit : aucune; les seuls changements de cette phase sont les rapports/checklists.
+- État production : **NO GO** jusqu’à clôture des P0 et validation humaine du rapport.

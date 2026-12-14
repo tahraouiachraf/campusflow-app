@@ -1,3 +1,8 @@
+## État courant — 14 décembre 2026
+
+Phases 01–14 et 16.1–16.4 sont réalisées techniquement selon leurs limites documentées. Phase 15 reste ouverte. Android, iOS et production sont NO GO jusqu’à la levée des risques P0/P1 et à la recette appareil/API/store. Contrôles post-dépendances : typecheck, 13 suites, Expo install-check et exports JS réussis; Expo Doctor 17/18; npm audit 25 (3 élevés, 22 modérés, aucun critique). Phases 17–21 non commencées.
+
+---
 # CampusFlow — suivi des tâches
 
 > Point de reprise : 2026-12-11 — Phase 13. Projet React Native : `C:\NDev\Projets\reactnative\manahij-app` (Expo SDK 54, React Native 0.81.5). Les changements staged et unstaged préexistants sont conservés. Phases 01–12 implémentées; contrôles terrain/API/production encore ouverts dans leurs lignes respectives. Phase 13 en clôture technique; P0 backend et signature restent ouverts.
@@ -742,3 +747,69 @@ Mise à jour finale : exports JavaScript Expo Android et iOS réussis (1 020 mod
 | DOC-13-01 | Rapports et synthèses Phase 13 | P1 | ✅ Vérifié | `TASKS.md`, `docs/{TASKS,PLAN-ACTION,ARCHITECTURE,DESIGN_SYSTEM,UX_AUDIT,AUDIT_REPORT,PERFORMANCE_REPORT,SECURITY_AUDIT}.md` | Synthèses synchronisées; tests, exports et diff checks réussis |
 
 **Décisions :** API v1, endpoints, payloads, règles métier, permissions, rôles et UI inchangés. Aucun test de production, build natif, changement de signature, dépendance, commit ou push. Cache/memoization non ajoutés faute de mesures. `npx expo-doctor` conserve ses deux anomalies de configuration préexistantes.
+
+
+## Phase 16.3 — Exercices et devoirs mobile (13 décembre 2026)
+
+- ✅ Service, modèles, liste, détail, skeletons et raccord Vie scolaire réalisés; typecheck passe.
+- ✅ Test homework (59 assertions), toutes les suites existantes, typecheck, expo install check, exports JS Android/iOS et contrôles git diff passés. Expo Doctor est à 16/18 avec deux alertes de configuration documentées.
+- ✅ Feature flag homework indépendant; production et écritures désactivées; grades inchangé.
+- ⏳ Recette authentifiée et contrôles Android/iOS non exécutés.
+- 🧪 Phase 16.4 : section Accueil et synthèse partagée réalisées; typecheck, tests, exports JS et diff checks validés. Appareil/API recette non testés; production désactivée.
+- Limitation : catalogue complet de matières absent; les options chargées sont indiquées comme partielles.
+
+
+## Phase 16.4 — Intégration Homework Home et validation (13 décembre 2026)
+
+- ✅ Section Home et résumé serveur au maximum de deux échéances.
+- ✅ Synthèse centralisée et partagée; résultats filtrés par session et inscription.
+- ✅ Origine de navigation et actualisation après progression préservées.
+- ✅ Typecheck, 13 suites, Expo install, exports JS Android/iOS, diff checks.
+- ⚠️ Expo Doctor 16/18 : deux problèmes de configuration déjà présents.
+- ⏳ Recette authentifiée et appareils Android/iOS non disponibles.
+- ⏳ Production désactivée; validation utilisateur et critères P0/Phase 15 à lever.
+
+## Consolidation globale — 14 décembre 2026
+
+- ✅ TypeScript et 13 suites automatisées passés avant mise à jour npm; post-mise-à-jour à confirmer.
+- ✅ Nettoyage : retrait de expo-print / expo-sharing non référencés; suppression du champ Expo android.usesCleartextTraffic invalide, manifeste Android principal conservant `false`.
+- ⚠️ npm audit compatible non-force : 25 vulnérabilités (0 critique, 3 élevées, 22 modérées); migration majeure écartée.
+- ⚠️ Expo Doctor 17/18; propriétés natives encore non synchronisées avec les dossiers Android/iOS existants. Aucun prebuild lancé.
+- ❌ P0 recette backend d’isolation école/élève et certificat AAB de production non prouvés.
+- ⏳ Phase 15 non clôturée; validations appareil/API authentifiée, confidentialité/store et signature restent à faire.
+- ✅ Rapports ajoutés : `docs/FINAL_PROJECT_STATUS.md`, `docs/PRODUCTION_READINESS_REPORT.md`, `docs/RECETTE_FONCTIONNELLE.md`, `docs/ACCESSIBILITY_REPORT.md`, `docs/RESPONSIVE_TEST_MATRIX.md`.
+- ⏳ Phases 17–21 non commencées. Aucun commit/push/build cloud/publication.
+
+## Phase 15.1 — clôture de code, validation native suspendue
+
+La config locale `release` est désormais dédiée et ne retombe pas sur la clé debug. Les profils EAS et versions distantes ont été lus en lecture seule. Les contrôles TypeScript, 13 suites, expo install-check et exports JS passent. Expo Doctor 17/18, unique alerte: propriétés partagées de app.json non synchronisées dans le projet Android natif (iOS CNG). Gradle n’a pas pu fusionner le manifeste faute de SDK; aucun AAB ou certificat inspecté. **P0 signature toujours ouvert, NO GO publication.** Voir les rapports Phase 15.1 dans docs/.
+
+## Phase 15.2 — sécurité backend et isolation (14 décembre 2026)
+
+- ✅ SEC-15.2-01 — 18 endpoints mobiles recensés, matrice méthode/contrôleur/permissions/paramètres/données/tests créée.
+- ✅ SEC-15.2-02 — Tests auth ciblés : 5 essais puis 429, utilisateur inactif refusé, bearer absent; 3 tests passés.
+- ✅ SEC-15.2-03 — Test d’isolation parent/enfant, sibling, école/année, finance, présence, notes, messages, transport et planning; réussi.
+- ✅ SEC-15.2-04 — Tests Phase 16.2 Homework réutilisés sans répéter l’ensemble des cas.
+- ✅ SEC-15.2-05 — Typecheck et 13 suites automatisées mobiles réussis.
+- 🧪 SEC-15.2-06 — Suite Laravel complète : 162 réussis, 29 échecs (les 29 du baseline Phase 16.2), aucun nouveau.
+- ❌ SEC-15.2-P0 — Recette API cible non possible faute d’environnement/comptes synthétiques; production interdite pour les tests.
+- ⚠️ SEC-15.2-P1 — API expose les lectures permises à certains rôles staff; définir la portée mobile côté produit avant une éventuelle restriction.
+- ❌ SEC-15.2-P0 — Concurrence MySQL non testée; SQLite mémoire n’implémente pas le verrou de ligne.
+- ⏳ SIG-15.1-P0 — Signature AAB/manifeste fusionné reste ouverte et indépendante.
+
+Phase 15.2 locale terminée; aucune Phase 15.3, migration, build, commit, push ou déploiement commencé.
+
+## Phase 15.3 — Audit des dépendances (14 décembre 2026)
+- ✅ PostCSS 8.5.23 résolu par override 8.x; npm audit 25→23 nœuds (3→2 hauts, 22→21 modérés).
+- ✅ TypeScript et 13 suites; Expo install-check; exports Hermes Android/iOS (3.19/3.17 MB); `git diff --check`.
+- ⚠️ Expo Doctor 17/18 sur l’état de synchronisation natif/CNG déjà existant.
+- ⏳ Deux hauts (`image-size`, `tar`) et 21 nœuds modérés encore ouverts; correctifs principaux exigent mises à jour majeures upstream.
+- ⚠️ `git diff --cached --check` échoue sur 5 espaces finaux préexistants; index préservé.
+- Détails : `docs/DEPENDENCY_SECURITY_REPORT.md`, `docs/DEPENDENCY_UPGRADE_PLAN.md`. Production NO GO, P0 antérieurs inchangés.
+
+## Phase 15.4 — recette fonctionnelle mobile (14 décembre 2026)
+- ✅ 13 suites mobiles + typecheck; PHPUnit MobileApi 16 tests/314 assertions sur SQLite mémoire; Expo install check et exports Android/iOS réussis.
+- ⏳ 137 scénarios, 274 exécutions plateforme : BLOCKED (aucun appareil/AVD Android, iOS/Xcode absent, pas d’API recette authentifiée).
+- ⚠️ APK release local ancien, versionCode 1, signé Android Debug; aucun AAB de distribution.
+- ⚠️ Expo Doctor 17/18; 23 nœuds npm vulnérables (0 critiques/2 hauts/21 modérés); P0 signature et isolation API ouverts.
+- Voir les 3 rapports `MOBILE_*`; production NO GO, attendre les prérequis, ne pas commencer 15.5.

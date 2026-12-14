@@ -19,6 +19,9 @@ import { MessagesScreen } from './MessagesScreen';
 import { SchoolServicesGrid } from '../components/SchoolServiceCard';
 import type { SchoolService } from '../components/SchoolServiceCard';
 import { TimetableScreen } from '../components/TimetableScreen';
+import { HomeworkScreen } from '@/features/homework/HomeworkScreen';
+import type { HomeworkSummary } from '@/features/homework/homework.types';
+
 import { createSchoolStyles } from '../components/school.styles';
 import { attendanceKind, filterAttendance, parseLocalDate, sortAttendanceItems, sortWeeklyTimetableItems, summarizeAttendance, timeLabel } from '../components/timetable.utils';
 import { MOBILE_FEATURES } from '@/config/app';
@@ -34,6 +37,9 @@ type Props = {
   darkMode?: boolean; isStudentAccount?: boolean; messagesError?: string; messagesRefreshing?: boolean; refreshMessages?: () => void; retryMessages?: () => void;
   profileType?: MobileAccountProfile; schoolYearAvailable?: boolean; studentErrorMessage?: string; studentAvatarUrl?: string | null;
   messagesFilter?: 'all' | 'unread'; changeMessagesFilter?: (filter: 'all' | 'unread') => void; onRetry?: () => void;
+  serverUrl?: string; schoolId?: string; yearId?: string; token?: string; homeworkScopeKey?: string; homeworkDetailId?: string | null; canWriteHomework?: boolean;
+  onHomeworkOpenDetail?: (id: string) => void; onHomeworkUnauthorized?: () => void; onHomeworkStudentSelect?: (student: ApiStudent) => void;
+  homeworkSummary?: HomeworkSummary | null; homeworkSummaryLoading?: boolean; homeworkSummaryError?: string; onRetryHomeworkSummary?: () => void; onRefreshHomeworkSummary?: () => void; homeworkListVisibleBehindDetail?: boolean;
 };
 
 export function SchoolScreen(props: Props) {
@@ -47,8 +53,8 @@ export function SchoolScreen(props: Props) {
   const palette = getSchoolPalette(darkMode);
   const s = useMemo(() => createSchoolStyles(palette), [darkMode]);
   const studentTimetable = useMemo(() => filterTimetableForStudent(timetable, selectedStudent), [timetable, selectedStudent]);
-  useEffect(() => { if (page === 'learning' && !MOBILE_FEATURES.grades) setPage('home'); }, [page, setPage]);
-  const pageName = page === 'home' ? t(language, 'Vie scolaire') : page === 'timetable' ? t(language, 'Emploi du temps') : page === 'attendance' ? t(language, 'Présences et retards') : page === 'learning' ? t(language, 'Notes et résultats') : page === 'transport' ? t(language, 'Transport scolaire') : t(language, 'Messages');
+  useEffect(() => { if (page === 'learning' && !MOBILE_FEATURES.grades || (page === 'homework' || page === 'homeworkDetail') && !MOBILE_FEATURES.homework) setPage('home'); }, [page, setPage]);
+  const pageName = page === 'home' ? t(language, 'Vie scolaire') : page === 'timetable' ? t(language, 'Emploi du temps') : page === 'attendance' ? t(language, 'Présences et retards') : page === 'learning' ? t(language, 'Notes et résultats') : page === 'homework' ? t(language, 'Exercices et devoirs') : page === 'homeworkDetail' ? t(language, 'Détail du devoir') : page === 'transport' ? t(language, 'Transport scolaire') : t(language, 'Messages');
   if (accountProfile === 'unsupported') return <View style={s.screen}><SchoolProfileState kind="unsupported" darkMode={darkMode} /></View>;
   if (page === 'learning' && !MOBILE_FEATURES.grades) return null;
   if (page === 'messages') return <MessagesScreen messages={messages} unreadCount={unreadMessagesCount} schoolName={schoolName} loading={loading} error={messagesError} refreshing={messagesRefreshing} canLoadMore={messageCanLoadMore} moreLoading={messagesMoreLoading} darkMode={darkMode} onRefresh={refreshMessages} onRetry={retryMessages} onLoadMore={loadMoreMessages} filter={messagesFilter} filtering={loading} onFilterChange={changeMessagesFilter} />;
@@ -56,6 +62,7 @@ export function SchoolScreen(props: Props) {
   const services: SchoolService[] = page === 'home' ? [
     { key: 'timetable', icon: 'calendar', title: 'Emploi du temps', description: 'Cours et horaires de la semaine', onPress: () => setPage('timetable') },
     { key: 'attendance', icon: 'attendance', title: 'Présences et retards', description: selectedStudent ? `${selectedStudent.first_name} ${selectedStudent.last_name}` : t(language, 'Suivi du profil scolaire'), onPress: () => setPage('attendance') },
+    ...(MOBILE_FEATURES.homework ? [{ key: 'homework', icon: 'grades' as const, title: 'Exercices et devoirs', description: 'Consignes et échéances scolaires', onPress: () => setPage('homework') }] : []),
     ...(canViewTransport ? [{ key: 'transport', icon: 'transport' as const, title: 'Transport scolaire', description: `${transport.length} ${t(language, 'élèves actifs')}`, onPress: () => setPage('transport') }] : []),
   ] : [];
 
@@ -64,6 +71,11 @@ export function SchoolScreen(props: Props) {
       <View style={s.headingCopy}><Text style={s.title}>{pageName}</Text><Text style={s.subtitle}>{t(language, isStudentAccount ? 'Suivez votre parcours scolaire.' : 'Retrouvez ici le suivi scolaire de vos enfants.')}</Text></View>
       <View style={s.headingIcon}><CampusIcon name="schoolLife" size={24} color={palette.accent} /></View>
     </View> : null}
+
+    {(page === 'homework' || page === 'homeworkDetail') && MOBILE_FEATURES.homework ? <>
+      {accountProfile === 'parent' && studentTotal > 1 ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={props.onHomeworkStudentSelect ?? onStudentSelect} onViewAll={openStudents} /> : null}
+      <HomeworkScreen serverUrl={props.serverUrl ?? ''} schoolId={props.schoolId ?? ''} enrollmentId={selectedStudent?.enrollment_id ?? ''} yearId={props.yearId ?? ''} yearName={yearName} token={props.token ?? ''} student={selectedStudent} studentTotal={studentTotal} studentsResolved={studentsResolved} studentsError={studentsError} studentsErrorMessage={props.studentErrorMessage} schoolYearAvailable={schoolYearAvailable} profileType={accountProfile} scopeKey={props.homeworkScopeKey ?? ''} detailId={page === 'homeworkDetail' ? props.homeworkDetailId ?? null : null} darkMode={darkMode} canWriteProgress={props.canWriteHomework ?? false} onUnauthorized={props.onHomeworkUnauthorized ?? onRetry} onOpenDetail={props.onHomeworkOpenDetail ?? (() => undefined)} onRetryStudents={onRetry} summary={props.homeworkSummary ?? null} summaryLoading={props.homeworkSummaryLoading ?? false} summaryError={props.homeworkSummaryError} onRetrySummary={props.onRetryHomeworkSummary ?? onRetry} onRefreshSummary={props.onRefreshHomeworkSummary ?? onRetry} loadListWhileDetail={props.homeworkListVisibleBehindDetail ?? false} />
+    </> : null}
 
     {page === 'home' ? <>
       {!schoolYearAvailable ? <View style={s.surfaceCard}><SchoolProfileState kind="no-academic-year" darkMode={darkMode} /></View>

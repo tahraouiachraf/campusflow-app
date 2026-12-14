@@ -325,3 +325,16 @@ Validation complémentaire : exports Expo JavaScript Android/iOS réussis (1 020
 ## Phase 13 — impacts du design system
 
 Aucun changement visuel ni token de thème n’a été fait en Phase 13. Les états d’erreur continuent d’utiliser `errorMessage` (statuts serveur traduits) et les écrans gardent leurs squelettes, thèmes et layouts. La nouvelle classe timeout passe par le même traducteur; les messages de validation API bruts ne sont pas directement rendus par les écrans. Les résultats performance/sécurité figurent dans `PERFORMANCE_REPORT.md` et `SECURITY_AUDIT.md`.
+
+
+## Homework
+
+Homework réutilise AppText, AppCard, AppButton, AppInput, AppBadge, AppSection, CampusIcon, EmptyState, feedback states et skeletons communs. Aucun token de couleur nouveau. Les statuts réutilisent les tons sémantiques success/warning/danger et un libellé textuel.
+
+## Résumé devoirs — Phase 16.4
+
+HomeworkSummaryCard mutualise les métriques (tons sémantiques), les lignes de prochaines échéances, les badges de statut, les icônes CampusIcon et le formatage des dates scolaires. Il utilise AppCard/AppText/AppBadge/AppDivider et les tokens getThemeColors, spacing, sans couleur hexadécimale propre au module. La variante Home limite l’aperçu à deux éléments, sans hauteur fixe; les libellés de matière et de date peuvent s’étendre.
+
+## État global et validations responsive/accessibilité — 14 décembre 2026
+
+Les tokens de contraste vérifiés atteignent les seuils sur les paires listées dans `docs/ACCESSIBILITY_REPORT.md`. Les composites/overlays et tailles de cible nécessitent une inspection appareil; la matrice de validation est dans `docs/RESPONSIVE_TEST_MATRIX.md`. Les rapports ne certifient pas les tests VoiceOver/TalkBack ou rendu physique.

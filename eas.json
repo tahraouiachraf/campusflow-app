@@ -6,13 +6,28 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_APP_ENVIRONMENT": "development",
+        "EXPO_PUBLIC_HOMEWORK_ENABLED": "true",
+        "EXPO_PUBLIC_HOMEWORK_PROGRESS_ENABLED": "false"
+      }
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_APP_ENVIRONMENT": "preview",
+        "EXPO_PUBLIC_HOMEWORK_ENABLED": "true",
+        "EXPO_PUBLIC_HOMEWORK_PROGRESS_ENABLED": "false"
+      }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_APP_ENVIRONMENT": "production",
+        "EXPO_PUBLIC_HOMEWORK_ENABLED": "false",
+        "EXPO_PUBLIC_HOMEWORK_PROGRESS_ENABLED": "false"
+      }
     }
   },
   "submit": {

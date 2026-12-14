@@ -19,3 +19,6 @@ npm-debug.log*
 /ios/**/xcuserdata/
 *.xcuserstate
 /android/build/
+
+# Local EAS signing credentials
+/credentials.json
