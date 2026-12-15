@@ -93,6 +93,8 @@ export function SchoolScreen(props: Props) {
       {selectedStudent ? <SchoolHighlights student={selectedStudent} timetable={studentTimetable} attendance={attendance} loading={timetableLoading} hasError={Boolean(timetableError)} setPage={setPage} darkMode={darkMode} s={s} /> : null}
     </> : null}
 
+    {['timetable', 'attendance', 'homework', 'homeworkDetail'].includes(page) ? <RelatedSectionsNavigation page={page} setPage={setPage} showHomework={MOBILE_FEATURES.homework} darkMode={darkMode} /> : null}
+
     {page === 'timetable' && (accountProfile === 'parent' && studentTotal > 1 || selectedStudent && studentTotal > 0 || !studentsResolved) ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={onStudentSelect} onViewAll={openStudents} variant={accountProfile === 'student' ? 'student' : undefined} schoolName={schoolName} avatarUrl={props.studentAvatarUrl} /> : null}
     {page === 'timetable' ? <TimetableScreen items={studentTimetable} isStudentAccount={accountProfile === 'student'} studentTotal={studentTotal} studentsReady={studentsResolved} studentLoadError={studentsError} hasSelectedStudent={Boolean(selectedStudent)} loading={timetableLoading} error={Boolean(timetableError)} hasResolved={timetableHasResolved} errorMessage={timetableError} onRetry={onRetryTimetable} onRetryStudents={onRetry} darkMode={darkMode} schoolYearAvailable={schoolYearAvailable} scopeKey={[dataScopeKey, selectedStudent?.enrollment_id ?? ''].join(':')} /> : null}
     {page === 'attendance' && (accountProfile === 'parent' && studentTotal > 1 || selectedStudent && studentTotal > 0 || !studentsResolved) ? <SchoolProfileCard student={selectedStudent} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading || !studentsResolved} onSelect={onStudentSelect} onViewAll={openStudents} variant={accountProfile === 'student' ? 'student' : undefined} schoolName={schoolName} avatarUrl={props.studentAvatarUrl} /> : null}
@@ -106,6 +108,28 @@ export function SchoolScreen(props: Props) {
       {transportError ? <RetryCard message={transportError} onRetry={onRetryTransport} darkMode={darkMode} /> : null}
     </View> : <View style={s.surfaceCard}><EmptyState icon="shield" title="Accès indisponible" description="Votre compte ne dispose pas de l’autorisation de consulter le transport." /></View> : null}
   </View>;
+}
+
+function RelatedSectionsNavigation({ page, setPage, showHomework, darkMode }: { page: SchoolPage; setPage: (page: SchoolPage) => void; showHomework: boolean; darkMode: boolean }) {
+  const language = useLanguage();
+  const palette = getSchoolPalette(darkMode);
+  const items: { route: SchoolPage; label: string; icon: 'schoolLife' | 'calendar' | 'attendance' | 'grades' }[] = [
+    { route: 'home', label: 'Vie scolaire', icon: 'schoolLife' },
+    { route: 'timetable', label: 'Emploi du temps', icon: 'calendar' },
+    { route: 'attendance', label: 'Présences et retards', icon: 'attendance' },
+    ...(showHomework ? [{ route: 'homework' as const, label: 'Exercices et devoirs', icon: 'grades' as const }] : []),
+  ];
+  const activeRoute = page === 'homeworkDetail' ? 'homework' : page;
+
+  return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingVertical: 2 }} accessibilityLabel={t(language, 'Navigation scolaire')}>
+    {items.map(item => {
+      const selected = item.route === activeRoute;
+      return <Pressable key={item.route} accessibilityRole="button" accessibilityLabel={t(language, item.label)} accessibilityState={{ selected }} onPress={() => setPage(item.route)} style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: selected ? palette.accent : palette.border, backgroundColor: selected ? palette.accent : palette.surface, opacity: pressed ? 0.78 : 1 })}>
+        <CampusIcon name={item.icon} size={17} color={selected ? palette.onAccent : palette.muted} />
+        <Text style={{ color: selected ? palette.onAccent : palette.muted, fontSize: 12, fontWeight: selected ? '800' : '700' }}>{t(language, item.label)}</Text>
+      </Pressable>;
+    })}
+  </ScrollView>;
 }
 
 function SectionTitle({ title, subtitle, s }: { title: string; subtitle: string; s: ReturnType<typeof createSchoolStyles> }) {

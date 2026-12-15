@@ -70,6 +70,9 @@ const mobileApp = fs.readFileSync(path.join(__dirname, '../../app/MobileApp.tsx'
 const config = fs.readFileSync(path.join(__dirname, '../../config/app.ts'), 'utf8');
 assert.doesNotMatch(timetableScreen, /CourseMarker|"Aujourd'hui"|'En cours'|'Terminé'/);
 assert.match(timetableScreen, /selectedWeekday/);
+assert.match(schoolScreen, /RelatedSectionsNavigation/);
+assert.match(schoolScreen, /accessibilityState=\{\{ selected \}\}/);
+assert.match(schoolScreen, /page === 'homeworkDetail' \? 'homework' : page/);
 assert.match(schoolScreen, /selectedDay/);
 assert.match(schoolScreen, /Non justifiée/);
 assert.match(mobileApp, /!school\.permissions\['services\.manage'\]/);
