@@ -24,7 +24,8 @@
     "test:contrast": "node src/app/verify-contrast.cjs",
     "test:i18n": "node src/i18n/verify-i18n.cjs",
     "test:homework": "node src/features/homework/verify-homework.cjs",
-    "test:theme": "node src/app/verify-theme.cjs"
+    "test:theme": "node src/app/verify-theme.cjs",
+    "test:typography": "node src/app/verify-typography.cjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

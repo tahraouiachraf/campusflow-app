@@ -139,7 +139,7 @@ function FinanceTab({ active, label, onPress, palette }: { active: boolean; labe
 }
 
 function FinanceFilterButton({ label, count, active, onPress, palette }: { label: string; count: number; active: boolean; onPress: () => void; palette: ReturnType<typeof getFinancePalette> }) {
-  return <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} style={[ui.filterButton, { borderColor: active ? palette.accent : palette.border, backgroundColor: active ? palette.accentSoft : palette.surface }]}>
+  return <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} style={[ui.filterButton, { borderColor: active ? palette.accent : palette.controlBorder, backgroundColor: active ? palette.accentSoft : palette.surface }]}>
     <Text numberOfLines={1} style={[ui.filterText, { color: active ? palette.accent : palette.muted }, active && { fontWeight: '700' }]}>{label}</Text><Text style={[ui.filterCount, { color: active ? palette.accent : palette.muted }]}>{count}</Text>
   </TouchableOpacity>;
 }
@@ -153,7 +153,7 @@ function StatusPill({ status, palette, language }: { status: MonthlyPaymentStatu
 
 function MonthCard({ month, current, palette, language, onPress }: { month: MonthlyPayment; current: boolean; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en'; onPress: () => void }) {
   const services = getServices(month.invoices);
-  return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${month.label}, ${month.status === 'unavailable' ? '—' : money(month.totalCents)}`} onPress={onPress} style={[ui.monthCell, ui.monthCard, { backgroundColor: palette.surface, borderColor: current ? palette.accent : palette.border }, current && { borderWidth: 1.5 }]}>
+  return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${month.label}, ${month.status === 'unavailable' ? '—' : money(month.totalCents)}`} onPress={onPress} style={[ui.monthCell, ui.monthCard, { backgroundColor: palette.surface, borderColor: current ? palette.accent : palette.controlBorder }, current && { borderWidth: 1.5 }]}>
     <View style={ui.monthHead}><Text style={[ui.monthTitle, { color: palette.title }]} numberOfLines={1} adjustsFontSizeToFit>{month.label}</Text><StatusPill status={month.status} palette={palette} language={language} /></View>
     {services.length ? <View style={ui.serviceList}>{services.slice(0, 2).map((item, index) => <ServiceRow key={`${month.key}-${index}`} item={item} palette={palette} />)}</View> : <Text style={[ui.noService, { color: palette.muted }]} numberOfLines={1}>{t(language, month.invoices.length ? 'Prestations non détaillées' : 'Aucun appel de fonds')}</Text>}
     <View style={[ui.monthTotalRow, { borderTopColor: palette.border }]}><Text style={[ui.monthTotalLabel, { color: palette.muted }]}>{t(language, 'Total du mois')}</Text><Text style={[ui.monthTotal, { color: palette.title }]} numberOfLines={1} adjustsFontSizeToFit>{month.status === 'unavailable' ? '—' : money(month.totalCents)}</Text></View>

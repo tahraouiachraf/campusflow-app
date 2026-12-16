@@ -3,7 +3,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { StyleSheet, Text as NativeText, useWindowDimensions } from 'react-native';
 import type { TextProps } from 'react-native';
 import { useLocales } from 'expo-localization';
-import { typography } from '../theme';
+import { fontFamilyForWeight, normalizeFontWeight, typography } from '../theme';
 import { responsiveFontSize } from '../theme/tokens';
 import { STORAGE_KEYS } from '../config/storageKeys';
 import en from './translations/en';
@@ -43,12 +43,12 @@ export function Text({ children, ...props }: TextProps) {
   const { width, fontScale } = useWindowDimensions();
   const responsiveTextStyle = useMemo(() => {
     const flattened = StyleSheet.flatten(props.style);
-    if (!flattened) return { fontFamily: typography.family };
+    const fontWeight = normalizeFontWeight(flattened?.fontWeight);
+    if (!flattened) return { fontFamily: fontFamilyForWeight(fontWeight), fontWeight: undefined };
     const fontSize = typeof flattened.fontSize === 'number' ? responsiveFontSize(flattened.fontSize, width) : undefined;
     const ratio = fontSize && typeof flattened.fontSize === 'number' ? fontSize / flattened.fontSize : 1;
     const lineHeight = typeof flattened.lineHeight === 'number' ? Math.max(fontSize ? fontSize + 3 : 12, Math.round(flattened.lineHeight * ratio * Math.max(1, fontScale))) : undefined;
-    const fontWeight = flattened.fontWeight === '900' || flattened.fontWeight === '800' ? '700' : flattened.fontWeight;
-    return { ...flattened, fontFamily: typography.family, ...(fontSize ? { fontSize } : {}), ...(lineHeight ? { lineHeight } : {}), ...(fontWeight ? { fontWeight } : {}) };
+    return { ...flattened, fontFamily: fontFamilyForWeight(fontWeight), fontWeight: undefined, ...(fontSize ? { fontSize } : {}), ...(lineHeight ? { lineHeight } : {}) };
   }, [props.style, width, fontScale]);
   return <NativeText {...props} style={responsiveTextStyle}>{translateNode(children, language)}</NativeText>;
 }

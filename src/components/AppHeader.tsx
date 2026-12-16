@@ -31,21 +31,22 @@ export function BrandHeader({ action, darkMode = isDarkModeActive(), schoolName,
   const responsive = useResponsive();
   const insets = useSafeAreaInsets();
   const palette = getMenuAccountPalette(darkMode);
+  const headerPalette = getHeaderPalette(darkMode);
   return <LinearGradient colors={[...palette.gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0.8 }} style={[s.brandRoot, (schoolName || yearName) && s.brandRootWithMeta, { minHeight: (responsive.compact ? 92 : 98) + insets.top, paddingHorizontal: responsive.pageGutter, paddingTop: insets.top + (responsive.compact ? 8 : 10), paddingBottom: responsive.compact ? 8 : 10, gap: (schoolName || yearName) ? (responsive.compact ? 6 : 9) : 0 }]}>
     <View pointerEvents="none" style={[s.waveBack, { backgroundColor: palette.decoration }]} />
-    <View pointerEvents="none" style={[s.waveFront, { backgroundColor: darkMode ? '#102820' : '#F8FAFC' }]} />
+    <View pointerEvents="none" style={[s.waveFront, { backgroundColor: headerPalette.waveFront }]} />
     <View style={[s.row, { gap: responsive.compact ? 8 : 11 }]}>
       <View style={[s.logoBadge, responsive.compact && s.logoBadgeCompact]}><Image source={require('../../assets/campusflow-icon.png')} style={responsive.compact ? s.logoCompact : s.logo} resizeMode="contain" accessibilityLabel="CampusFlow" /></View>
       <View style={s.brand}>
-        <Text style={s.title}>CampusFlow</Text>
-        <Text style={s.subtitle}>{t(language, 'ESPACE FAMILLE')}</Text>
+        <Text style={[s.title, { color: headerPalette.text }]}>CampusFlow</Text>
+        <Text style={[s.subtitle, { color: headerPalette.muted }]}>{t(language, 'ESPACE FAMILLE')}</Text>
       </View>
       {action}
     </View>
     {schoolName || yearName ? <View style={s.meta}>
-      <CampusIcon name="school" size={16} color="#D8E8FF" />
-      {schoolName ? <Text numberOfLines={1} style={s.school}>{schoolName}</Text> : null}
-      {yearName ? <Text numberOfLines={1} style={s.year}>{yearName}</Text> : null}
+      <CampusIcon name="school" size={16} color={headerPalette.accent} />
+      {schoolName ? <Text numberOfLines={1} style={[s.school, { color: headerPalette.text }]}>{schoolName}</Text> : null}
+      {yearName ? <Text numberOfLines={1} style={[s.year, { color: headerPalette.text }]}>{yearName}</Text> : null}
     </View> : null}
   </LinearGradient>;
 }
@@ -101,12 +102,12 @@ export function AppHeader({ schoolName, yearName, unreadMessages, showActions, s
       </TouchableOpacity>
       <View style={s.userCopy}>
         <Text numberOfLines={1} ellipsizeMode="tail" style={[s.userName, { color: palette.text, fontSize: responsiveFontSize(19, responsive.width) }]}>{userName || t(language, 'Mon profil')}</Text>
-        <Text numberOfLines={1} style={[s.welcome, { color: palette.muted }]}>{t(language, 'Bienvenue')} 👋</Text>
+        <Text numberOfLines={1} style={[s.welcome, { color: palette.muted }]}>{t(language, 'Bienvenue')}</Text>
       </View>
       {showActions ? <View style={[s.actions, { gap: responsive.compact ? 8 : 10 }]}>
         {showMessages ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={unreadMessages > 0 ? `${t(language, 'Messages')}. ${t(language, 'Non lus')}: ${unreadMessages}` : t(language, 'Messages')} onPress={onMessages} activeOpacity={0.82} style={[s.action, { backgroundColor: palette.actionBackground, borderColor: palette.actionBorder }]}>
           <CampusIcon name="bell" size={22} color={palette.icon} />
-          {unreadMessages > 0 ? <Animated.View style={[s.badge, { transform: [{ scale: badgeScale }] }]}><Text style={s.badgeText}>{formatBadgeCount(unreadMessages)}</Text></Animated.View> : null}
+          {unreadMessages > 0 ? <Animated.View style={[s.badge, { backgroundColor: palette.badgeBackground, borderColor: palette.badgeBorder, transform: [{ scale: badgeScale }] }]}><Text style={[s.badgeText, { color: palette.badgeForeground }]}>{formatBadgeCount(unreadMessages)}</Text></Animated.View> : null}
         </TouchableOpacity> : null}
         <MenuToggleButton open={false} onPress={onMenu} compact={responsive.compact} darkMode={darkMode} iconColor={palette.icon} />
       </View> : null}
@@ -149,8 +150,8 @@ const s = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   action: { width: 45, height: 45, borderRadius: 14, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   actionCompact: { width: 44, height: 44, borderRadius: 14 },
-  badge: { position: 'absolute', right: -4, top: -4, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, backgroundColor: '#DC2626', borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#FFFFFF', fontSize: 8, lineHeight: 10, fontWeight: '900' },
+  badge: { position: 'absolute', right: -4, top: -4, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { fontSize: 8, lineHeight: 10, fontWeight: '900' },
   metadata: { minHeight: 46, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 17, paddingHorizontal: 12, paddingVertical: 8, gap: 10, zIndex: 1 },
   schoolMeta: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   schoolText: { flex: 1, minWidth: 0, fontSize: 12, lineHeight: 16, fontWeight: '600' },
@@ -168,8 +169,8 @@ const s = StyleSheet.create({
   logoCompact: { width: 32, height: 32, borderRadius: 10 },
   brand: { flex: 1, minWidth: 0 },
   title: { color: C.white, fontSize: 20, fontWeight: '800', letterSpacing: 0.1 },
-  subtitle: { color: '#D8E8FF', fontSize: 11, lineHeight: 16, letterSpacing: 1.2, fontWeight: '700' },
+  subtitle: { fontSize: 11, lineHeight: 16, letterSpacing: 1.2, fontWeight: '700' },
   meta: { minHeight: 24, flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: '#FFFFFF25', paddingTop: 8, zIndex: 1 },
-  school: { flex: 1, minWidth: 0, color: '#D8E8FF', fontSize: 12, lineHeight: 17 },
-  year: { flexShrink: 0, color: '#FFFFFF', fontSize: 12, lineHeight: 17, fontWeight: '700' },
+  school: { flex: 1, minWidth: 0, fontSize: 12, lineHeight: 17 },
+  year: { flexShrink: 0, fontSize: 12, lineHeight: 17, fontWeight: '700' },
 });

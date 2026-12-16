@@ -25,6 +25,8 @@ import {
   radii,
   shadows,
   spacing,
+  fontFamilyForWeight,
+  normalizeFontWeight,
   typography,
 } from '../../theme';
 
@@ -57,7 +59,9 @@ export function AppText({ variant = 'body', tone = 'primary', color, darkMode, s
   const dark = resolveDarkMode(darkMode);
   const tokenVariant = typography.variants[variant as keyof typeof typography.variants];
   const typeStyle = tokenVariant ?? { fontSize: typography.size[variant], lineHeight: typography.lineHeight.body };
-  return <NativeText {...props} allowFontScaling={props.allowFontScaling ?? true} style={[{ color: color ?? semanticColor(tone, dark), fontFamily: typography.family }, typeStyle, style]} />;
+  const flattened = StyleSheet.flatten([typeStyle, style]);
+  const fontWeight = normalizeFontWeight(flattened?.fontWeight);
+  return <NativeText {...props} allowFontScaling={props.allowFontScaling ?? true} style={[{ color: color ?? semanticColor(tone, dark) }, typeStyle, style, { fontFamily: fontFamilyForWeight(fontWeight), fontWeight: undefined }]} />;
 }
 
 export type AppCardProps = ViewProps & ThemeProps & {
@@ -108,20 +112,23 @@ export function AppSectionTitle({ children, darkMode, style, tone = 'primary', .
 
 export type AppSectionProps = ThemeProps & {
   title: string; description?: string; icon?: CampusIconName; actionLabel?: string; onAction?: () => void;
-  children?: React.ReactNode; style?: StyleProp<ViewStyle>;
+  children?: React.ReactNode; style?: StyleProp<ViewStyle>; descriptionNumberOfLines?: number;
 };
-export function AppSection({ title, description, icon, actionLabel, onAction, children, darkMode, style }: AppSectionProps) {
+export function AppSectionHeader({ title, description, icon, actionLabel, onAction, darkMode, descriptionNumberOfLines = 2 }: Omit<AppSectionProps, 'children' | 'style'>) {
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
-  return <View style={style}>
-    <View style={ui.sectionHeader}>
-      {icon ? <View style={[ui.sectionIcon, { backgroundColor: p.primarySoft }]}><CampusIcon name={icon} size={iconSizes.lg} color={p.primary} /></View> : null}
-      <View style={ui.sectionCopy}>
-        <AppSectionTitle darkMode={dark} style={ui.sectionTitleFlush}>{title}</AppSectionTitle>
-        {description ? <AppText variant="caption" tone="secondary" darkMode={dark} style={ui.sectionDescription}>{description}</AppText> : null}
-      </View>
-      {actionLabel && onAction ? <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={({ pressed }) => [ui.sectionAction, pressed && ui.pressed]}><AppText variant="label" tone="info" darkMode={dark}>{actionLabel}</AppText></Pressable> : null}
+  return <View style={ui.sectionHeader}>
+    {icon ? <View style={[ui.sectionIcon, { backgroundColor: p.primarySoft }]}><CampusIcon name={icon} size={iconSizes.lg} color={p.primary} /></View> : null}
+    <View style={ui.sectionCopy}>
+      <AppSectionTitle accessibilityRole="header" darkMode={dark} style={ui.sectionTitleFlush}>{title}</AppSectionTitle>
+      {description ? <AppText variant="caption" tone="secondary" darkMode={dark} numberOfLines={descriptionNumberOfLines} style={ui.sectionDescription}>{description}</AppText> : null}
     </View>
+    {actionLabel && onAction ? <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={({ pressed }) => [ui.sectionAction, pressed && ui.pressed]}><AppText variant="link" color={p.primary} darkMode={dark}>{actionLabel}</AppText></Pressable> : null}
+  </View>;
+}
+export function AppSection({ title, description, icon, actionLabel, onAction, children, darkMode, style, descriptionNumberOfLines }: AppSectionProps) {
+  return <View style={style}>
+    <AppSectionHeader title={title} description={description} icon={icon} actionLabel={actionLabel} onAction={onAction} darkMode={darkMode} descriptionNumberOfLines={descriptionNumberOfLines} />
     {children}
   </View>;
 }
@@ -172,8 +179,8 @@ export type AppListItemProps = ThemeProps & {
 export function AppListItem({ title, subtitle, icon, avatar, onPress, action, actionLabel, destructive = false, disabled = false, selected, badge, value, trailing, showChevron, iconColor, iconBackgroundColor, iconSize = 40, minHeight = 56, accessibilityLabel, accessibilityState, style, contentStyle, darkMode }: AppListItemProps) {
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
-  const fg = destructive ? p.danger : iconColor ?? p.primary;
-  const iconBg = destructive ? p.dangerSoft : iconBackgroundColor ?? p.primarySoft;
+  const fg = iconColor ?? (destructive ? p.danger : p.primary);
+  const iconBg = iconBackgroundColor ?? (destructive ? p.dangerSoft : p.primarySoft);
   const hasAction = Boolean(onPress);
   const content = <>
     {avatar ?? (icon ? <View style={[ui.listIcon, { width: iconSize, height: iconSize, borderRadius: Math.min(radii.md, iconSize / 3), backgroundColor: iconBg }]}><CampusIcon name={icon} size={Math.round(iconSize * 0.5)} color={fg} /></View> : null)}
@@ -182,7 +189,7 @@ export function AppListItem({ title, subtitle, icon, avatar, onPress, action, ac
       {subtitle ? <AppText variant="caption" tone="secondary" darkMode={dark} style={ui.subtitle}>{subtitle}</AppText> : null}
     </View>
     {value !== undefined ? value : null}
-    {trailing ?? (action && actionLabel ? <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} disabled={disabled} onPress={action} hitSlop={8} style={({ pressed }) => [ui.trailingAction, pressed && ui.pressed]}><AppText variant="label" tone={destructive ? 'danger' : 'info'} darkMode={dark}>{actionLabel}</AppText></Pressable> : null)}
+    {trailing ?? (action && actionLabel ? <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} disabled={disabled} onPress={action} hitSlop={8} style={({ pressed }) => [ui.trailingAction, pressed && ui.pressed]}><AppText variant="label" color={destructive ? p.danger : p.primary} darkMode={dark}>{actionLabel}</AppText></Pressable> : null)}
     {(showChevron ?? hasAction) ? <CampusIcon name="chevron" size={iconSizes.md} color={p.textSecondary} /> : null}
   </>;
   const rowStyle = [ui.listItem, { minHeight, opacity: disabled ? 0.55 : 1 }, contentStyle, style];
@@ -195,6 +202,31 @@ export function AppListItem({ title, subtitle, icon, avatar, onPress, action, ac
     onPress={onPress}
     style={({ pressed }) => [rowStyle, pressed && ui.pressed]}
   >{content}</Pressable>;
+}
+
+export type MenuItemProps = Omit<AppListItemProps, 'iconSize' | 'minHeight' | 'contentStyle' | 'style' | 'iconColor' | 'iconBackgroundColor'> & { separator?: boolean };
+
+/** A Menu row with shared dimensions, spacing, separators and pressed feedback. */
+export function MenuItem({ separator = true, ...props }: MenuItemProps) {
+  const p = getThemeColors(resolveDarkMode(props.darkMode));
+  return <AppListItem
+    {...props}
+    iconColor={props.destructive ? p.dangerIcon : p.primary}
+    iconBackgroundColor={props.destructive ? p.dangerIconSoft : p.primarySoft}
+    iconSize={controlHeights.compact}
+    minHeight={controlHeights.buttonLarge}
+    contentStyle={[ui.menuItemRow, { borderBottomColor: p.borderSubtle }, !separator && ui.menuItemLast]}
+  />;
+}
+
+export type MenuSectionProps = ThemeProps & { title: string; children: React.ReactNode; style?: StyleProp<ViewStyle> };
+
+/** Every Menu group shares one heading, card surface, border, radius and spacing. */
+export function MenuSection({ title, children, darkMode, style }: MenuSectionProps) {
+  return <View style={[ui.menuSection, style]}>
+    <AppSectionTitle accessibilityRole="header" darkMode={darkMode} style={ui.menuSectionTitle}>{title}</AppSectionTitle>
+    <AppCard darkMode={darkMode} padding="none" style={ui.menuSectionCard}>{children}</AppCard>
+  </View>;
 }
 
 type ButtonSize = 'small' | 'medium' | 'large';
@@ -214,7 +246,7 @@ export function AppButton({ label, title, onPress, variant = 'primary', size = '
   const isDisabled = disabled || loading;
   const isPrimary = variant === 'primary';
   const bg = variant === 'danger' ? p.danger : variant === 'secondary' ? p.primarySoft : variant === 'outline' || variant === 'ghost' ? 'transparent' : p.primary;
-  const fg = variant === 'primary' || variant === 'danger' ? p.onPrimary : p.primary;
+  const fg = variant === 'primary' ? p.onBrand : variant === 'danger' ? p.onPrimary : p.primary;
   const minHeight = size === 'small' ? controlHeights.compact : size === 'large' ? controlHeights.buttonLarge : controlHeights.button;
   const inner = <>
     {loading ? <ActivityIndicator size="small" color={fg} /> : leftIcon ?? icon ? <CampusIcon name={leftIcon ?? icon!} size={iconSizes.md} color={fg} /> : null}
@@ -229,7 +261,7 @@ export function AppButton({ label, title, onPress, variant = 'primary', size = '
     disabled={isDisabled}
     onPress={onPress}
     style={({ pressed }) => [
-      ui.button, { minHeight, backgroundColor: bg, borderColor: variant === 'outline' ? p.border : bg },
+      ui.button, { minHeight, backgroundColor: bg, borderColor: variant === 'outline' ? p.controlBorder : bg },
       variant === 'outline' && ui.outlineButton, variant === 'ghost' && ui.ghostButton,
       isPrimary && ui.primaryButton, isDisabled && { opacity: 0.56 }, fullWidth && ui.fullWidth,
       pressed && !isDisabled && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed), style,
@@ -250,7 +282,7 @@ export function AppIconButton({ icon, label, onPress, variant = 'default', size 
   const dims = size === 'small' ? 36 : size === 'large' ? 52 : controlHeights.standard;
   const fg = color ?? (variant === 'danger' ? p.danger : variant === 'primary' ? p.onPrimary : p.primary);
   const bg = variant === 'primary' ? p.primary : variant === 'danger' ? p.dangerSoft : variant === 'ghost' ? 'transparent' : p.surface;
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [ui.iconButton, { width: dims, height: dims, borderRadius: Math.min(radii.md, dims / 3), backgroundColor: bg, borderColor: variant === 'ghost' ? 'transparent' : p.border, opacity: disabled ? 0.5 : 1 }, pressed && !disabled && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed), style]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [ui.iconButton, { width: dims, height: dims, borderRadius: Math.min(radii.md, dims / 3), backgroundColor: bg, borderColor: variant === 'ghost' ? 'transparent' : p.controlBorder, opacity: disabled ? 0.5 : 1 }, pressed && !disabled && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed), style]}>
     <CampusIcon name={icon} size={size === 'small' ? iconSizes.md : size === 'large' ? iconSizes.xl : iconSizes.lg} color={fg} />
   </Pressable>;
 }
@@ -277,7 +309,7 @@ export function AppInput({ label, value, onChangeText, placeholder, darkMode, ic
       {labelIcon ? <CampusIcon name={labelIcon} size={iconSizes.sm} color={focused ? (focusColor ?? p.primary) : p.textSecondary} /> : null}
       <AppText variant="label" darkMode={dark} style={[ui.inputLabel, labelStyle]}>{label}{required ? <AppText variant="label" color={p.danger}> *</AppText> : null}</AppText>
     </View> : null}
-    <View style={[ui.inputRow, { backgroundColor: p.inputBackground, borderColor: error ? p.danger : focused ? (focusColor ?? p.primary) : p.border, opacity: disabled ? 0.58 : 1 }, focused && !error && ui.inputFocused, fieldStyle]}>
+    <View style={[ui.inputRow, { backgroundColor: p.inputBackground, borderColor: error ? p.danger : focused ? (focusColor ?? p.primary) : p.controlBorder, opacity: disabled ? 0.58 : 1 }, focused && !error && ui.inputFocused, fieldStyle]}>
       {leftAccessory ?? (icon ? <CampusIcon name={icon} size={iconSizes.md} color={focused ? (focusColor ?? p.primary) : p.textSecondary} /> : null)}
       <TextInput
         ref={inputRef}
@@ -336,7 +368,7 @@ export function AppSearchInput({ value, onChangeText, placeholder, accessibility
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
   const [focused, setFocused] = useState(false);
-  return <View style={[ui.searchInput, { backgroundColor: p.surface, borderColor: focused ? (focusColor ?? p.primary) : p.border }, style]}>
+  return <View style={[ui.searchInput, { backgroundColor: p.surface, borderColor: focused ? (focusColor ?? p.primary) : p.controlBorder }, style]}>
     <CampusIcon name="search" size={iconSizes.lg} color={iconColor ?? p.textSecondary} />
     <TextInput {...props} accessibilityLabel={accessibilityLabel} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={placeholderTextColor ?? p.placeholder} onSubmitEditing={onSubmitEditing} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[ui.searchText, { color: p.textPrimary }, inputStyle]} />
     {value.length > 0 ? <AppIconButton icon="close" label={clearLabel} onPress={() => onChangeText('')} size="small" variant="ghost" darkMode={dark} color={p.textSecondary} style={ui.searchClear} /> : null}
@@ -365,11 +397,11 @@ export function AppTabs<Key extends string>({ items, value, onChange, darkMode, 
   }, [progress, shouldReduceMotion, selectedIndex]);
   const tabWidth = Math.max(0, (containerWidth - inset * 2) / Math.max(items.length, 1));
   const indicatorX = progress.interpolate({ inputRange: [0, Math.max(1, items.length - 1)], outputRange: [0, tabWidth * Math.max(0, items.length - 1)] });
-  return <View onLayout={event => setContainerWidth(event.nativeEvent.layout.width)} accessibilityRole="tablist" style={[ui.tabs, { backgroundColor: p.surfaceMuted, borderColor: p.border }, style]}>
-    {indicatorStyle ? <Animated.View pointerEvents="none" style={[ui.tabsIndicator, { width: tabWidth, left: inset, transform: [{ translateX: indicatorX }], backgroundColor: p.surface, borderColor: p.border }, indicatorStyle]} /> : null}
+  return <View onLayout={event => setContainerWidth(event.nativeEvent.layout.width)} accessibilityRole="tablist" style={[ui.tabs, { backgroundColor: p.surfaceMuted, borderColor: p.controlBorder }, style]}>
+    {indicatorStyle ? <Animated.View pointerEvents="none" style={[ui.tabsIndicator, { width: tabWidth, left: inset, transform: [{ translateX: indicatorX }], backgroundColor: p.surface, borderColor: p.controlBorder }, indicatorStyle]} /> : null}
     {items.map(item => {
       const selected = item.key === value;
-      return <Pressable key={item.key} accessibilityRole="tab" accessibilityLabel={item.accessibilityLabel ?? item.label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={() => onChange(item.key)} style={({ pressed }) => [ui.tab, selected && !indicatorStyle && { backgroundColor: p.surface, borderColor: p.border }, selected && !shouldReduceMotion && !indicatorStyle && ui.tabActive, buttonStyle, pressed && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed)]}>
+      return <Pressable key={item.key} accessibilityRole="tab" accessibilityLabel={item.accessibilityLabel ?? item.label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={() => onChange(item.key)} style={({ pressed }) => [ui.tab, selected && !indicatorStyle && { backgroundColor: p.surface, borderColor: p.controlBorder }, selected && !shouldReduceMotion && !indicatorStyle && ui.tabActive, buttonStyle, pressed && (shouldReduceMotion ? ui.pressedNoMotion : ui.pressed)]}>
         <AppText variant="label" color={selected ? p.primary : p.textSecondary} darkMode={dark} style={[ui.tabLabel, selected && ui.tabLabelActive, labelStyle, selected && activeLabelStyle]}>{item.label}</AppText>
       </Pressable>;
     })}
@@ -389,7 +421,7 @@ export function AppChip({ label, selected = false, icon, onPress, disabled = fal
     {icon ? <CampusIcon name={icon} size={iconSizes.sm} color={selected ? p.onPrimary : p.primary} /> : null}
     <AppText variant="label" color={selected ? p.onPrimary : p.textSecondary} darkMode={dark} numberOfLines={1}>{label}</AppText>
   </>;
-  const chipStyle = [ui.chip, { backgroundColor: selected ? p.primary : p.surface, borderColor: selected ? p.primary : p.border, opacity: disabled ? 0.55 : 1 }, style];
+  const chipStyle = [ui.chip, { backgroundColor: selected ? p.primary : p.surface, borderColor: selected ? p.primary : p.controlBorder, opacity: disabled ? 0.55 : 1 }, style];
   if (!onPress) return <View accessibilityRole="text" style={chipStyle}>{content}</View>;
   return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected, disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [chipStyle, pressed && !disabled && (reduceMotion ? ui.pressedNoMotion : ui.pressed)]}>{content}</Pressable>;
 }
@@ -399,6 +431,8 @@ const ui = StyleSheet.create({
   interactiveCard: { ...shadows.subtle }, gradientCard: { padding: spacing.card, borderRadius: radii.card, overflow: 'hidden' },
   divider: { height: StyleSheet.hairlineWidth, width: '100%' }, verticalDivider: { width: StyleSheet.hairlineWidth, alignSelf: 'stretch' },
   sectionTitle: { fontWeight: typography.weight.semibold }, sectionTitleFlush: { marginBottom: 0 },
+  menuSection: { marginBottom: spacing.xl }, menuSectionTitle: { marginBottom: spacing.sm }, menuSectionCard: { overflow: 'hidden' },
+  menuItemRow: { minHeight: controlHeights.buttonLarge, borderBottomWidth: 1, paddingHorizontal: spacing.sm }, menuItemLast: { borderBottomWidth: 0 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm }, sectionIcon: { width: 36, height: 36, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center' }, sectionCopy: { flex: 1, minWidth: 0 }, sectionDescription: { marginTop: 2 }, sectionAction: { minHeight: controlHeights.standard, justifyContent: 'center', paddingHorizontal: spacing.xs },
   badge: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: radii.full, paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs }, compactBadge: { minWidth: 22, height: 22, paddingHorizontal: 5, paddingVertical: 0, alignItems: 'center', justifyContent: 'center' }, compactBadgeText: { fontSize: 10, lineHeight: 12, fontWeight: typography.weight.semibold },
   avatar: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, avatarInitials: { fontWeight: typography.weight.semibold },

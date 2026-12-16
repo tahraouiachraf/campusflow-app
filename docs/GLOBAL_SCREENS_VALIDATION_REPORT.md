@@ -1,7 +1,7 @@
 # CampusFlow — Vérification globale des écrans
 
 **Date : 14 décembre 2026**  
-**Dépôt audité :** `C:\NDev\Projets\reactnative\manahij-app`  
+**Dépôt audité :** `C:\NDev\Projets\reactnative\manahij-app`
 **Périmètre :** vérification statique des routes et composants, corrections reproductibles, suites automatisées et exports JavaScript. Aucun build EAS, changement backend, permission, rôle, API ou fonctionnalité désactivée.
 
 ## Résumé exécutif
@@ -104,3 +104,41 @@ Les dimensions demandées sont recensées ici; elles n’ont pas été simulées
 ## Décision
 
 **Validation statique et technique : PASS. Validation globale de l’application : BLOCKED / non clôturée.** La recette ne peut pas être déclarée visuellement complète tant que les scénarios appareil et la matrice responsive n’ont pas été exécutés. Les changements préexistants staged/unstaged ont été préservés; aucun commit, push, build EAS ou déploiement n’a été réalisé.
+## Mise à jour chromatique Light/Dark — 15 décembre 2026
+
+- Tokens centraux actualisés dans `src/theme/tokens.ts`. Les références principales sont Light `#F8FAFC`, `#FFFFFF`, `#047857`, `#E7F5EF`, `#0F172A`, `#475569`, `#64748B` et `#E2E8F0`. Dark utilise `#101827`, `#1B2638`, primaire interactif `#34D399`, surface primaire douce `#153D32`, textes `#F1F5F9` et `#CBD5E1`, placeholder `#94A3B8`, bordure `#334155` et header de marque vert `#047857`.
+- Les variantes sémantiques Light de succès, avertissement et erreur ont été assombries pour atteindre les seuils de lecture sur leurs badges. Les couleurs information restent bleues.
+- `src/theme.ts` aligne le header, Login, onboarding, calendrier scolaire, Finance, Messages et les éléments partagés sur les tokens de surface et de texte. `AppPrimitives` distingue le texte sombre des contrôles sélectionnés Dark du texte blanc des dégradés de marque.
+- La carte d’erreur Login et la sélection de jour du calendrier consomment les couleurs sémantiques du thème. Les conversions Light/Dark reconnaissent le nouveau fond primaire doux.
+- `test:contrast` vérifie texte principal/secondaire/muet sur fond, surfaces, placeholders sur les deux surfaces de saisie réelles, couleurs fonctionnelles sur les surfaces communes, badges sémantiques, contrôles sélectionnés, dégradés de marque et accents d’icônes des modules.
+- `test:theme` vérifie les références chromatiques et le branchement global des modes. `test:i18n` est inclus dans les vérifications de non-régression.
+- Les ratios automatisés atteignent les seuils sur les paires testées. Les mesures détaillées et les limites sont enregistrées dans `docs/DESIGN_SYSTEM.md`.
+- Aucun test visuel réel n’a été effectué sur appareil. L’émulateur Android n’était pas disponible dans l’inventaire actif et la fenêtre Android Studio de gestion des appareils était minimisée. iOS n’était pas disponible. Light/Dark, FR/EN, grandes tailles de police, overlays et captures réelles restent `BLOCKED` pour la recette visuelle.
+
+Les résultats automatisés ne valent pas une approbation visuelle terrain. Aucune API, règle métier, permission ou fonctionnalité n’a été modifiée. Aucun build, commit, push, déploiement ou publication n’a été réalisé.
+- Le test i18n inspecte 184 libellés littéraux. Il a signalé Navigation scolaire, désormais traduit dans les dictionnaires FR/EN. Aucune clé littérale manquante n’est détectée selon les conventions actuelles du vérificateur.
+
+Les bordures discrètes des cartes restent au token `border`. Les contrôles interactifs emploient `controlBorder` avec un contraste mesuré supérieur ou égal à 3:1 sur les surfaces de saisie testées. La localisation calendrier utilise désormais les tokens secondaires pour garder une lecture AA.
+
+### Contrôle chromatique complémentaire
+
+La seconde inspection a corrigé le premier plan du pictogramme de validation de l’état vide Messages en Dark Mode et le texte des badges rouges des services scolaires. `onAccent` et `onDanger` proviennent du thème et leurs contrastes sont assertés. Le badge rouge plein atteint 5,69:1 en Light et 5,84:1 en Dark. Les validations restent statiques; aucune capture de rendu appareil n’a été créée.
+
+Les deux éléments décoratifs du header auparavant codés directement reprennent maintenant les couleurs de `getHeaderPalette`, ce qui garde le rendu lié au thème choisi. Aucun changement de géométrie ou d’animation n’a été apporté.
+
+## Vérification finale du 15 décembre 2026
+
+La compilation TypeScript et les tests automatisés du thème, des contrastes, i18n, navigation et modules ont réussi. Une observation unique de l’écran Accueil via Expo Go a été faite sur émulateur Android. La session déjà restaurée contenait des données réelles, la navigation a donc été interrompue. Cette observation ne constitue pas une validation complète des écrans, des deux thèmes, des langues, ni un test fonctionnel Parent/Élève. Les comptes fictifs de recette restent nécessaires. Aucun résultat iOS réel n’est disponible. Voir `FINAL_RELEASE_REPORT.md`.
+
+## Correctif typographique et Accueil — 15 décembre 2026
+
+- Cause des variations de titres : les cinq sections métier utilisaient AppSection, alors que Accès rapides et Emploi du temps avaient des styles locaux 18/23 avec poids 800, un sous-titre 10 dp et une icône dégradée 34 dp. Les poids 800/900 étaient réduits à 700, tandis que le système Android/iOS appliquait ses familles propres.
+- Inter local est maintenant chargé avant le rendu principal, avec quatre faces explicites. Les contrôles Text, AppText, Login/Footer et les entrées de texte utilisent les faces de ces variantes. Aucune dépendance npm supplémentaire, aucun changement métier ou API.
+- Les six titres de section utilisent AppSectionHeader. Liens standardisés sur le token primaire (Light #047857, Dark #34D399). Les cartes d’accès utilisent surface/bordure/texte du thème, ombres supprimées, minimum de hauteur et libellés non limités à deux lignes.
+- Le sélecteur de profil ne répète plus « Choisir un profil scolaire » dans le sous-titre lorsque plusieurs profils sont proposés. L’action de sélection et la règle du choix automatique unique sont inchangées.
+- Analyse devoirs : l’application appelle GET /api/v1/schools/{schoolId}/students/{enrollmentId}/homework/summary?year={yearId}. Le message vu correspond au code client qui normalise une réponse HTTP 404. La cause serveur exacte reste inconnue sans journaux/réponse de l’API de recette; aucun appel au serveur de production n’a été effectué, et aucune donnée vide artificielle n’a été montrée.
+- Validation appareil et captures avant/après non réalisées dans cette intervention. Les exports JS ne sont pas des captures visuelles.
+
+## Menu — uniformisation des icônes — 15 décembre 2026
+
+Les liens de navigation, les entrées Langue/Mode et les deux actions de Compte utilisent la même bibliothèque CampusIcon et la même géométrie 40 × 40 dp, icône 20 dp, rayon 12 dp et écart 12 dp. Les couleurs fonctionnelles différentes par destination ont été retirées du Menu. Le vert primaire est utilisé pour les actions standard; la déconnexion garde ses tokens rouges dédiés. `test:profile` couvre les styles partagés, et `test:contrast` mesure le premier plan sur sa surface teintée. Les essais visuels réels Android/iOS en Light/Dark FR/EN n’ont pas été effectués.

@@ -391,3 +391,6 @@ Recette Android partielle via Expo Go (onboarding + login Light/Dark, captures r
 L’audit de référence a confirmé 232 fichiers suivis et 121 fichiers sous src/. La suppression de 17 icônes Android obsolètes et de 8 modules sans consommateur laisse 206 fichiers suivis, 113 sous src/, sans retirer d’assets de marque ou de dépendances. Les exports JS Android/iOS diminuent d’environ 4,8 Ko chacun; rapports comparatifs et commandes dans `docs/PROJECT_CLEANUP_REPORT.md`.
 
 Contrôles après nettoyage : TypeScript réussi; 13 suites réussies; Expo install check réussi; exports Android/iOS réussis. Expo Doctor 17/18 et 23 avis npm restent suivis comme risques ouverts; aucune validation native/App Store/Play Store supplémentaire n’est revendiquée. Aucun commit, push, build EAS ou déploiement.
+## Finalisation de release — 15 décembre 2026
+
+Les preuves techniques, limites d’environnement, risques ouverts et actions nécessaires sont consignés dans docs/FINAL_RELEASE_REPORT.md et docs/LAUNCH_CHECKLIST.md. Décision actuelle NO GO Android/iOS. Aucune publication, build EAS ou modification métier n’a été effectuée.

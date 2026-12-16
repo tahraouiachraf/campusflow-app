@@ -1,8 +1,6 @@
 
 import React from 'react';
 import {
-    Alert,
-    Linking,
     StyleSheet,
     View,
 } from 'react-native';
@@ -13,9 +11,7 @@ import { brandGradient, C, colors, getProfilePalette, makeThemeStyleSheet, spaci
 import type { MobileAccountProfile } from '@/shared/utils/accountRoles';
 import { CampusIcon } from '@/components/CampusIcon';
 import { UserProfileCard } from '@/components/UserProfileCard';
-import { AppFooter } from '@/components/AppFooter';
 import { AppButton, AppCard, AppDivider, AppListItem, AppPasswordInput, AppSectionTitle } from '@/shared/components';
-import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
 
 type Props = {
     user: UserProfile;
@@ -32,7 +28,6 @@ type Props = {
     error: string;
     success: string;
     savePassword: () => void;
-    logout: () => void;
 };
 
 export function ProfileScreen(props: Props) {
@@ -53,7 +48,6 @@ export function ProfileScreen(props: Props) {
         error,
         success,
         savePassword,
-        logout,
     } = props;
     const profilePalette = getProfilePalette(darkMode);
     const accountRole = profileType === 'parent' ? 'Compte parent' : profileType === 'student' ? 'Compte élève' : 'Compte non pris en charge';
@@ -69,13 +63,6 @@ export function ProfileScreen(props: Props) {
     );
 
     const canSubmit = formValid && !busy;
-    const privacyUrl = getValidLegalUrl(getConfiguredLegalUrl('privacyPolicy'));
-    const confirmLogout = () => Alert.alert(t(language, 'Déconnexion'), t(language, 'Voulez-vous vraiment vous déconnecter ?'), [
-        { text: t(language, 'Annuler'), style: 'cancel' },
-        { text: t(language, 'Se déconnecter'), style: 'destructive', onPress: logout },
-    ]);
-    const openPrivacy = () => { if (privacyUrl) void Linking.openURL(privacyUrl).catch(() => Alert.alert(t(language, 'Lien indisponible'), t(language, 'Veuillez contacter votre établissement.'))); };
-
     const handleSavePassword = () => {
         if (canSubmit) {
             savePassword();
@@ -234,15 +221,6 @@ export function ProfileScreen(props: Props) {
                 />
 
             </View>
-
-            <AppSectionTitle darkMode={darkMode}>{t(language, 'Compte')}</AppSectionTitle>
-            <AppCard darkMode={darkMode} style={{ marginBottom: 0 }}>
-                <AppListItem title={t(language, 'Politique de confidentialité')} icon="shield" darkMode={darkMode} onPress={privacyUrl ? openPrivacy : undefined} />
-                <AppDivider darkMode={darkMode} />
-                <AppListItem title={t(language, 'Se déconnecter')} icon="logout" darkMode={darkMode} destructive onPress={confirmLogout} />
-            </AppCard>
-
-            <AppFooter variant="application" darkMode={darkMode} />
 
         </View>
     );

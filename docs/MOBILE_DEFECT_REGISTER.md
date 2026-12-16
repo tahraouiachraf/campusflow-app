@@ -35,3 +35,13 @@ Cette section remplace les anciens constats d’absence totale d’environnement
 | ACC-CAP-01 | P2 | Partiellement levé | Trois captures réelles Expo Go Android, onboarding Light et Login Light/Dark, sans données de compte. Aucune capture iOS, module authentifié ou binaire release. | Compléter les captures sur device/build recette, FR/EN et modules autorisés. |
 
 Les P0/P1 historiques restent ouverts : signature/chaîne AAB de distribution, isolation des données API en production, portée des rôles mobiles et audit de vulnérabilités npm (23 advisories : 2 hautes, 21 modérées, zéro critique au dernier état documenté). Aucun changement de permission ni vérification de production n’a été effectué.
+
+## État des blocages — 15 décembre 2026
+
+- **P0 — sécurité de l’API hébergée** : aucun environnement de recette authentifié avec comptes fictifs n’a été disponible. Les tests locaux ne valident pas l’isolation réelle en production.
+- **P0 — signature Android** : aucun AAB actuel n’a été produit et son empreinte n’a pas été vérifiée. La configuration Gradle attend le keystore `release` injecté par EAS.
+- **P1 — audit de dépendances** : l’audit npm n’a pas pu contacter son endpoint. Les vulnérabilités précédemment consignées restent ouvertes.
+- **P1 — recette multiplateforme** : un seul affichage de l’Accueil Android dans Expo Go a été observé. Les parcours complets, iOS, thèmes, langues et accessibilité restent non validés.
+- **P1 — état des stores** : le propriétaire déclare qu’aucune version n’a été soumise. Les fiches CampusFlow, les pistes et les droits de publication n’ont pas été vérifiés en direct pendant cette intervention.
+
+Le rapport final détaille les validations requises pour lever ces blocages.

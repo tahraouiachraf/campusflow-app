@@ -42,7 +42,7 @@ export function SchoolProfileCard({ student, students, total, yearName, darkMode
 
   const childMeta = student
     ? `${student.classroom ?? t(language, 'Classe non définie')} · ${yearName || t(language, 'Année non définie')}`
-    : t(language, loading ? 'Chargement des profils scolaires' : error ? 'Profils scolaires indisponibles' : total === 0 ? 'Aucun dossier élève n’est associé à ce compte.' : 'Choisir un profil scolaire');
+    : loading ? t(language, 'Chargement des profils scolaires') : error ? t(language, 'Profils scolaires indisponibles') : total === 0 ? t(language, 'Aucun dossier élève n’est associé à ce compte.') : '';
   const studentMeta = student ? [
     student.classroom ?? t(language, 'Classe non définie'),
     student.reference ? `${t(language, 'Matricule')} ${student.reference}` : '',
@@ -59,7 +59,7 @@ export function SchoolProfileCard({ student, students, total, yearName, darkMode
         <Animated.View style={[cardStyles.copy, { opacity: selectionMotion, transform: [{ translateY: selectionMotion.interpolate({ inputRange: [0.72, 1], outputRange: [3, 0] }) }] }]}>
           <Text style={[cardStyles.eyebrow, { color: palette.eyebrow }]}>{t(language, studentVariant ? 'Mon profil scolaire' : 'PROFIL SCOLAIRE')}</Text>
           {loading && !error && !student ? <SkeletonBlock width="72%" height={15} radius={7} style={{ opacity: 0.5 }} /> : <Text style={[cardStyles.name, { color: palette.title }]} numberOfLines={2}>{student ? `${student.first_name} ${student.last_name}` : t(language, error ? 'Profils scolaires indisponibles' : total === 0 ? (studentVariant ? 'Profil scolaire indisponible' : 'Aucun enfant associé') : 'Choisir un profil scolaire')}</Text>}
-          {loading && !error && !student ? <SkeletonBlock width="54%" height={10} radius={5} style={{ opacity: 0.5 }} /> : <Text style={[cardStyles.meta, { color: palette.meta }]} numberOfLines={2}>{studentVariant ? studentMeta : childMeta}</Text>}
+          {loading && !error && !student ? <SkeletonBlock width="54%" height={10} radius={5} style={{ opacity: 0.5 }} /> : (studentVariant ? studentMeta : childMeta) ? <Text style={[cardStyles.meta, { color: palette.meta }]} numberOfLines={2}>{studentVariant ? studentMeta : childMeta}</Text> : null}
           {studentVariant && schoolYearMeta ? <Text style={[cardStyles.meta, { color: palette.meta }]} numberOfLines={2}>{schoolYearMeta}</Text> : null}
         </Animated.View>
         {!studentVariant ? <View style={cardStyles.count}>{loading && !error && !total ? <SkeletonBlock width={22} height={22} radius={7} style={{ opacity: 0.48 }} /> : <Text style={[cardStyles.countValue, { color: palette.title }]}>{total}</Text>}<Text style={[cardStyles.countLabel, { color: palette.meta }]}>{t(language, total === 1 ? 'élève' : 'élèves')}</Text></View> : null}

@@ -54,7 +54,7 @@ export function StudentsScreen({ rows, query, setQuery, loading, moreLoading, ca
     {hasError && !rows.length ? <SchoolProfileState kind="error" darkMode={darkMode} errorMessage={errorText} onRetry={retry} /> : null}
 
     <View style={styles.list}>
-      {rows.length ? <SkeletonFadeIn>{rows.map(student => <StudentCard key={student.enrollment_id} student={student} styles={styles} darkMode={darkMode} onPress={() => select(student)} />)}</SkeletonFadeIn> : null}
+      {rows.length ? <SkeletonFadeIn style={styles.studentCards}>{rows.map(student => <StudentCard key={student.enrollment_id} student={student} styles={styles} darkMode={darkMode} onPress={() => select(student)} />)}</SkeletonFadeIn> : null}
       {loading && !rows.length && !hasError ? <AppLoadingState>{Array.from({ length: 3 }, (_, index) => <View key={`student-skeleton-${index}`} style={[styles.studentCard, { height: 96 }]}>
         <View style={styles.studentTop}><SkeletonBlock width={52} height={52} radius={26} /><View style={[styles.studentInfo, { gap: 8 }]}><SkeletonBlock width="64%" height={13} radius={7} /><SkeletonBlock width="43%" height={10} radius={6} /></View></View>
       </View>)}</AppLoadingState> : null}
