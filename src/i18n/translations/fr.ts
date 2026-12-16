@@ -80,6 +80,7 @@ Object.assign(fr, {
   "Profils scolaires indisponibles": "Profils scolaires indisponibles",
   "Intervalle entre les cours": "Intervalle entre les cours",
   "Enseignant": "Enseignant",
+  "Préfixe enseignant": "Prof.",
   "Classe": "Classe",
   "Salle": "Salle",
   "Frais annuels": "Frais annuels",

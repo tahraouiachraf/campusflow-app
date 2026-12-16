@@ -20,6 +20,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
 }) {
     const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
     const [appearanceSheetVisible, setAppearanceSheetVisible] = useState(false);
+    const [logoutConfirmationVisible, setLogoutConfirmationVisible] = useState(false);
     const [draftLanguage, setDraftLanguage] = useState<Language>(language);
     const [draftAppearance, setDraftAppearance] = useState<'light' | 'dark' | 'system'>(appearanceMode);
     const responsive = useResponsive();
@@ -28,10 +29,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
     const visibleMenuItems = MENU_NAVIGATION_ITEMS.filter(item => (showFamilyNavigation || item.key !== 'students') && (isSupportedProfile || item.key === 'home' || item.key === 'profile'));
     const featureMenuItems = visibleMenuItems.filter(item => item.key !== 'school');
     const schoolMenuItems = visibleMenuItems.filter(item => item.key === 'school');
-    const confirmLogout = () => Alert.alert(t(language, 'Déconnexion'), t(language, 'Voulez-vous vraiment vous déconnecter ?'), [
-        { text: t(language, 'Annuler'), style: 'cancel' },
-        { text: t(language, 'Se déconnecter'), style: 'destructive', onPress: logout },
-    ]);
+    const confirmLogout = () => setLogoutConfirmationVisible(true);
     const openPrivacy = () => {
         if (!privacyUrl) {
             Alert.alert(t(language, 'Lien indisponible'), t(language, 'Veuillez contacter votre établissement.'));
@@ -64,10 +62,29 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
             </MenuSection>
             <AppFooter variant="application" darkMode={darkMode} />
         </ScrollView>
+        <LogoutConfirmation visible={logoutConfirmationVisible} colors={themeColors} language={language} onClose={() => setLogoutConfirmationVisible(false)} onConfirm={() => { setLogoutConfirmationVisible(false); logout(); }} />
         <PreferenceSheet visible={languageSheetVisible} title={t(language, 'Choisir une langue')} options={[{ value: 'fr', label: t(language, 'Français') }, { value: 'en', label: 'English' }]} selected={draftLanguage} colors={themeColors} onSelect={setDraftLanguage} onClose={() => setLanguageSheetVisible(false)} onConfirm={() => { changeLanguage(draftLanguage); setLanguageSheetVisible(false); }} language={language} />
         <PreferenceSheet visible={appearanceSheetVisible} title={t(language, 'Choisir l’apparence')} options={[{ value: 'light', label: t(language, 'Clair') }, { value: 'dark', label: t(language, 'Sombre') }, { value: 'system', label: t(language, 'Système') }]} selected={draftAppearance} colors={themeColors} onSelect={setDraftAppearance} onClose={() => setAppearanceSheetVisible(false)} onConfirm={() => { onSelectAppearance(draftAppearance); setAppearanceSheetVisible(false); }} language={language} />
     </View>;
 }
+
+function LogoutConfirmation({ visible, colors: palette, language, onClose, onConfirm }: { visible: boolean; colors: ReturnType<typeof getThemeColors>; language: Language; onClose: () => void; onConfirm: () => void }) {
+    return <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+        <View style={[logoutDialog.backdrop, { backgroundColor: palette.overlay }]}>
+            <View accessibilityRole="alert" accessibilityViewIsModal style={[logoutDialog.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                <View style={[logoutDialog.icon, { backgroundColor: palette.dangerSoft }]}><CampusIcon name="logout" size={25} color={palette.danger} /></View>
+                <Text accessibilityRole="header" style={[logoutDialog.title, { color: palette.textPrimary }]}>{t(language, 'Déconnexion')}</Text>
+                <Text style={[logoutDialog.message, { color: palette.textSecondary }]}>{t(language, 'Voulez-vous vraiment vous déconnecter ?')}</Text>
+                <View style={logoutDialog.actions}>
+                    <TouchableOpacity accessibilityRole="button" onPress={onClose} style={[logoutDialog.cancel, { borderColor: palette.border, backgroundColor: palette.surface }]}><Text style={[logoutDialog.cancelText, { color: palette.textPrimary }]}>{t(language, 'Annuler')}</Text></TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" onPress={onConfirm} style={[logoutDialog.confirm, { backgroundColor: palette.danger }]}><Text style={[logoutDialog.confirmText, { color: palette.onDanger }]}>{t(language, 'Se déconnecter')}</Text></TouchableOpacity>
+                </View>
+            </View>
+        </View>
+    </Modal>;
+}
+
+const logoutDialog = { backdrop: { flex: 1 as const, alignItems: 'center' as const, justifyContent: 'center' as const, padding: spacing.page }, card: { width: '100%' as const, maxWidth: 420, alignItems: 'center' as const, borderWidth: 1, borderRadius: 24, padding: spacing.lg }, icon: { width: 60, height: 60, borderRadius: 20, alignItems: 'center' as const, justifyContent: 'center' as const, marginBottom: spacing.md }, title: { fontSize: 20, lineHeight: 26, fontWeight: '700' as const, textAlign: 'center' as const }, message: { fontSize: 15, lineHeight: 22, textAlign: 'center' as const, marginTop: spacing.xs }, actions: { flexDirection: 'row' as const, width: '100%' as const, gap: spacing.sm, marginTop: spacing.lg }, cancel: { flex: 1, minHeight: 48, alignItems: 'center' as const, justifyContent: 'center' as const, borderWidth: 1, borderRadius: radii.control, paddingHorizontal: spacing.sm }, cancelText: { fontSize: 14, fontWeight: '600' as const }, confirm: { flex: 1, minHeight: 48, alignItems: 'center' as const, justifyContent: 'center' as const, borderRadius: radii.control, paddingHorizontal: spacing.sm }, confirmText: { fontSize: 14, fontWeight: '600' as const, textAlign: 'center' as const } };
 
 type PreferenceOption<T extends string> = { value: T; label: string };
 type PreferenceSheetProps<T extends string> = { visible: boolean; title: string; options: PreferenceOption<T>[]; selected: T; colors: ReturnType<typeof getThemeColors>; onSelect: (value: T) => void; onClose: () => void; onConfirm: () => void; language: Language };

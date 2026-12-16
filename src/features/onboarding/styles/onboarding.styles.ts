@@ -8,7 +8,7 @@ export function createOnboardingStyles(palette: OnboardingPalette) {
     header: { minHeight: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
     brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minWidth: 0 },
     logoBadge: { width: 42, height: 42, borderRadius: 14, overflow: 'hidden', backgroundColor: palette.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.controlBorder },
-    logo: { width: 36, height: 36 },
+    logo: { width: 40, height: 40, borderRadius: 12 },
     brandText: { flex: 1, minWidth: 0 },
     brandName: { color: palette.title, fontSize: 17, lineHeight: 21, fontWeight: '800', letterSpacing: -0.35 },
     brandSubtitle: { color: palette.muted, fontSize: 9, lineHeight: 13, fontWeight: '700', letterSpacing: 1.05, marginTop: 1 },

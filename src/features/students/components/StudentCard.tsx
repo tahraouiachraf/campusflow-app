@@ -26,7 +26,10 @@ export function StudentCard({ student, styles, darkMode, onPress }: { student: A
       style={styles.studentCard}
     >
       <View style={styles.studentTop}>
-        <View style={styles.avatarRing}><AppAvatar size={46} icon="profile" darkMode={darkMode} backgroundColor={palette.iconSurface} iconColor={palette.iconColor} accessibilityLabel={`${student.first_name} ${student.last_name}`} /></View>        <View style={styles.studentInfo}>
+        <View style={styles.avatarRing}>
+          <AppAvatar size={46} icon="profile" darkMode={darkMode} backgroundColor={palette.iconSurface} iconColor={palette.iconColor} accessibilityLabel={`${student.first_name} ${student.last_name}`} />
+        </View>
+        <View style={styles.studentInfo}>
           <Text style={styles.studentName} numberOfLines={2}>{student.first_name} {student.last_name}</Text>
           <View style={styles.classLine}><CampusIcon name="school" size={14} color={palette.schoolIcon} /><Text numberOfLines={1} style={styles.classText}>{className}</Text></View>
         </View>
