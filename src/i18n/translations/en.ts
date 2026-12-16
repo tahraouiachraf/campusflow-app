@@ -544,6 +544,7 @@ Object.assign(en, {
   'Terminé':'Completed',
   'Créneau libre':'Free time',
   'Enseignant':'Teacher',
+  'Préfixe enseignant':'Teacher',
   'Salle':'Room',
   'Jour consulté':'Selected day',
   'Détail d’un créneau récurrent du planning scolaire.':'Details for a recurring period in the school timetable.',

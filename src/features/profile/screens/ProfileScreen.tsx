@@ -82,14 +82,14 @@ export function ProfileScreen(props: Props) {
                 SÉCURITÉ DU COMPTE
             ========================================== */}
 
-            <Text style={s.sectionTitle}>
+            <Text style={[s.sectionTitle, { color: profilePalette.textPrimary }]}>
                 {t(language, 'Sécurité du compte')}
             </Text>
 
-            <View style={s.securityCard}>
+            <View style={[s.securityCard, { backgroundColor: profilePalette.surface, borderColor: profilePalette.border }]}>
 
                 <View style={s.securityHeading}>
-                    <View style={s.securityIcon}>
+                    <View style={[s.securityIcon, { backgroundColor: profilePalette.primarySoft }]}>
                         <CampusIcon
                             name="shield"
                             size={22}
@@ -98,11 +98,11 @@ export function ProfileScreen(props: Props) {
                     </View>
 
                     <View style={s.securityCopy}>
-                        <Text style={s.securityTitle}>
+                        <Text style={[s.securityTitle, { color: profilePalette.textPrimary }]}>
                             {t(language, 'Modifier le mot de passe')}
                         </Text>
 
-                        <Text style={s.securityDescription}>
+                        <Text style={[s.securityDescription, { color: profilePalette.textSecondary }]}>
                             {t(
                                 language,
                                 'Choisissez un mot de passe d’au moins 8 caractères, avec des lettres et des chiffres.'
@@ -111,7 +111,7 @@ export function ProfileScreen(props: Props) {
                     </View>
                 </View>
 
-                <View style={s.securityDivider} />
+                <View style={[s.securityDivider, { backgroundColor: profilePalette.border }]} />
 
                 {/* Mot de passe actuel */}
 
@@ -292,7 +292,7 @@ const s = makeThemeStyleSheet(StyleSheet.create({
         paddingBottom: 12,
     },
 
-    personalCard: { marginBottom: spacing.sectionCompact },
+    personalCard: { marginTop: spacing.sm, marginBottom: spacing.sectionCompact },
 
     /* INFORMATION ROWS */
 
@@ -340,10 +340,10 @@ const s = makeThemeStyleSheet(StyleSheet.create({
     /* SECTION TITLE */
 
     sectionTitle: {
-        color: C.dark,
-        fontSize: 14,
-        fontWeight: '800',
-        marginBottom: 10,
+        fontSize: 16,
+        lineHeight: 22,
+        fontWeight: '700',
+        marginBottom: 12,
     },
 
     /* SECURITY CARD */
@@ -378,16 +378,14 @@ const s = makeThemeStyleSheet(StyleSheet.create({
     },
 
     securityTitle: {
-        color: C.dark,
-        fontSize: 14,
+        fontSize: 15,
         lineHeight: 20,
-        fontWeight: '800',
+        fontWeight: '700',
     },
 
     securityDescription: {
-        color: C.muted,
-        fontSize: 12,
-        lineHeight: 18,
+        fontSize: 13,
+        lineHeight: 19,
         marginTop: 4,
     },
 

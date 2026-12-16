@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Animated, Easing, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import { Text, useLanguage, t } from '@/i18n';
-import { C, getLoginPalette, getThemeColors, isDarkModeActive, styles } from '@/theme';
+import { C, controlHeights, getLoginPalette, getThemeColors, isDarkModeActive, radii, spacing, styles, typography } from '@/theme';
 import { CampusIcon } from '@/components/CampusIcon';
 import { AnimatedLoginWaveBackground } from '@/components/AnimatedLoginWaveBackground';
 import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
@@ -301,7 +301,7 @@ export function LoginScreen({
         <View style={[loginStyles.body, keyboardVisible && loginStyles.bodyKeyboard]}>
           <Animated.View style={[loginStyles.brand, { marginBottom: brandBottomMargin }, { opacity: brandProgress, transform: [{ translateY: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }, { scale: brandProgress.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]}>
             <Image source={require('../../../../assets/campusflow-icon.png')} style={[loginStyles.brandIcon, { width: compact ? 64 : 72, height: compact ? 64 : 72, borderRadius: compact ? 19 : 21 }]} resizeMode="contain" accessibilityLabel="CampusFlow" />
-            <Text style={[loginStyles.brandName, { color: palette.title, fontSize: compact ? 29 : 32 }]}>Campus<Text style={{ color: palette.flow }}>Flow</Text></Text>
+            <Text style={[loginStyles.brandName, { color: palette.title, fontSize: compact ? 29 : 32 }]}>Campus<Text style={{ color: palette.flow, fontWeight: '700' }}>Flow</Text></Text>
             <View style={loginStyles.brandSubRow}>
               <View style={[loginStyles.brandRule, { backgroundColor: palette.primary }]} />
               <Text style={[loginStyles.brandSub, { color: palette.secondary }]}>{language === 'fr' ? 'ESPACE SCOLAIRE' : 'SCHOOL SPACE'}</Text>
@@ -339,8 +339,8 @@ export function LoginScreen({
                 focused={focusedField === 'username'}
                 error={touchedFields.username ? t(language, credentialErrors.username ?? '') || undefined : undefined}
                 style={loginStyles.sharedInput}
-                fieldStyle={loginStyles.sharedField}
-                labelStyle={loginStyles.sharedLabel}
+                fieldStyle={[loginStyles.sharedField, { backgroundColor: focusedField === 'username' ? palette.focusField : palette.field }]}
+                labelStyle={[loginStyles.sharedLabel, { color: focusedField === 'username' ? palette.primary : palette.title }]}
                 inputStyle={{ fontSize: 15 * inputScale }}
               />
 
@@ -364,8 +364,8 @@ export function LoginScreen({
                 focused={focusedField === 'password'}
                 error={touchedFields.password ? t(language, credentialErrors.password ?? '') || undefined : undefined}
                 style={loginStyles.sharedInput}
-                fieldStyle={loginStyles.sharedField}
-                labelStyle={loginStyles.sharedLabel}
+                fieldStyle={[loginStyles.sharedField, { backgroundColor: focusedField === 'password' ? palette.focusField : palette.field }]}
+                labelStyle={[loginStyles.sharedLabel, { color: focusedField === 'password' ? palette.primary : palette.title }]}
                 inputStyle={{ fontSize: 15 * inputScale }}
                 rightAccessory={<AppIconButton
                   icon={passwordVisible ? 'eyeOff' : 'eye'}
@@ -428,9 +428,9 @@ const loginStyles = StyleSheet.create({
   welcomeText: { fontSize: 15, lineHeight: 22, marginTop: 6, textAlign: 'center' },
   form: { width: '100%', maxWidth: 500, alignSelf: 'center', padding: 20, borderRadius: 20, borderWidth: 1, shadowOpacity: 0.04, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
   fieldGroup: { marginBottom: 14, gap: 8 },
-  sharedInput: { marginBottom: 16 },
-  sharedField: { minHeight: 54, borderRadius: 12, paddingHorizontal: 16 },
-  sharedLabel: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+  sharedInput: { marginBottom: spacing.md },
+  sharedField: { minHeight: controlHeights.inputComfortable, borderRadius: radii.md, paddingHorizontal: spacing.md },
+  sharedLabel: { fontSize: typography.size.body, lineHeight: typography.lineHeight.body, fontWeight: typography.weight.semibold },
   sharedButton: { minHeight: 54, borderRadius: 12, marginTop: 2 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   field: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1 },

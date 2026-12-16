@@ -25,7 +25,7 @@ import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { HomeDashboardSections } from '@/features/home/components/HomeDashboardSections';
 import { AppSectionHeader, AppText } from '@/shared/components';
-import { formatSchoolTime, getFirstName, getTimetablePreview } from '@/features/home/homeDashboard';
+import { formatSchoolTime, getTimetablePreview } from '@/features/home/homeDashboard';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
 import type { AttendanceItem, MessageItem, StudentFinance, TimetableItem, SchoolPage } from '@/types';
@@ -34,6 +34,7 @@ import type { HomeworkSummary } from '@/features/homework/homework.types';
 import { MOBILE_FEATURES } from '@/config/app';
 import type { MobileAccountProfile } from '@/shared/utils/accountRoles';
 import { weekdayName } from '@/utils';
+import { formatTeacherName } from '@/features/school/teacherName';
 
 /* =========================================================
    TYPES
@@ -363,13 +364,7 @@ export function HomeScreen({
 
     return (
         <>
-            <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 2 }}>
-                <Text style={styles.homeSectionTitle} accessibilityRole="header">
-                    {userName ? `${t(language, 'Bonjour')}, ${getFirstName(userName)}` : t(language, 'Bienvenue')}
-                </Text>
-                <Text style={styles.homeSectionSubtitle}>{t(language, 'Bienvenue sur votre espace scolaire')}</Text>
-            </View>
-            <View style={{ marginTop: 16, marginBottom: 14 }}>
+            <View style={{ marginTop: 24, marginBottom: 14 }}>
                 {!schoolYearAvailable ? <SchoolProfileState kind="no-academic-year" darkMode={darkMode} />
                     : studentError ? <SchoolProfileState kind="error" darkMode={darkMode} errorMessage={studentErrorText} onRetry={retryStudents} />
                     : !studentsResolved ? <SchoolProfileCard student={null} students={students} total={studentTotal} yearName={yearName} darkMode={darkMode} loading={studentsLoading} onSelect={onStudentSelect} onViewAll={openStudents} />
@@ -433,30 +428,30 @@ export function HomeScreen({
 
             {upcoming.length > 0 ? (
                 <>
-                    <SkeletonFadeIn style={styles.homeClassList}>
+                    <SkeletonFadeIn style={[styles.homeClassList, { backgroundColor: getThemeColors(darkMode).surface, borderColor: getThemeColors(darkMode).border }]}>
                         {upcoming.map(item => (
                             <TouchableOpacity
                                 key={item.id}
                                 accessibilityRole="button"
                                 activeOpacity={0.85}
                                 onPress={() => openSchoolPage('timetable')}
-                                style={styles.homeClassRow}
+                                style={[styles.homeClassRow, { borderBottomColor: getThemeColors(darkMode).border }]}
                             >
-                            <View style={styles.homeClassTime}>
-                                <Text style={styles.homeClassStart}>
+                            <View style={[styles.homeClassTime, { width: 68, minHeight: 58, paddingHorizontal: 4, backgroundColor: getThemeColors(darkMode).primarySoft, borderWidth: 1, borderColor: getThemeColors(darkMode).border }]}>
+                                <Text style={[styles.homeClassStart, { color: getThemeColors(darkMode).primary, fontSize: 11, lineHeight: 15, fontWeight: '700', textAlign: 'center' }]} numberOfLines={1}>
                                     {t(language, weekdayName(item.weekday))}
                                 </Text>
 
-                                <Text style={styles.homeClassEnd}>
-                                    {`${formatSchoolTime(item.starts_at, language)} – ${formatSchoolTime(item.ends_at, language)}`}
+                                <Text style={[styles.homeClassEnd, { color: getThemeColors(darkMode).textSecondary, fontSize: 10, lineHeight: 13, marginTop: 3, textAlign: 'center' }]} numberOfLines={2}>
+                                    {`${formatSchoolTime(item.starts_at, language)}\n${formatSchoolTime(item.ends_at, language)}`}
                                 </Text>
                             </View>
 
-                            <View style={styles.homeClassDivider} />
+                            <View style={[styles.homeClassDivider, { backgroundColor: getThemeColors(darkMode).border }]} />
 
                             <View style={styles.homeClassDetails}>
                                 <Text
-                                    style={styles.homeClassTitle}
+                                    style={[styles.homeClassTitle, { color: getThemeColors(darkMode).textPrimary, fontSize: 13, lineHeight: 18, fontWeight: '700' }]}
                                     numberOfLines={1}
                                 >
                                     {item.subject ||
@@ -464,12 +459,11 @@ export function HomeScreen({
                                 </Text>
 
                                 <Text
-                                    style={styles.homeClassMeta}
+                                    style={[styles.homeClassMeta, { color: getThemeColors(darkMode).textSecondary, fontSize: 12, lineHeight: 17, marginTop: 3 }]}
                                     numberOfLines={2}
                                 >
                                     {[
-                                        item.teacher ||
-                                            item.classroom?.name,
+                                        item.teacher ? formatTeacherName(item.teacher, language) : item.classroom?.name,
                                         item.room,
                                     ]
                                         .filter(Boolean)
