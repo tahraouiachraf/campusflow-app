@@ -1,81 +1,92 @@
 import React, { useState } from 'react';
-import { ScrollView, Switch, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, ScrollView, TouchableOpacity, View } from 'react-native';
 import { CampusIcon } from '@/components/CampusIcon';
 import { MenuOverlayHeader } from '@/components/AppHeader';
+import { AppFooter } from '@/components/AppFooter';
 import { Language, Text, t } from '@/i18n';
-import { C, colors, getFeatureColors, getThemeColors, radii, spacing } from '@/theme';
+import { getThemeColors, radii, spacing } from '@/theme';
 import { UserProfileCard } from '@/components/UserProfileCard';
 import { useResponsive } from '@/shared/hooks/useResponsive';
-import { AppBadge, AppListItem } from '@/shared/components';
+import { AppBadge, MenuItem, MenuSection } from '@/shared/components';
 import { formatBadgeCount } from '@/shared/utils/formatBadgeCount';
 import { MENU_NAVIGATION_ITEMS } from '@/navigation/routes';
 import type { MenuDestination } from '@/navigation/routes';
+import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
 
-export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode, onToggleDarkMode, language, changeLanguage, close, navigate, logout, isStudentAccount = false, showFamilyNavigation = !isStudentAccount, isSupportedProfile = true }: {
-    name: string; schoolName: string; avatarUrl?: string | null; unreadCount: number; darkMode: boolean; onToggleDarkMode: (enabled: boolean) => void; language: Language; changeLanguage: (language: Language) => void; isStudentAccount?: boolean;
+export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode, appearanceMode, onSelectAppearance, language, changeLanguage, close, navigate, logout, isStudentAccount = false, showFamilyNavigation = !isStudentAccount, isSupportedProfile = true }: {
+    name: string; schoolName: string; avatarUrl?: string | null; unreadCount: number; darkMode: boolean; appearanceMode: 'light' | 'dark' | 'system'; onSelectAppearance: (mode: 'light' | 'dark' | 'system') => void; language: Language; changeLanguage: (language: Language) => void; isStudentAccount?: boolean;
     showFamilyNavigation?: boolean; isSupportedProfile?: boolean;
     close: () => void; navigate: (destination: MenuDestination) => void; logout: () => void;
 }) {
-    const [languageExpanded, setLanguageExpanded] = useState(false);
+    const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
+    const [appearanceSheetVisible, setAppearanceSheetVisible] = useState(false);
+    const [draftLanguage, setDraftLanguage] = useState<Language>(language);
+    const [draftAppearance, setDraftAppearance] = useState<'light' | 'dark' | 'system'>(appearanceMode);
     const responsive = useResponsive();
     const themeColors = getThemeColors(darkMode);
-    return <View style={[s.root, darkMode && s.darkRoot]}>
+    const privacyUrl = getValidLegalUrl(getConfiguredLegalUrl('privacyPolicy'));
+    const visibleMenuItems = MENU_NAVIGATION_ITEMS.filter(item => (showFamilyNavigation || item.key !== 'students') && (isSupportedProfile || item.key === 'home' || item.key === 'profile'));
+    const featureMenuItems = visibleMenuItems.filter(item => item.key !== 'school');
+    const schoolMenuItems = visibleMenuItems.filter(item => item.key === 'school');
+    const confirmLogout = () => Alert.alert(t(language, 'Déconnexion'), t(language, 'Voulez-vous vraiment vous déconnecter ?'), [
+        { text: t(language, 'Annuler'), style: 'cancel' },
+        { text: t(language, 'Se déconnecter'), style: 'destructive', onPress: logout },
+    ]);
+    const openPrivacy = () => {
+        if (!privacyUrl) {
+            Alert.alert(t(language, 'Lien indisponible'), t(language, 'Veuillez contacter votre établissement.'));
+            return;
+        }
+        void Linking.openURL(privacyUrl).catch(() => Alert.alert(t(language, 'Lien indisponible'), t(language, 'Veuillez contacter votre établissement.')));
+    };
+    return <View style={[s.root, { backgroundColor: themeColors.background }]}>
         <MenuOverlayHeader darkMode={darkMode} onClose={close} />
         <ScrollView contentContainerStyle={[s.scroll, { paddingHorizontal: responsive.pageGutter, paddingTop: responsive.compact ? 18 : 25 }]} showsVerticalScrollIndicator={false}>
             <UserProfileCard name={name} schoolName={schoolName} avatarUrl={avatarUrl} darkMode={darkMode} onPress={() => navigate('profile')} />
-            <Text style={[s.sectionTitle, { color: themeColors.textPrimary }]}>{t(language, 'Navigation')}</Text>
-            <View style={[s.linkList, darkMode && s.darkCard]}>{MENU_NAVIGATION_ITEMS.filter(item => (showFamilyNavigation || item.key !== 'students') && (isSupportedProfile || item.key === 'home' || item.key === 'profile')).map(item => {
-                const featureColor = getFeatureColors(item.colorKey, darkMode);
-                const unreadBadge = item.key === 'messages' && unreadCount > 0
-                    ? <AppBadge tone="info" variant="solid" compact darkMode={darkMode} accessibilityLabel={`${t(language, 'Non lus')}: ${unreadCount}`}>{formatBadgeCount(unreadCount)}</AppBadge>
-                    : undefined;
-                return <AppListItem
-                    key={item.key}
-                    title={t(language, item.label)}
-                    icon={item.icon}
-                    iconColor={featureColor.foreground}
-                    iconBackgroundColor={featureColor.background}
-                    iconSize={38}
-                    minHeight={62}
-                    trailing={unreadBadge}
-                    showChevron
-                    darkMode={darkMode}
-                    onPress={() => navigate(item.key)}
-                    contentStyle={[s.linkRow, darkMode && s.darkLinkRow]}
-                />;
-            })}</View>
-            <Text style={[s.appearanceTitle, { color: themeColors.textSecondary }]}>{t(language, 'Apparence')}</Text>
-            <View style={[s.appearanceCard, darkMode && s.darkCard]}>
-              <View style={[s.appearanceInner, darkMode && s.darkInner]}>
-                <View style={[s.appearanceRow, s.appearanceDivider, darkMode && s.darkDivider]}>
-                    <View style={[s.languageIcon, darkMode && s.darkIconTile]}><CampusIcon name={darkMode ? 'moon' : 'sun'} size={20} color={themeColors.primary}/></View>
-                    <Text style={[s.appearanceLabel, darkMode && s.darkText]}>{t(language, darkMode ? 'Mode sombre' : 'Mode clair')}</Text>
-                    <Switch value={darkMode} onValueChange={onToggleDarkMode} accessibilityRole="switch" accessibilityLabel={t(language, 'Mode sombre')} trackColor={{ false: themeColors.border, true: themeColors.primarySoft }} thumbColor={themeColors.surface} />
-                </View>
-                <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: languageExpanded }} accessibilityLabel={t(language, 'Langue') + ': ' + (language === 'fr' ? t(language, 'Français') : 'English')} style={s.appearanceRow} onPress={() => setLanguageExpanded(value => !value)}>
-                    <View style={[s.languageIcon, darkMode && s.darkIconTile]}><CampusIcon name="language" size={20} color={themeColors.primary}/></View>
-                    <Text style={[s.appearanceLabel, darkMode && s.darkText]}>{t(language, 'Langue')}</Text>
-                    <Text style={[s.languageValue, { color: themeColors.textSecondary }]}>{language === 'fr' ? t(language, 'Français') : 'English'}</Text>
-                    <CampusIcon name="chevron" size={18} color={themeColors.textSecondary}/>
-                </TouchableOpacity>
-                {languageExpanded ? <View style={[s.languageChoices, darkMode && s.darkDivider]}>{(['fr', 'en'] as Language[]).map(option => <TouchableOpacity key={option} accessibilityRole="radio" accessibilityState={{ selected: language === option }} onPress={() => { changeLanguage(option); setLanguageExpanded(false); }} style={[s.languageChoice, language === option && [s.languageChoiceActive, { backgroundColor: darkMode ? themeColors.primarySoft : themeColors.primary }]]}><Text style={[s.languageChoiceText, { color: themeColors.textSecondary }, language === option && s.languageChoiceTextActive, language === option && { color: darkMode ? themeColors.primary : themeColors.onPrimary } ]}>{option === 'fr' ? t(language, 'Français') : 'English'}</Text>{language === option ? <CampusIcon name="check" size={16} color={C.white}/> : null}</TouchableOpacity>)}</View> : null}
-              </View>
-            </View>
-            <TouchableOpacity accessibilityRole="button" onPress={logout} style={[s.logout, darkMode && s.darkCard]}><CampusIcon name="logout" size={20} color={themeColors.danger}/><Text style={[s.logoutText, { color: themeColors.danger }]}>{t(language, 'Se déconnecter')}</Text></TouchableOpacity>
-            <Text style={[s.footer, { color: themeColors.textSecondary } ]}>CampusFlow · {t(language, !isSupportedProfile ? 'Compte' : isStudentAccount ? 'Espace élève' : 'Espace famille')}</Text>
+            <MenuSection title={t(language, 'Fonctionnalités')} darkMode={darkMode}>
+                {featureMenuItems.map((item, index, items) => {
+                    const unreadBadge = item.key === 'messages' && unreadCount > 0
+                        ? <AppBadge tone="info" variant="solid" compact darkMode={darkMode} accessibilityLabel={t(language, 'Non lus') + ': ' + unreadCount}>{formatBadgeCount(unreadCount)}</AppBadge>
+                        : undefined;
+                    return <MenuItem key={item.key} title={t(language, item.label)} icon={item.icon} trailing={unreadBadge} showChevron darkMode={darkMode} onPress={() => navigate(item.key)} separator={index < items.length - 1} />;
+                })}
+            </MenuSection>
+            {schoolMenuItems.length ? <MenuSection title={t(language, 'Vie scolaire')} darkMode={darkMode}>
+                {schoolMenuItems.map((item, index, items) => <MenuItem key={item.key} title={t(language, item.label)} icon={item.icon} showChevron darkMode={darkMode} onPress={() => navigate(item.key)} separator={index < items.length - 1} />)}
+            </MenuSection> : null}
+            <MenuSection title={t(language, 'Préférences')} darkMode={darkMode}>
+                <MenuItem title={t(language, 'Apparence')} subtitle={t(language, appearanceMode === 'system' ? 'Système' : appearanceMode === 'dark' ? 'Sombre' : 'Clair')} icon={appearanceMode === 'dark' ? 'moon' : 'sun'} darkMode={darkMode} showChevron accessibilityLabel={t(language, 'Apparence') + ': ' + t(language, appearanceMode === 'system' ? 'Système' : appearanceMode === 'dark' ? 'Sombre' : 'Clair')} onPress={() => { setDraftAppearance(appearanceMode); setAppearanceSheetVisible(true); }} />
+                <MenuItem title={t(language, 'Langue')} subtitle={language === 'fr' ? t(language, 'Français') : 'English'} icon="language" darkMode={darkMode} showChevron accessibilityLabel={t(language, 'Langue') + ': ' + (language === 'fr' ? t(language, 'Français') : 'English')} accessibilityState={{ expanded: languageSheetVisible }} onPress={() => { setDraftLanguage(language); setLanguageSheetVisible(true); }} separator={false} />
+            </MenuSection>
+            <MenuSection title={t(language, 'Compte')} darkMode={darkMode}>
+                <MenuItem title={t(language, 'Politique de confidentialité')} icon="shield" showChevron darkMode={darkMode} onPress={openPrivacy} />
+                <MenuItem title={t(language, 'Sign out')} icon="logout" destructive darkMode={darkMode} onPress={confirmLogout} separator={false} />
+            </MenuSection>
+            <AppFooter variant="application" darkMode={darkMode} />
         </ScrollView>
+        <PreferenceSheet visible={languageSheetVisible} title={t(language, 'Choisir une langue')} options={[{ value: 'fr', label: t(language, 'Français') }, { value: 'en', label: 'English' }]} selected={draftLanguage} colors={themeColors} onSelect={setDraftLanguage} onClose={() => setLanguageSheetVisible(false)} onConfirm={() => { changeLanguage(draftLanguage); setLanguageSheetVisible(false); }} language={language} />
+        <PreferenceSheet visible={appearanceSheetVisible} title={t(language, 'Choisir l’apparence')} options={[{ value: 'light', label: t(language, 'Clair') }, { value: 'dark', label: t(language, 'Sombre') }, { value: 'system', label: t(language, 'Système') }]} selected={draftAppearance} colors={themeColors} onSelect={setDraftAppearance} onClose={() => setAppearanceSheetVisible(false)} onConfirm={() => { onSelectAppearance(draftAppearance); setAppearanceSheetVisible(false); }} language={language} />
     </View>;
 }
 
+type PreferenceOption<T extends string> = { value: T; label: string };
+type PreferenceSheetProps<T extends string> = { visible: boolean; title: string; options: PreferenceOption<T>[]; selected: T; colors: ReturnType<typeof getThemeColors>; onSelect: (value: T) => void; onClose: () => void; onConfirm: () => void; language: Language };
+function PreferenceSheet<T extends string>({ visible, title, options, selected, colors: palette, onSelect, onClose, onConfirm, language }: PreferenceSheetProps<T>) {
+    return <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t(language, 'Annuler')} onPress={onClose} style={[sheet.backdrop, { backgroundColor: palette.overlay }]}>
+            <Pressable onPress={event => event.stopPropagation()} style={[sheet.panel, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                <View style={[sheet.handle, { backgroundColor: palette.border }]} />
+                <Text accessibilityRole="header" style={[sheet.title, { color: palette.textPrimary }]}>{title}</Text>
+                <View style={sheet.options}>{options.map(option => { const active = selected === option.value; return <TouchableOpacity key={option.value} accessibilityRole="radio" accessibilityState={{ selected: active }} onPress={() => onSelect(option.value)} style={[sheet.option, { borderColor: active ? palette.primary : palette.border, backgroundColor: active ? palette.primarySoft : palette.surface }]}><Text style={[sheet.optionText, { color: palette.textPrimary }]}>{option.label}</Text><View style={[sheet.radio, { borderColor: active ? palette.primary : palette.controlBorder }]}>{active ? <View style={[sheet.radioDot, { backgroundColor: palette.primary }]} /> : null}</View></TouchableOpacity>; })}</View>
+                <TouchableOpacity accessibilityRole="button" onPress={onConfirm} style={[sheet.confirm, { backgroundColor: palette.primary }]}><Text style={[sheet.confirmText, { color: palette.onPrimary }]}>{t(language, 'Appliquer')}</Text></TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" onPress={onClose} style={sheet.cancel}><Text style={[sheet.cancelText, { color: palette.textSecondary }]}>{t(language, 'Annuler')}</Text></TouchableOpacity>
+            </Pressable>
+        </Pressable>
+    </Modal>;
+}
+const sheet = { backdrop: { flex: 1 as const, justifyContent: 'flex-end' as const }, panel: { width: '100%' as const, maxWidth: 620, alignSelf: 'center' as const, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, paddingHorizontal: spacing.page, paddingTop: spacing.sm, paddingBottom: spacing.section }, handle: { alignSelf: 'center' as const, width: 38, height: 4, borderRadius: 2, marginBottom: spacing.md }, title: { fontSize: 18, lineHeight: 24, fontWeight: '600' as const, marginBottom: spacing.md }, options: { gap: spacing.sm }, option: { minHeight: 52, borderWidth: 1, borderRadius: radii.control, paddingHorizontal: spacing.md, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'space-between' as const }, optionText: { fontSize: 15, lineHeight: 22, fontWeight: '500' as const }, radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: 'center' as const, justifyContent: 'center' as const }, radioDot: { width: 10, height: 10, borderRadius: 5 }, confirm: { minHeight: 48, borderRadius: radii.control, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: spacing.lg }, confirmText: { fontSize: 15, fontWeight: '600' as const }, cancel: { minHeight: 42, alignItems: 'center' as const, justifyContent: 'center' as const, marginTop: spacing.xs }, cancelText: { fontSize: 14, fontWeight: '500' as const } };
+
 const s = {
-    root: { flex: 1 as const, backgroundColor: C.canvas, width: '100%' as const },
+    root: { flex: 1 as const, width: '100%' as const },
     scroll: { paddingHorizontal: spacing.page, paddingTop: 25, paddingBottom: 32, width: '100%' as const, maxWidth: 620, alignSelf: 'center' as const },
-    pageTitle: { color: C.dark, fontSize: 27, fontWeight: '900' as const, letterSpacing: -0.5 }, pageIntro: { color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 5, marginBottom: 20 },
-    sectionTitle: { color: C.dark, fontSize: 14, fontWeight: '800' as const, marginBottom: 10 }, linkList: { backgroundColor: C.white, borderRadius: radii.card, borderWidth: 1, borderColor: C.border, overflow: 'hidden' as const, marginBottom: 25 },
-    linkRow: { minHeight: 62, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: 13, borderBottomWidth: 1, borderBottomColor: colors.light.borderSubtle }, linkIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: C.navActive, alignItems: 'center' as const, justifyContent: 'center' as const }, linkLabel: { flex: 1 as const, color: C.dark, fontSize: 13, fontWeight: '700' as const }, badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 5, alignItems: 'center' as const, justifyContent: 'center' as const }, badgeText: { color: C.white, fontSize: 10, fontWeight: '800' as const },
-    appearanceTitle: { color: C.muted, fontSize: 11, fontWeight: '800' as const, letterSpacing: 0.5, textTransform: 'uppercase' as const, marginBottom: 9 }, appearanceCard: { padding: 10, borderRadius: radii.card, backgroundColor: colors.light.surfaceMuted, borderWidth: 1, borderColor: colors.light.borderSubtle, marginBottom: spacing.section }, appearanceInner: { borderRadius: 15, backgroundColor: C.white, paddingHorizontal: 12, overflow: 'hidden' as const }, appearanceRow: { minHeight: 62, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12 }, appearanceDivider: { borderBottomWidth: 1, borderBottomColor: colors.light.borderSubtle }, appearanceLabel: { flex: 1 as const, color: C.dark, fontSize: 13, fontWeight: '700' as const }, languageValue: { color: C.muted, fontSize: 12 }, languageIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: C.navActive, alignItems: 'center' as const, justifyContent: 'center' as const }, languageChoices: { flexDirection: 'row' as const, gap: 8, paddingTop: 9, paddingBottom: 11, borderTopWidth: 1, borderTopColor: colors.light.borderSubtle }, languageChoice: { minHeight: 38, flex: 1 as const, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, borderRadius: 11 }, languageChoiceActive: { backgroundColor: C.blue }, languageChoiceText: { color: C.muted, fontSize: 12, fontWeight: '700' as const }, languageChoiceTextActive: { color: C.white },
-    darkRoot: { backgroundColor: colors.dark.background }, darkCard: { backgroundColor: colors.dark.surface, borderColor: colors.dark.border }, darkInner: { backgroundColor: colors.dark.surfaceElevated }, darkText: { color: colors.dark.textPrimary }, darkMuted: { color: colors.dark.textSecondary }, darkLinkRow: { borderBottomColor: colors.dark.border }, darkDivider: { borderBottomColor: colors.dark.border }, darkRolePill: { backgroundColor: colors.dark.primarySoft }, darkIconTile: { backgroundColor: colors.dark.primarySoft },
-    logout: { minHeight: 52, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 9, backgroundColor: C.white, borderWidth: 1, borderColor: colors.light.dangerSoft, borderRadius: 15 }, logoutText: { color: colors.light.danger, fontSize: 13, fontWeight: '800' as const }, footer: { color: colors.light.textMuted, textAlign: 'center' as const, fontSize: 10, marginTop: 22 },
 };
-
-

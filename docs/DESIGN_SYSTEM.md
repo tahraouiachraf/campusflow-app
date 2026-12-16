@@ -350,3 +350,63 @@ Les tokens de contraste vérifiés atteignent les seuils sur les paires listées
 - Contraste calculé depuis les tokens et asserté avec `test:contrast`; détail dans `docs/BRAND_HARMONIZATION_REPORT.md`. Inventaire et références dans `docs/BRAND_ASSETS_INVENTORY.md`.
 - Aucune logique métier/API/permission/feature flag, aucun ID/version natif, aucun backend touché. Pas de prebuild, build cloud, commit, push ou déploiement.
 - État terrain : aucun ADB/device connecté; captures Light/Dark et rendu natif restent à exécuter. Phase 15.4 mise en pause jusqu’à validation utilisateur de cette identité.
+## Harmonie chromatique Light et Dark — 15 décembre 2026
+
+### Tokens de référence
+
+- Light utilise `#F8FAFC` pour le fond, `#FFFFFF` pour les surfaces, `#047857` pour la marque, `#065F46` pour sa variante foncée et `#E7F5EF` pour le fond primaire doux. Le texte principal est `#0F172A`, le secondaire `#475569`, le placeholder `#64748B` et la bordure `#E2E8F0`.
+- Dark utilise `#101827` pour le fond, `#1B2638` pour les surfaces et `#047857` / `#065F46` pour le header de marque. Les actions primaires sont `#34D399` avec `#153D32` en fond doux. Les textes sont `#F1F5F9` et `#CBD5E1`, le placeholder est `#94A3B8` et la bordure `#334155`.
+- Les couleurs informatives restent bleues. Les statuts de succès, avertissement et erreur gardent leurs familles vert, ambre et rouge. Le vert de marque n’est pas appliqué à tous les titres ni à toutes les cartes.
+- Les neutres partagés et les couleurs fonctionnelles sont définis dans `src/theme/tokens.ts`. Les palettes d’écran réutilisent ces références. Les fonds de marque et les illustrations conservent leurs teintes décoratives dédiées.
+
+### Accessibilité mesurée
+
+Les ratios sont calculés par `npm run test:contrast` à partir des tokens réellement déclarés. Les seuils appliqués sont 4,5:1 pour le texte standard et les libellés de badge, 3:1 pour les indicateurs graphiques et icônes.
+
+- Light texte principal sur fond et surface 17,06:1 et 17,85:1. Texte secondaire 7,24:1 et 7,58:1. Placeholder sur fond d’entrée 4,55:1 et sur la surface de recherche 4,76:1.
+- Dark texte principal sur fond et surface 16,22:1 et 13,88:1. Texte secondaire 11,97:1 et 10,24:1. Placeholder sur fond d’entrée 6,37:1 et sur surface de recherche 5,93:1.
+- Bouton de marque avec texte blanc, contraste minimal des dégradés vérifiés 5,48:1. Contraste du texte sombre des contrôles sélectionnés Dark sur le primaire `#34D399`, 7,69:1.
+- Header Dark sur le fond de marque #047857, texte secondaire #D1FAE5 à 4,84:1 et icône accent #A7F3D0 à 4,28:1. L’icône dépasse le seuil non textuel de 3:1.
+- Paires de badges Light succès, avertissement, erreur et information entre 4,63:1 et 5,15:1. Paires Dark entre 4,81:1 et 8,51:1.
+- Accents fonctionnels d’icônes sur leurs fonds teintés Light entre 3,61:1 et 6,44:1, Dark entre 5,49:1 et 7,89:1.
+
+Ces mesures couvrent les couleurs opaques des tokens. Elles ne certifient pas les composites d’opacité, le rendu des ombres, l’apparence des bordures sur chaque écran ni la perception en conditions réelles.
+
+### Corrections apportées
+
+- Les références Light et Dark du Design System ont été alignées sur les valeurs validées. Le vert pâle Light a été remplacé par `#E7F5EF`, les neutres de texte et la bordure Dark ont été normalisés.
+- Les couleurs de texte des contrôles sélectionnés utilisent un contraste spécifique au mode. Le texte des dégradés de marque conserve un token blanc indépendant.
+- Les couleurs de réussite, avertissement et erreur Light ont été légèrement assombries afin que les badges et icônes restent lisibles sur leurs surfaces teintées.
+- Les palettes du header, Login, onboarding, calendrier scolaire, états d’erreur et navigation réutilisent davantage les tokens sémantiques.
+- Les accents propres aux modules calendrier, notes, assiduité, finance, transport, messages, scolarité et profil sont conservés. Leur usage reste lié à leur fonction et leur contraste graphique est asserté.
+
+### Validation visuelle
+
+L’inspection des palettes et composants dans le code est terminée. Aucun émulateur ni appareil iOS/Android utilisable n’a été exposé à cette session. Une comparaison visuelle réelle des écrans avant/après, y compris les modes Light/Dark, les tailles de texte et les superpositions, reste à exécuter sur appareils. Les captures ne sont pas déclarées disponibles.
+
+
+### Bordures des contrôles
+
+La bordure générale reste douce pour les cartes et séparateurs. Les champs, filtres, onglets, puces et boutons contour utilisent un token `controlBorder` distinct pour délimiter clairement les éléments interactifs. Light emploie `#718096`, Dark `#64748B`. Les ratios minimums calculés sur les surfaces de saisie sont respectivement 3,84:1 et 3,43:1. Sur une surface standard, ils sont 4,02:1 et 3,20:1. La couleur principale `border` de référence reste dédiée aux cartes et séparateurs.
+
+### Premiers plans fonctionnels — correction complémentaire
+
+Une inspection supplémentaire des états visibles a trouvé un pictogramme de validation blanc placé sur l’accent vert du thème Dark. Le message vide utilise maintenant `onAccent`, dérivé du premier plan primaire du thème. Le badge de notification rouge des services scolaires utilise `onDanger`, avec un premier plan distinct pour le rouge lumineux Dark. Les ratios des badges rouges pleins sont de 5,69:1 en Light et 5,84:1 en Dark. Le test vérifie désormais le premier plan propre au badge rouge.
+
+Le pictogramme blanc précédemment corrigé utilise un contraste de 5,48:1 en Light et 7,69:1 en Dark sur son cercle d’accent. L’onde avant du header et son halo reprennent maintenant les valeurs de palette du thème, sans modifier les dimensions ni le mouvement.
+
+## Typographie globale Inter — 15 décembre 2026
+
+La famille de plateforme System sur iOS et sans-serif sur Android variait selon le système. Quatre fontes Inter locales ont été ajoutées dans assets/fonts et chargées via expo-font à la racine avant l’interface, le splash natif restant visible pendant le chargement. Les faces enregistrées sont Regular 400, Medium 500, SemiBold 600 et Bold 700. Les anciennes graisses 800/900 du code sont rabattues sur le vrai fichier Bold au lieu d’être simulées. La notice OFL est incluse à côté des fontes. [Licence officielle Inter](https://raw.githubusercontent.com/rsms/inter/master/LICENSE.txt).
+
+L’échelle typographique centralise notamment titre d’écran 24/32 600, titre de section 18/24 600, titre de carte 16/22 500, corps 14/20 400, sous-titre 13/18 400, légende 12/16 400, action 13/18 500, bouton 14/20 600, badge 12/16 500, libellé de tuile 13/18 500, montant 18/24 600 et navigation 12/16 500. Les composants Text localisés et AppText choisissent la face exacte selon le poids et continuent à respecter l’agrandissement du système. Les entrées utilisent Regular.
+
+AppSectionHeader est commun à Accès rapides, Emploi du temps, devoirs, assiduité, situation financière et messages. Il partage le titre 18/24, la ligne de description 12/16, le pictogramme 20 dp dans une tuile 36 dp, l’alignement et l’action primaire. Les cartes rapides n’ont plus de hauteur fixe et leurs libellés ne sont plus tronqués à deux lignes. La surface, le texte et le contour suivent Light/Dark, les icônes gardent leurs couleurs fonctionnelles sur fonds pastels.
+
+Le conteneur Accueil reste sous le Header et dans le ScrollView, avec les marges horizontales de page existantes. L’inspection de structure ne détecte pas de chevauchement statique. Le rendu réel avec grandes tailles de texte et captures Android/iOS reste à exécuter sur appareil.
+
+## Icônes et lignes du Menu — 15 décembre 2026
+
+Les lignes d’action Menu réutilisent `AppListItem` et les géométries partagées : conteneur 40 × 40 dp (`controlHeights.compact`), icône 20 dp (moitié du conteneur), rayon 12 dp (`radii.md`), écart 12 dp (`spacing.item`) et hauteur de ligne 56 dp. Navigation et préférences emploient l’icône primaire sur `primarySoft` en Light/Dark. Les actions destructives utilisent les tokens dédiés `dangerIcon` et `dangerIconSoft` afin de garder leurs couleurs sémantiques sans changer les autres états d’erreur.
+
+Les ratios mesurés par `test:contrast` pour les pictogrammes sont de 4,88:1 (vert Light), 6,26:1 (vert Dark), 3,95:1 (déconnexion Light) et 4,84:1 (déconnexion Dark), au-dessus du minimum 3:1 pour les éléments graphiques. Le contrôle tactile et le rendu des chevrons restent à confirmer sur appareil Android/iOS.

@@ -24,7 +24,7 @@ export function OnboardingFooter({ active, lastIndex, styles, palette, reduceMot
       <Pressable accessibilityRole="button" onPress={onContinue} onPressIn={() => pressScale(0.98)} onPressOut={() => pressScale(1)} style={styles.nextButton}>
         <LinearGradient pointerEvents="none" colors={[...palette.buttonGradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <Text style={styles.nextText}>{t(language, isLast ? 'Commencer' : 'Suivant')}</Text>
-        <CampusIcon name={isLast ? 'check' : 'next'} size={19} color="#FFFFFF" />
+        <CampusIcon name={isLast ? 'check' : 'next'} size={19} color={palette.onButton} />
       </Pressable>
     </Animated.View>
   </View>;

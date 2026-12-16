@@ -9,13 +9,9 @@ import {
     useWindowDimensions,
 } from 'react-native';
 
-import { LinearGradient } from 'expo-linear-gradient';
-
 import { Text, useLanguage, t } from '@/i18n';
 
 import {
-    brandGradient,
-    C,
     getFeatureColors,
     getThemeColors,
     styles,
@@ -28,6 +24,7 @@ import { SchoolProfileCard } from '@/components/SchoolProfileCard';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { HomeDashboardSections } from '@/features/home/components/HomeDashboardSections';
+import { AppSectionHeader, AppText } from '@/shared/components';
 import { formatSchoolTime, getFirstName, getTimetablePreview } from '@/features/home/homeDashboard';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 
@@ -189,16 +186,12 @@ function ShortcutCard({
                 onPress={item.action}
                 onPressIn={() => animateScale(0.97)}
                 onPressOut={() => animateScale(1)}
-                style={[
-                    styles.homeQuickCard,
-                ]}
+                style={[styles.homeQuickCard, { backgroundColor: getThemeColors(darkMode).surface, borderColor: getThemeColors(darkMode).border }]}
             >
                 <View
                     style={[
                         styles.homeQuickIcon,
-                        {
-                            backgroundColor: featureColor.background,
-                        },
+                        { backgroundColor: featureColor.background },
                     ]}
                 >
                     <CampusIcon
@@ -208,16 +201,11 @@ function ShortcutCard({
                     />
                 </View>
 
-                <Text
-                    numberOfLines={2}
-                    style={styles.homeQuickLabel}
-                >
-                    {label}
-                </Text>
+                <AppText variant="tileLabel" color={getThemeColors(darkMode).textPrimary} style={styles.homeQuickLabel}>{label}</AppText>
 
                 {!!item.badge && item.badge > 0 && (
-                    <View style={styles.homeQuickBadge}>
-                        <Text style={styles.homeQuickBadgeText}>
+                    <View style={[styles.homeQuickBadge, { backgroundColor: getThemeColors(darkMode).danger, borderColor: getThemeColors(darkMode).surface }]} >
+                        <Text style={[styles.homeQuickBadgeText, { color: getThemeColors(darkMode).onDanger }]}>
                             {item.badge > 99 ? '99+' : item.badge}
                         </Text>
                     </View>
@@ -398,31 +386,8 @@ export function HomeScreen({
                 QUICK ACCESS HEADER
             ============================================ */}
 
-            <View style={[styles.homeSectionHeader, { marginTop: 14 }]}> 
-                <View style={styles.homeSectionHeading}>
-                    <LinearGradient
-                        colors={brandGradient}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={styles.homeSectionIcon}
-                    >
-                        <CampusIcon
-                            name="report"
-                            size={19}
-                            color={C.white}
-                        />
-                    </LinearGradient>
-
-                    <View style={styles.homeSectionCopy}>
-                        <Text style={styles.homeSectionTitle}>
-                            {t(language, 'Accès rapides')}
-                        </Text>
-
-                        <Text style={styles.homeSectionSubtitle}>
-                            {t(language, 'Tout votre espace')}
-                        </Text>
-                    </View>
-                </View>
+            <View style={{ marginTop: 14 }}>
+                <AppSectionHeader icon="report" title={t(language, 'Accès rapides')} description={t(language, 'Tout votre espace')} darkMode={darkMode} />
             </View>
 
             {/* ============================================
@@ -458,53 +423,8 @@ export function HomeScreen({
                 UPCOMING CLASSES HEADER
             ============================================ */}
 
-            <View style={styles.homeSectionHeader}>
-                <View style={styles.homeSectionHeading}>
-                    <LinearGradient
-                        colors={brandGradient}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={styles.homeSectionIcon}
-                    >
-                        <CampusIcon
-                            name="calendar"
-                            size={19}
-                            color={C.white}
-                        />
-                    </LinearGradient>
-
-                    <View style={styles.homeSectionCopy}>
-                        <Text style={styles.homeSectionTitle}>
-                            {t(language, 'Emploi du temps hebdomadaire')}
-                        </Text>
-
-                        <Text
-                            style={styles.homeSectionSubtitle}
-                            numberOfLines={1}
-                        >
-                            {selectedStudent
-                                ? `${selectedStudent.first_name} ${selectedStudent.last_name}`
-                                : t(language, 'Emploi du temps')}
-                        </Text>
-                    </View>
-                </View>
-
-                <TouchableOpacity
-                    accessibilityRole="button"
-                    activeOpacity={0.75}
-                    onPress={() => openSchoolPage('timetable')}
-                    style={styles.homeSeeAll}
-                >
-                    <Text style={styles.homeSeeAllText}>
-                        {t(language, 'Voir tout')}
-                    </Text>
-
-                    <CampusIcon
-                        name="chevron"
-                        size={15}
-                        color={getThemeColors(darkMode).primary}
-                    />
-                </TouchableOpacity>
+            <View>
+                <AppSectionHeader icon="calendar" title={t(language, 'Emploi du temps hebdomadaire')} description={selectedStudent.first_name + ' ' + selectedStudent.last_name} descriptionNumberOfLines={1} actionLabel={t(language, 'Voir tout')} onAction={() => openSchoolPage('timetable')} darkMode={darkMode} />
             </View>
 
             {/* ============================================

@@ -844,3 +844,25 @@ CLEANUP-02 est terminé et vérifié. 17 anciennes icônes Android et 8 modules 
 - ⚠️ `expo-doctor` 16/18 (configuration native mixte; vérification React Native Directory bloquée réseau); `expo install --check` valide le cache local uniquement.
 - ❌ Recette visuelle/fonctionnelle sur appareil et matrice responsive bloquées : ADB et appareil non accessibles dans la session.
 - Rapport : `docs/GLOBAL_SCREENS_VALIDATION_REPORT.md`. Aucun changement backend, API, permission ou feature flag; aucun commit, push, build EAS ou déploiement.
+
+## Typographie globale et homogénéité Accueil — 15 décembre 2026
+
+- ✅ Inter chargé depuis les ressources locales avant l’interface; tokens Regular, Medium, SemiBold, Bold et test de régression.
+- ✅ AppSectionHeader commun aux six zones du tableau de bord; liens primaire; cartes rapides responsive Light/Dark; libellé répété retiré.
+- ⚠️ Recette appareil/captures encore nécessaire. Cause serveur de la réponse 404 devoirs non établie; aucun accès production tenté.
+
+## Organisation Menu / Profil — 15 décembre 2026
+
+- ✅ Déplacer dans le Menu la carte Compte avec Politique de confidentialité et Se déconnecter; confirmation localisée, icônes et couleurs thème-aware.
+- ✅ Retirer du Profil la section Compte et les actions légales/de session. La logique centrale de purge et de révocation reste appelée depuis Menu, sans effacer langue ni apparence.
+- ✅ Ajouter le libellé FR/EN Sign out et renommer les sections Menu en Fonctionnalités et navigation, Préférences et Compte. Version dynamique conservée seulement au pied du Menu.
+- 🧪 TypeScript, tests profile/i18n/navigation/auth/theme vérifiés. Adresse HTTPS configurée: https://campusflow.ma/privacy-policy. Vérification publique non concluante depuis cet environnement (DNS `Hôte inconnu`); validation tactile et parcours parent/élève sur appareil toujours à faire. Point 05 de `docs/LAUNCH_CHECKLIST.md` reste partiel, progression générale maintenue à 1/13.
+- Aucun commit, push, build EAS ou déploiement.
+
+## Harmonisation des icônes du Menu — 15 décembre 2026
+
+- ✅ Navigation, paramètres Langue/Apparence et Compte utilisent CampusIcon/AppListItem, un fond de tuile cohérent et les dimensions des tokens (40/20/12/12 dp).
+- ✅ Couleurs des entrées standard unifiées au vert sémantique; tons destructifs rouge clair/sombre dédiés et centralisés. La logique commune AppListItem respecte les couleurs explicites d’icône, y compris avec la variante destructive.
+- ✅ `test:profile` 35 assertions, `test:contrast`, `test:theme`, `test:i18n` et TypeScript réussis. Contrastes graphiques 4,88:1 et 6,26:1 pour les icônes standard, 3,95:1 et 4,84:1 pour la déconnexion.
+- ⚠️ Point 05 de `docs/LAUNCH_CHECKLIST.md` reste partiel jusqu’au rendu visuel Android/iOS Light/Dark FR/EN et à la validation réelle des parcours. Progression générale conservée à 1/13.
+- Aucun commit, push, build EAS ou déploiement.

@@ -2,23 +2,23 @@ import { Platform } from 'react-native';
 
 export const colors = {
   light: {
-    primary: '#047857', primaryDark: '#065F46', primarySoft: '#D1FAE5', accent: '#10B981',
+    primary: '#047857', primaryDark: '#065F46', primarySoft: '#E7F5EF', accent: '#10B981',
     background: '#F8FAFC', surface: '#FFFFFF', surfaceElevated: '#FFFFFF', surfaceMuted: '#F1F5F9',
-    textPrimary: '#102043', textSecondary: '#475569', textMuted: '#475569',
-    border: '#E2E8F0', borderSubtle: '#EDF1F6', borderStrong: '#CBD5E1', divider: '#EDF1F6',
-    success: '#258A62', successSoft: '#E6F5EE', warning: '#D97706', warningSoft: '#FFF4D8',
-    danger: '#DC2626', dangerSoft: '#FFF0F1', dangerBorder: '#F4D7D7', successBorder: '#CDEBDD', info: '#2563EB', infoSoft: '#EFF6FF',
-    disabled: '#94A3B8', overlay: 'rgba(11,25,48,0.48)', onPrimary: '#FFFFFF',
+    textPrimary: '#0F172A', textSecondary: '#475569', textMuted: '#475569',
+    border: '#E2E8F0', controlBorder: '#718096', borderSubtle: '#EDF1F6', borderStrong: '#CBD5E1', divider: '#EDF1F6',
+    success: '#18794E', successSoft: '#E6F5EE', warning: '#A45D00', warningSoft: '#FFF4D8',
+    danger: '#C81E32', dangerSoft: '#FFF0F1', dangerIcon: '#DC2626', dangerIconSoft: '#FEE2E2', dangerBorder: '#F4D7D7', successBorder: '#CDEBDD', info: '#2563EB', infoSoft: '#EFF6FF',
+    disabled: '#94A3B8', overlay: 'rgba(11,25,48,0.48)', onPrimary: '#FFFFFF', onDanger: '#FFFFFF', onBrand: '#FFFFFF',
     inputBackground: '#F8FAFC', placeholder: '#64748B', skeletonBase: '#E7EEF7', skeletonHighlight: '#F8FBFF',
   },
   dark: {
-    primary: '#34D399', primaryDark: '#065F46', primarySoft: '#17392F', accent: '#6EE7B7',
+    primary: '#34D399', primaryDark: '#065F46', primarySoft: '#153D32', accent: '#34D399',
     background: '#101827', surface: '#1B2638', surfaceElevated: '#223247', surfaceMuted: '#152033',
     textPrimary: '#F1F5F9', textSecondary: '#CBD5E1', textMuted: '#CBD5E1',
-    border: '#344760', borderSubtle: '#29394C', borderStrong: '#465D77', divider: '#344760',
+    border: '#334155', controlBorder: '#64748B', borderSubtle: '#273548', borderStrong: '#465D77', divider: '#334155',
     success: '#6EE7B7', successSoft: '#15372F', warning: '#FBBF24', warningSoft: '#44351F',
-    danger: '#F87171', dangerSoft: '#44272F', dangerBorder: '#70414A', successBorder: '#285B4B', info: '#60A5FA', infoSoft: '#17345C',
-    disabled: '#61748C', overlay: 'rgba(2,8,20,0.66)', onPrimary: '#FFFFFF',
+    danger: '#F87171', dangerSoft: '#44272F', dangerIcon: '#F87171', dangerIconSoft: '#45262D', dangerBorder: '#70414A', successBorder: '#285B4B', info: '#60A5FA', infoSoft: '#17345C',
+    disabled: '#61748C', overlay: 'rgba(2,8,20,0.66)', onPrimary: '#052E22', onDanger: '#450A0A', onBrand: '#FFFFFF',
     inputBackground: '#152033', placeholder: '#94A3B8', skeletonBase: '#26364C', skeletonHighlight: '#384C66',
   },
 } as const;
@@ -28,7 +28,7 @@ export const getThemeColors = (darkMode: boolean): ThemeColorTokens | typeof col
 
 /** Semantic feature accents: stable pastel hues in Light and subdued surfaces in Dark. */
 export const featureColors = {
-  home: { light: { foreground: '#047857', background: '#D1FAE5' }, dark: { foreground: '#6EE7B7', background: '#17392F' } },
+  home: { light: { foreground: '#047857', background: '#E7F5EF' }, dark: { foreground: '#6EE7B7', background: '#153D32' } },
   timetable: { light: { foreground: '#1264D8', background: '#EFF6FF' }, dark: { foreground: '#75AFFF', background: '#1A3049' } },
   grades: { light: { foreground: '#E23D52', background: '#FFF0F1' }, dark: { foreground: '#FF8795', background: '#452A34' } },
   attendance: { light: { foreground: '#168A58', background: '#E8F8EF' }, dark: { foreground: '#5CDB9E', background: '#1D3A30' } },
@@ -48,8 +48,8 @@ export function getFeatureColors(feature: FeatureColorKey, darkMode: boolean) {
 export const C = {
   green: colors.light.primary, blue: colors.light.primary, blueDark: colors.light.primaryDark,
   navActive: colors.light.primarySoft, navActiveDark: colors.dark.primarySoft, navSelectedDark: colors.dark.primary,
-  navInactive: '#526783', navDarkIcon: '#C1D0E5', navBorder: colors.light.border,
-  dark: colors.light.textPrimary, text: '#25364E', muted: colors.light.textSecondary,
+  navInactive: colors.light.textSecondary, navDarkIcon: colors.dark.textSecondary, navBorder: colors.light.border,
+  dark: colors.light.textPrimary, text: colors.light.textPrimary, muted: colors.light.textSecondary,
   border: colors.light.border, canvas: colors.light.background, white: colors.light.surface,
   softGreen: colors.light.successSoft, danger: colors.light.danger,
 };
@@ -104,20 +104,32 @@ export const gradients = { primary: ['#047857', '#065F46', '#064E3B'], primaryLi
 export const brandGradient = gradients.primary;
 export const brandGradientLight = gradients.primaryLight;
 
-// One native sans-serif family across screens; sizes below define the shared type scale.
+// Inter is bundled locally so Android and iOS use the same real font faces.
+export const fontFamilies = { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' } as const;
+export function normalizeFontWeight(weight?: string | number) {
+  const value = String(weight ?? '400');
+  if (value === '500') return '500';
+  if (value === '600') return '600';
+  if (value === '700' || value === '800' || value === '900' || value === 'bold') return '700';
+  return '400';
+}
+export function fontFamilyForWeight(weight?: string | number) {
+  const normalized = normalizeFontWeight(weight);
+  return normalized === '500' ? fontFamilies.medium : normalized === '600' ? fontFamilies.semibold : normalized === '700' ? fontFamilies.bold : fontFamilies.regular;
+}
+
 export const typography = {
-  family: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }) || 'System',
-  size: { badge: 11, caption: 12, bodySmall: 12, label: 13, body: 14, bodyMedium: 14, bodyLarge: 15, card: 15, cardTitle: 16, section: 18, sectionTitle: 18, pageTitle: 24, title: 26, display: 32, amount: 32, amountSecondary: 19, navigation: 11, footer: 12 },
+  family: fontFamilies.regular,
+  families: fontFamilies,
+  size: { badge: 12, caption: 12, bodySmall: 12, label: 13, subtitle: 13, link: 13, tileLabel: 13, body: 14, bodyMedium: 14, bodyLarge: 15, card: 15, cardTitle: 16, section: 18, sectionTitle: 18, pageTitle: 24, screenTitle: 24, title: 26, display: 32, amount: 18, amountSecondary: 19, navigation: 12, navigationLabel: 12, footer: 12, button: 14 },
   lineHeight: { compact: 16, body: 20, comfortable: 24, title: 32, display: 38 },
   letterSpacing: { tight: -0.4, normal: 0, wide: 0.4 },
   weight: { regular: '400', medium: '500', semibold: '600', bold: '700' } as const,
   variants: {
-    pageTitle: { fontSize: 24, lineHeight: 32, fontWeight: '700' },
-    sectionTitle: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
-    cardTitle: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
-    body: { fontSize: 14, lineHeight: 20, fontWeight: '400' },
-    bodyStrong: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
-    caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
+    pageTitle: { fontSize: 24, lineHeight: 32, fontWeight: '600' }, screenTitle: { fontSize: 24, lineHeight: 32, fontWeight: '600' },
+    sectionTitle: { fontSize: 18, lineHeight: 24, fontWeight: '600' }, cardTitle: { fontSize: 16, lineHeight: 22, fontWeight: '500' },
+    body: { fontSize: 14, lineHeight: 20, fontWeight: '400' }, bodyStrong: { fontSize: 14, lineHeight: 20, fontWeight: '600' }, bodyMedium: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+    subtitle: { fontSize: 13, lineHeight: 18, fontWeight: '400' }, tileLabel: { fontSize: 13, lineHeight: 18, fontWeight: '500' }, caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' }, button: { fontSize: 14, lineHeight: 20, fontWeight: '600' }, link: { fontSize: 13, lineHeight: 18, fontWeight: '500' }, badge: { fontSize: 12, lineHeight: 16, fontWeight: '500' }, amount: { fontSize: 18, lineHeight: 24, fontWeight: '600' }, navigationLabel: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
   } as const,
 };
 
@@ -137,4 +149,5 @@ export const shadows = {
 export const cardShadow = shadows.card;
 export const animations = { press: 120, fade: 180, slide: 220, transition: 250, modal: 300, shimmer: 1600 } as const;
 export const dimensions = { breakpoints, maxContentWidth: breakpoints.contentMax, standardTouchTarget: 44 } as const;
+
 

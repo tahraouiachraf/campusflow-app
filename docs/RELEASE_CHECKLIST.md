@@ -9,7 +9,7 @@
 - [ ] Revue des modifications staged/unstaged et attribution avant commit.
 - [ ] Dépendances vérifiées avec `expo install --check` dans un environnement réseau fiable.
 - [ ] Audit `npm audit`/SBOM des dépendances et plan de correction documenté.
-- [ ] Version de sortie, `versionCode`, `versionName`, EAS remote version et notes de version confirmés.
+- [x] Configuration de version et logique de sélection du footer validées par tests. Version commerciale cible `1.0.0`; compteurs EAS lus en direct `9` Android et `8` iOS, prochains `10` et `9` avec autoIncrement. Le footer réel n’a pas encore été capturé après correctif.
 - [ ] Environnements développement, préproduction et production séparés; endpoints HTTPS vérifiés.
 
 ## Android / Google Play
@@ -158,3 +158,23 @@ Phase 15.2 : validations locales terminées; **NO GO recette cible et production
 - [ ] Lever les risques P0/P1 de sécurité, isolation API et signature release avant GO.
 
 Les captures Expo Go ne prouvent pas l’apparence du splash ni de l’icône dans une release Play/TestFlight. Aucune publication ou build EAS n’a été lancé.
+
+
+## Gestion des versions — 15 décembre 2026
+
+- [x] Les stores ont été confirmés sans version soumise, d’après la confirmation du propriétaire du compte.
+- [x] La version commerciale Expo et Android est `1.0.0`.
+- [x] La version commerciale n’est pas auto-incrémentée par EAS. `appVersionSource: remote` et `autoIncrement: true` gèrent les compteurs de build.
+- [x] Le code affiche une seule ligne dynamique au bas du Menu. Expo Go prend la version CampusFlow de `Constants.expoConfig.version`; les builds natifs utilisent `Application.nativeApplicationVersion` puis la configuration en fallback. Tests ciblés réussis.
+- [x] Capture réelle du Menu dans Expo Go sur l’émulateur Android : une ligne centrée `CampusFlow V1.0.0`, archivée dans `docs/captures/version-footer-menu-android.png`.
+- [ ] Vérifier le même rendu dans un binaire natif et relire les consoles des stores avant soumission. Les tests automatisés et la capture Expo Go ne remplacent pas ces validations.
+- [ ] Le risque P0 de signature et les contrôles NO GO précédents restent ouverts.
+
+## Vérification des stores et des versions — 15 décembre 2026
+
+- [x] Métadonnées version commerciale et compteurs EAS vérifiés en lecture seule.
+- [x] Déclaration du propriétaire reçue indiquant aucune version soumise à Google Play et aucune version/build dans App Store Connect.
+- [ ] Relire directement Play Console et App Store Connect, puis vérifier le plus grand code téléversé avant soumission.
+- [ ] Vérifier visuellement le footer en Expo Go et dans le prochain binaire natif autorisé.
+- Le dernier AAB EAS recensé porte `versionName 0.1.0` / `versionCode 9`; la configuration actuelle annonce `1.0.0` et le prochain `versionCode` distant devrait être `10`. Les métadonnées iOS du prochain artefact restent à vérifier.
+

@@ -8,7 +8,7 @@
 - Expo SDK déclaré : `~54.0.35`; dépendance installée observée précédemment : Expo `54.0.38`.
 - React Native : `0.81.5`; TypeScript strict.
 - Identifiant Android et iOS : `ma.campusflow.app`.
-- Version Expo et Gradle observée : `0.1.0`; `versionCode` natif local : `1`. L’EAS `appVersionSource` est `remote` avec `autoIncrement` en production : confirmer les valeurs réelles dans EAS/Play avant le prochain artefact; ne pas supposer qu’elles correspondent au natif local.
+- Version Expo et Gradle vérifiée le 15 décembre 2026 : 1.0.0; versionCode Android local : 9. Le package npm 0.1.0 est distinct de la version commerciale. Les compteurs EAS distants lus antérieurement sont Android 9 et iOS 8; Play Console doit encore confirmer le maximum téléversé.
 - Projet EAS configuré; profils `development`, `preview`, `production` présents.
 - Drapeaux Homework : activable en development/preview; écriture désactivée dans ces deux profils; lecture et écriture désactivées dans production. Grades reste désactivé.
 - URLs publiques configurées : `https://campusflow.ma/privacy-policy`, `/terms-of-use`, `/support`; contact `contact@campusflow.ma` (à vérifier dans les fiches store et pages réellement publiées).
@@ -27,14 +27,14 @@
 | Traductions | 219 clés littérales inspectées; aucun mapping littéral manquant selon le vérificateur |
 | `git diff --check`, `git diff --cached --check` | Réussis avant les dernières modifications dépendances/docs; relance finale requise |
 | npm audit | Baseline antérieure : 25 avis; après modifications Phase 15.4.0 : 23 avis, 0 critique, 2 élevés, 21 modérés. |
-| Android release local | Configuration Gradle met `signingConfigs.debug` sur `release` : bloquant pour un build local distribuable |
+| Signature Android | Gradle utilise maintenant signingConfigs.release, injecté par EAS. Validation du certificat de signature pour un AAB actuel encore nécessaire |
 | API auth/isolation live, appareil Android/iOS, App Review/TestFlight | Non exécutés; ne pas annoncer réussite |
 
 ## Bloqueurs et plan de levée
 
 | ID / priorité | Risque et preuve | Action de sortie | Validation attendue |
 |---|---|---|---|
-| PROD-01 / P0 | `android/app/build.gradle` associe la configuration `debug` à `release`. | Utiliser le mécanisme de signature EAS sécurisé pour la distribution; ne jamais committer une clé privée. Vérifier l’empreinte de l’AAB téléchargé et la comparer au certificat App Signing Play. | AAB natif de release validé par `bundletool`; signature conforme à Play; secrets non divulgués. |
+| PROD-01 / P0 | Le build release Gradle utilise signingConfigs.release prévu pour recevoir les credentials EAS. AAB actuel et empreinte de signature encore à vérifier. | Générer un artefact via le workflow autorisé, vérifier sa signature et comparer empreinte au certificat attendu dans Play. Ne jamais afficher ni committer la clé privée. | AAB natif vérifié et certificat correspondant au compte Play confirmé. |
 | PROD-02 / P0 | Les tests API backend dédiés passent mais aucune recette authentifiée n’a démontré l’isolation établissement/élève. | Exécuter la matrice de `docs/RECETTE_FONCTIONNELLE.md` sur backend de test, parent/élève, mêmes et autres établissements; aucun test intrusif en production. | Réponses attendues 401/403/404 sans fuite de données; journaux sans secret; preuves datées et pseudonymisées. |
 | PROD-03 / P1 | Audit npm après correctifs compatibles : 3 high + 22 moderate. Correctifs restants proposés impliquent des ruptures (Expo/RN/SVG) pour certaines dépendances. | Inventorier advisory et disponibilité amont; traiter par migration planifiée dans branche séparée, avec test de compatibilité SDK. Ne pas lancer `npm audit fix --force`. | Audit signé/horodaté et zéro high/critical ou acceptation documentée par propriétaire sécurité. |
 | PROD-04 / P1 | API réelle, profils, paiement, notification et devoirs non testés sur appareils. | Effectuer la recette du document fonctionnel en préproduction avec comptes de test, Android physique et iPhone/TestFlight. | Parcours parent/élève conformes, captures et versions d’appareil/commit consignées. |
@@ -82,3 +82,13 @@ Phase 15.4.0 : identité de marque mobile verte intégrée, mais publication dem
 ## Mise à jour Phase 15.4 — 14 décembre 2026
 
 La recette réelle est partielle : tests automatiques/export Android-iOS réussis; compilation APK debug Android réussie; rendu Expo Go Android limité à Onboarding et Login Light/Dark avec captures. Aucun parcours parent/élève ni API de production n’a été testé. iOS appareil/simulateur reste indisponible. L’Expo Doctor demeure à 17/18 sur le contrôle de synchronisation native/CNG. Cette recette ne clôt ni le risque de signature AAB, ni l’isolation serveur P0/P1, ni les advisories npm ouverts. État production maintenu **NO GO**.
+
+## Addendum de vérification — 15 décembre 2026
+
+Les constats antérieurs ci-dessus incluent des valeurs et indisponibilités historiques. Au contrôle du 15 décembre, `app.json` et `android/app/build.gradle` déclarent `1.0.0`; Gradle annonce `versionCode 9`. Le package npm `0.1.0` est distinct. Les compteurs EAS distants lus antérieurement sont Android 9 et iOS 8. Le profil EAS production conserve les compteurs distants avec auto-incrément.
+
+La configuration Gradle actuelle associe le build type `release` à `signingConfigs.release`, et non à `signingConfigs.debug`. Le commentaire du fichier prévoit l’injection du keystore par EAS. Cela ne valide pas la signature d’un AAB réel, qui reste un risque P0 jusqu’à comparaison de l’empreinte avec le certificat d’upload attendu.
+
+Le 15 décembre, TypeScript et les 14 suites `test:*` ont réussi. Expo install-check a validé les dépendances selon sa carte locale mais n’a pas pu joindre le service Expo. Expo Doctor et npm audit ont échoué à démarrer ou interroger leurs services à cause de `ENOTFOUND registry.npmjs.org`. Les deux exports JavaScript ont réussi avec `--no-bytecode`; l’export Hermes standard a été empêché par une erreur de permission d’écriture temporaire. Ces exports ne sont pas des builds natifs.
+
+Un émulateur Android a montré l’écran Accueil dans Expo Go, avec une session restaurée contenant des données personnelles. Aucune navigation fonctionnelle n’a été poursuivie. Aucune capture de recette ni validation d’API hébergée n’est revendiquée. La décision reste NO GO Android et iOS. Voir `FINAL_RELEASE_REPORT.md` et `LAUNCH_CHECKLIST.md`.

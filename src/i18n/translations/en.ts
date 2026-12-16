@@ -79,7 +79,8 @@ export const en: Record<string, string> = {
   'Utilisez au moins 8 caractères, avec des lettres et des chiffres.':'Use at least 8 characters, including letters and numbers.',
   'Les mots de passe ne correspondent pas.':'Passwords do not match.',
   'Modifier le mot de passe':'Change password',
-  'Se déconnecter':'Log out',
+  'Se déconnecter':'Sign out',
+  'Sign out':'Sign out',
   'Compte':'Account',
   'Voulez-vous vraiment vous déconnecter ?':'Are you sure you want to log out?',
   'Annuler':'Cancel',
@@ -345,7 +346,10 @@ Object.assign(en, {
   'Compte famille':'Family account',
   'Compte CampusFlow':'CampusFlow account',
   'Navigation':'Navigation',
+  'Fonctionnalités et navigation':'Features and navigation',
+  'Fonctionnalités':'Features',
   'Préférences':'Preferences',
+  'Navigation scolaire':'School navigation',
   'Apparence':'Appearance',
   'Mode clair':'Light mode',
   'Mode sombre':'Dark mode',
@@ -392,6 +396,7 @@ Object.assign(en, {
   'Vue d’ensemble':'Overview',
   'Bienvenue sur CampusFlow':'Welcome to CampusFlow',
   'Bienvenue':'Welcome back',
+  'Bon retour !':'Welcome back',
   'Retrouvez toutes les informations scolaires et familiales dans une seule application.':'Find all school and family information in one app.',
   'Passer':'Skip',
   'Suivez la scolarité de vos enfants':'Follow your children’s school progress',
@@ -403,7 +408,6 @@ Object.assign(en, {
   'Consultez les emplois du temps, les résultats, les présences et les informations de vos enfants.':'View your children’s timetables, grades, attendance and school updates.',
   'Restez en lien avec l’école':'Stay connected with your school',
   'Retrouvez les messages de l’établissement et consultez les informations de paiement disponibles.':'Read school messages and check available payment information.',
-  'Bienvenue 👋':'Welcome 👋',
   'Accédez à votre espace scolaire':'Sign in to your school account',
   'Connectez-vous à votre espace scolaire':'Sign in to your school account',
   'Identifiant (e-mail ou CIN)':'Username (email or ID number)',
@@ -642,6 +646,8 @@ Object.assign(en, {
   'Une adresse HTTPS est nécessaire pour vérifier votre session.':'An HTTPS address is required to verify your session.',
 });
 
+Object.assign(en, { 'Choisir une langue': 'Choose a language', 'Choisir l’apparence': 'Choose appearance', 'Clair': 'Light', 'Sombre': 'Dark', 'Système': 'System', 'Appliquer': 'Apply', 'Annuler': 'Cancel' });
+
 export default en;
 
 
@@ -660,4 +666,4 @@ Object.assign(en, {
   'Enregistrement impossible.':'Could not save.', 'Actualiser les devoirs':'Refresh homework', 'Actualisation de la synthèse impossible. Les données précédentes sont conservées.':'Could not refresh the summary. Previous data is kept.'
 });
 
-Object.assign(en, { 'évaluations publiées': 'published assessments' });
+Object.assign(en, { 'évaluations publiées': 'published assessments', 'Aucun dossier élève n’est associé à ce compte.': 'No student record is linked to this account.' });

@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppErrorState, AppLoadingState } from '@/components/FeedbackStates';
 import { AppEmptyState } from '@/components/EmptyState';
-import { animations, getLoadingPalette } from '../theme';
+import { C, animations, getLoadingPalette } from '../theme';
 import { MotionPreferenceProvider, useReducedMotion } from '@/shared/hooks/useMotionPreferences';
 export * from '../shared/components/FinanceComponents';
 export { useReducedMotion, useMotionPreferences } from '@/shared/hooks/useMotionPreferences';
@@ -66,7 +66,7 @@ export function SkeletonBlock({ width = '100%', height = 14, radius = 8, style }
   const translateX = progress.interpolate({ inputRange: [0, 1], outputRange: [-measuredWidth * 0.65, measuredWidth] });
   return <View
     accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-    onLayout={event => setMeasuredWidth(previous => previous === event.nativeEvent.layout.width ? previous : event.nativeEvent.layout.width)}
+    onLayout={event => { const nextWidth = event.nativeEvent.layout.width; setMeasuredWidth(previous => previous === nextWidth ? previous : nextWidth); }}
     style={[{ width, height, borderRadius: radius, backgroundColor: palette.skeleton, overflow: 'hidden' }, style]}
   >
     {!reduceMotion && measuredWidth > 0 ? <Animated.View pointerEvents="none" style={[skeletonStyles.shimmer, { width: Math.max(44, measuredWidth * 0.65), transform: [{ translateX }] }]}>
@@ -218,7 +218,7 @@ export function LoadingOrEmpty({ loading, emptyText = 'Aucune donnée financièr
 const skeletonStyles = StyleSheet.create({
   shimmer: { position: 'absolute', top: 0, bottom: 0, left: 0 },
   rows: { width: '100%' },
-  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#E2EAF5' },
+  row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.border },
   lastRow: { borderBottomWidth: 0 },
   studentRow: { minHeight: 76 },
   courseRow: { minHeight: 76 },

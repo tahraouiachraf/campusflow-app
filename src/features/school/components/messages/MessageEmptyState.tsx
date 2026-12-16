@@ -4,7 +4,7 @@ import { CampusIcon } from '@/components/CampusIcon';
 import { EmptyState } from '@/components/EmptyState';
 import type { MessagesStyles } from './messages.styles';
 
-export function MessageEmptyState({ unreadOnly, noResults = false, hasMore = false, styles, accent, reduceMotion = true }: { unreadOnly: boolean; noResults?: boolean; hasMore?: boolean; styles: MessagesStyles; accent: string; reduceMotion?: boolean }) {
+export function MessageEmptyState({ unreadOnly, noResults = false, hasMore = false, styles, accent, onAccent, reduceMotion = true }: { unreadOnly: boolean; noResults?: boolean; hasMore?: boolean; styles: MessagesStyles; accent: string; onAccent: string; reduceMotion?: boolean }) {
   const progress = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
   useEffect(() => {
     if (reduceMotion) { progress.stopAnimation(); progress.setValue(1); return; }
@@ -18,7 +18,8 @@ export function MessageEmptyState({ unreadOnly, noResults = false, hasMore = fal
       <View pointerEvents="none" style={[styles.artDot, { top: 7, left: 17 }]} />
       <View pointerEvents="none" style={[styles.artDot, { right: 12, top: 24, width: 8, height: 8 }]} />
       <View style={styles.artCircle}><CampusIcon name="mail" size={36} color={accent} /></View>
-      <View style={styles.artCheck}><CampusIcon name="check" size={13} color="#FFFFFF" /></View>
+      <View style={styles.artCheck}><CampusIcon name="check" size={13} color={onAccent} /></View>
     </Animated.View>
   } />;
 }
+

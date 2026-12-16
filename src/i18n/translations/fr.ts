@@ -34,6 +34,10 @@ Object.assign(fr, {
   "Adresse e-mail": "Adresse e-mail",
   "Modifier le mot de passe": "Modifier le mot de passe",
   "Compte": "Compte",
+  "Sign out": "Se déconnecter",
+  "Fonctionnalités et navigation": "Fonctionnalités et navigation",
+  "Fonctionnalités": "Fonctionnalités",
+  "Préférences": "Préférences",
   "Masquer le mot de passe": "Masquer le mot de passe",
   "Afficher le mot de passe": "Afficher le mot de passe",
   "Consultez les dossiers scolaires de vos enfants": "Consultez les dossiers scolaires de vos enfants",
@@ -45,7 +49,6 @@ Object.assign(fr, {
   "Aucun commentaire.": "Aucun commentaire.",
   "Consulter le dossier": "Consulter le dossier",
   "Adresse de l’application": "Adresse de l’application",
-  "Bienvenue 👋": "Bienvenue 👋",
   "Identifiant": "Identifiant",
   "Identifiant (e-mail ou CIN)": "Identifiant (e-mail ou CIN)",
   "Mot de passe": "Mot de passe",
@@ -66,6 +69,7 @@ Object.assign(fr, {
   "Retour": "Retour",
   "Bonjour": "Bonjour",
   "Bienvenue sur votre espace scolaire": "Bienvenue sur votre espace scolaire",
+  "Bon retour !": "Bon retour !",
   "Tout votre espace": "Tout votre espace",
   "Emploi du temps hebdomadaire": "Emploi du temps hebdomadaire",
   "Emploi du temps": "Emploi du temps",
@@ -98,6 +102,7 @@ Object.assign(fr, {
   "Prestations": "Prestations",
   "Reste": "Reste",
   "Navigation": "Navigation",
+  "Navigation scolaire": "Navigation scolaire",
   "Apparence": "Apparence",
   "Mode sombre": "Mode sombre",
   "Langue": "Langue",
@@ -113,5 +118,9 @@ Object.assign(fr, {
   "Absent": "Absent",
   "En retard": "En retard",
 });
+
+Object.assign(fr, { 'Aucun dossier élève n’est associé à ce compte.': 'Aucun dossier élève n’est associé à ce compte.' });
+
+Object.assign(fr, { 'Choisir une langue': 'Choisir une langue', 'Choisir l’apparence': 'Choisir l’apparence', 'Clair': 'Clair', 'Sombre': 'Sombre', 'Système': 'Système', 'Appliquer': 'Appliquer', 'Annuler': 'Annuler' });
 
 export default fr;

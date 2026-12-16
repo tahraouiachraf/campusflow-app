@@ -124,7 +124,7 @@ function RelatedSectionsNavigation({ page, setPage, showHomework, darkMode }: { 
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, paddingVertical: 2 }} accessibilityLabel={t(language, 'Navigation scolaire')}>
     {items.map(item => {
       const selected = item.route === activeRoute;
-      return <Pressable key={item.route} accessibilityRole="button" accessibilityLabel={t(language, item.label)} accessibilityState={{ selected }} onPress={() => setPage(item.route)} style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: selected ? palette.accent : palette.border, backgroundColor: selected ? palette.accent : palette.surface, opacity: pressed ? 0.78 : 1 })}>
+      return <Pressable key={item.route} accessibilityRole="button" accessibilityLabel={t(language, item.label)} accessibilityState={{ selected }} onPress={() => setPage(item.route)} style={({ pressed }) => ({ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1, borderColor: selected ? palette.accent : palette.controlBorder, backgroundColor: selected ? palette.accent : palette.surface, opacity: pressed ? 0.78 : 1 })}>
         <CampusIcon name={item.icon} size={17} color={selected ? palette.onAccent : palette.muted} />
         <Text style={{ color: selected ? palette.onAccent : palette.muted, fontSize: 12, fontWeight: selected ? '800' : '700' }}>{t(language, item.label)}</Text>
       </Pressable>;

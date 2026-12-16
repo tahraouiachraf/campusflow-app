@@ -109,3 +109,7 @@ Cette actualisation remplace le constat initial « aucun AVD/appareil » ci-dess
 Seuls les scénarios visuels de lancement onboarding, action Ignorer → Login et thème système Light/Dark sont passés dans Expo Go. Les scénarios parent/élève et tous les modules authentifiés demeurent bloqués : l’URL mobile configurée est la production `https://campusflow.ma`, aucune API/base de recette et aucun compte fictif parent/élève ne sont fournis. Aucune requête de test ne sera envoyée en production. Aucun appareil iOS, Xcode, simulateur iOS ou build iOS n’est disponible sur cet hôte Windows. Les tailles tablette, lecteur d’écran, Reduce Motion, taille de texte, erreurs réseau et tests de performance ne sont pas exécutés.
 
 **Décision Phase 15.4 :** recette partielle; la couverture fonctionnelle Android/iOS n’est pas complète. **Phase 15.5 : NO GO** tant que l’API/les comptes de recette, le lancement natif Android, la validation iOS et les risques P0/P1 de sécurité/signature ne sont pas levés.
+
+## Addendum de recette — 15 décembre 2026
+
+Les 14 suites de vérification locales réussissent. Un affichage de l’Accueil dans Expo Go sur un émulateur Android a été observé. La session possédait un compte déjà connecté avec des données réelles. Aucun parcours de données n’a été ouvert et aucune action métier n’a été effectuée. Les scénarios Parent, Élève, absence d’enfant, sélection, paiements, messages, devoirs et déconnexion restent à exécuter en préproduction avec comptes fictifs. Aucune recette iOS n’a été réalisée.

@@ -21,7 +21,7 @@ export function createSchoolStyles(p: SchoolPalette) {
     serviceTitle: { color: p.title, fontSize: 13, lineHeight: 18, fontWeight: '800' },
     serviceDescription: { color: p.muted, fontSize: 10, lineHeight: 15 },
     badge: { minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: p.danger, alignItems: 'center', justifyContent: 'center' },
-    badgeText: { color: '#FFFFFF', fontSize: 8, fontWeight: '900' },
+    badgeText: { color: p.dangerText, fontSize: 8, fontWeight: '900' },
     surfaceCard: { borderRadius: 19, borderWidth: 1, borderColor: p.border, backgroundColor: p.surface, padding: 15, gap: 13 },
     surfaceHeader: { flexDirection: 'row', alignItems: 'center', gap: 9 },
     smallIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: p.iconBlueBg, alignItems: 'center', justifyContent: 'center' },
@@ -29,9 +29,9 @@ export function createSchoolStyles(p: SchoolPalette) {
     meta: { color: p.muted, fontSize: 11, lineHeight: 16 },
     separator: { height: StyleSheet.hairlineWidth, backgroundColor: p.border },
     monthSelector: { gap: 8, paddingRight: 8 },
-    monthControl: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40, borderRadius: 13, borderWidth: 1, borderColor: p.border, backgroundColor: p.surfaceSoft, paddingHorizontal: 5 },
+    monthControl: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40, borderRadius: 13, borderWidth: 1, borderColor: p.controlBorder, backgroundColor: p.surfaceSoft, paddingHorizontal: 5 },
     monthArrow: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }, monthArrowDisabled: { opacity: 0.35 }, monthHeading: { color: p.title, fontSize: 13, fontWeight: '800', textTransform: 'capitalize' },
-    monthChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 13, borderWidth: 1, borderColor: p.border, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center' },
+    monthChip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 13, borderWidth: 1, borderColor: p.controlBorder, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center' },
     monthChipActive: { backgroundColor: p.iconBlueBg, borderColor: p.accent },
     monthText: { color: p.muted, fontSize: 10, fontWeight: '700' },
     monthTextActive: { color: p.accent },
@@ -42,7 +42,7 @@ export function createSchoolStyles(p: SchoolPalette) {
     statIcon: { width: 23, height: 23, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
     statLabel: { color: p.muted, fontSize: 11, fontWeight: '700' },
     statValue: { color: p.title, fontSize: 18, lineHeight: 22, fontWeight: '800' },
-    attendanceFilters: { gap: 7, paddingVertical: 2 }, attendanceFilter: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: p.border, backgroundColor: p.surface }, attendanceFilterActive: { borderColor: p.accent, backgroundColor: p.iconBlueBg }, attendanceFilterText: { color: p.muted, fontSize: 12, fontWeight: '700' }, attendanceFilterTextActive: { color: p.accent }, selectedDayLabel: { color: p.title, fontSize: 11, fontWeight: '700' },
+    attendanceFilters: { gap: 7, paddingVertical: 2 }, attendanceFilter: { minHeight: 44, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: p.controlBorder, backgroundColor: p.surface }, attendanceFilterActive: { borderColor: p.accent, backgroundColor: p.iconBlueBg }, attendanceFilterText: { color: p.muted, fontSize: 12, fontWeight: '700' }, attendanceFilterTextActive: { color: p.accent }, selectedDayLabel: { color: p.title, fontSize: 11, fontWeight: '700' },
     eventCard: { minHeight: 67, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 15, borderWidth: 1, borderColor: p.border, backgroundColor: p.surface, padding: 12 },
     eventIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
     eventCopy: { flex: 1, minWidth: 0, gap: 3 },
@@ -61,3 +61,4 @@ export function createSchoolStyles(p: SchoolPalette) {
 }
 
 export type SchoolStyles = ReturnType<typeof createSchoolStyles>;
+

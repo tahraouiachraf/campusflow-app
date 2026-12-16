@@ -63,7 +63,7 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
       {!showError && error && messages.length > 0 ? <AppErrorState title="Actualisation des messages impossible. Les données précédentes sont conservées." description={error} onRetry={onRetry} retrying={loading || refreshing} darkMode={darkMode} compact style={styles.error} /> : null}
 
       {!initialLoading && !showError && visibleMessages.length === 0 ? <View style={styles.emptyWrap}>
-        <MessageEmptyState unreadOnly={filter === 'unread'} noResults={searching} hasMore={canLoadMore} styles={styles} accent={palette.accent} reduceMotion={reduceMotion} />
+        <MessageEmptyState unreadOnly={filter === 'unread'} noResults={searching} hasMore={canLoadMore} styles={styles} accent={palette.accent} onAccent={palette.onAccent} reduceMotion={reduceMotion} />
         {searching && canLoadMore ? <TouchableOpacity accessibilityRole="button" onPress={onLoadMore} style={styles.loadMore}><Text style={styles.loadMoreText}>{t(language, 'Charger la suite')}</Text></TouchableOpacity> : null}
       </View> : null}
 
@@ -76,3 +76,5 @@ export function MessagesScreen({ messages, unreadCount, schoolName, loading, err
     </ScrollView>
   </View>;
 }
+
+

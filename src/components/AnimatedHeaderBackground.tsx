@@ -51,7 +51,7 @@ export function AnimatedHeaderBackground({ darkMode, visible = true, animated = 
   const glowOpacity = glow.interpolate({ inputRange: [0, 1], outputRange: [0.65, 0.95] });
 
   return <View pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" onLayout={event => setHeight(Math.max(1, event.nativeEvent.layout.height))} style={StyleSheet.absoluteFill}>
-    <Animated.View style={[styles.glow, { width: viewWidth * 0.64, height: viewWidth * 0.64, opacity: glowOpacity, transform: [{ translateX: viewWidth * 0.17 }, { translateY: -viewWidth * 0.35 }, { scale: glowScale }] }]} />
+    <Animated.View style={[styles.glow, { width: viewWidth * 0.64, height: viewWidth * 0.64, backgroundColor: palette.accent, opacity: glowOpacity, transform: [{ translateX: viewWidth * 0.17 }, { translateY: -viewWidth * 0.35 }, { scale: glowScale }] }]} />
     <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: x1 }, { translateY: y1 }] }]}>
       <Svg width={viewWidth} height={viewHeight} viewBox={`0 0 ${viewWidth} ${viewHeight}`}>
         <Defs>
@@ -76,5 +76,5 @@ export function AnimatedHeaderBackground({ darkMode, visible = true, animated = 
 }
 
 const styles = StyleSheet.create({
-  glow: { position: 'absolute', top: -40, right: -40, borderRadius: 999, backgroundColor: '#10B981', opacity: 0.06 },
+  glow: { position: 'absolute', top: -40, right: -40, borderRadius: 999, backgroundColor: 'transparent', opacity: 0.06 },
 });
