@@ -26,7 +26,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
     const responsive = useResponsive();
     const themeColors = getThemeColors(darkMode);
     const privacyUrl = getValidLegalUrl(getConfiguredLegalUrl('privacyPolicy'));
-    const visibleMenuItems = MENU_NAVIGATION_ITEMS.filter(item => (showFamilyNavigation || item.key !== 'students') && (isSupportedProfile || item.key === 'home' || item.key === 'profile'));
+    const visibleMenuItems = MENU_NAVIGATION_ITEMS.filter(item => (showFamilyNavigation || item.key !== 'students') && ((showFamilyNavigation || isStudentAccount) || item.key !== 'announcements') && (isSupportedProfile || item.key === 'home' || item.key === 'profile'));
     const featureMenuItems = visibleMenuItems.filter(item => item.key !== 'school');
     const schoolMenuItems = visibleMenuItems.filter(item => item.key === 'school');
     const confirmLogout = () => setLogoutConfirmationVisible(true);
@@ -54,7 +54,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
             </MenuSection> : null}
             <MenuSection title={t(language, 'Préférences')} darkMode={darkMode}>
                 <MenuItem title={t(language, 'Apparence')} subtitle={t(language, appearanceMode === 'system' ? 'Système' : appearanceMode === 'dark' ? 'Sombre' : 'Clair')} icon={appearanceMode === 'dark' ? 'moon' : 'sun'} darkMode={darkMode} showChevron accessibilityLabel={t(language, 'Apparence') + ': ' + t(language, appearanceMode === 'system' ? 'Système' : appearanceMode === 'dark' ? 'Sombre' : 'Clair')} onPress={() => { setDraftAppearance(appearanceMode); setAppearanceSheetVisible(true); }} />
-                <MenuItem title={t(language, 'Langue')} subtitle={language === 'fr' ? t(language, 'Français') : 'English'} icon="language" darkMode={darkMode} showChevron accessibilityLabel={t(language, 'Langue') + ': ' + (language === 'fr' ? t(language, 'Français') : 'English')} accessibilityState={{ expanded: languageSheetVisible }} onPress={() => { setDraftLanguage(language); setLanguageSheetVisible(true); }} separator={false} />
+                <MenuItem title={t(language, 'Langue')} subtitle={language === 'fr' ? t(language, 'Français') : language === 'ar' ? 'العربية' : 'English'} icon="language" darkMode={darkMode} showChevron accessibilityLabel={t(language, 'Langue') + ': ' + (language === 'fr' ? t(language, 'Français') : language === 'ar' ? 'العربية' : 'English')} accessibilityState={{ expanded: languageSheetVisible }} onPress={() => { setDraftLanguage(language); setLanguageSheetVisible(true); }} separator={false} />
             </MenuSection>
             <MenuSection title={t(language, 'Compte')} darkMode={darkMode}>
                 <MenuItem title={t(language, 'Politique de confidentialité')} icon="shield" showChevron darkMode={darkMode} onPress={openPrivacy} />
@@ -63,7 +63,7 @@ export function MenuScreen({ name, schoolName, avatarUrl, unreadCount, darkMode,
             <AppFooter variant="application" darkMode={darkMode} />
         </ScrollView>
         <LogoutConfirmation visible={logoutConfirmationVisible} colors={themeColors} language={language} onClose={() => setLogoutConfirmationVisible(false)} onConfirm={() => { setLogoutConfirmationVisible(false); logout(); }} />
-        <PreferenceSheet visible={languageSheetVisible} title={t(language, 'Choisir une langue')} options={[{ value: 'fr', label: t(language, 'Français') }, { value: 'en', label: 'English' }]} selected={draftLanguage} colors={themeColors} onSelect={setDraftLanguage} onClose={() => setLanguageSheetVisible(false)} onConfirm={() => { changeLanguage(draftLanguage); setLanguageSheetVisible(false); }} language={language} />
+        <PreferenceSheet visible={languageSheetVisible} title={t(language, 'Choisir une langue')} options={[{ value: 'fr', label: t(language, 'Français') }, { value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]} selected={draftLanguage} colors={themeColors} onSelect={setDraftLanguage} onClose={() => setLanguageSheetVisible(false)} onConfirm={() => { changeLanguage(draftLanguage); setLanguageSheetVisible(false); }} language={language} />
         <PreferenceSheet visible={appearanceSheetVisible} title={t(language, 'Choisir l’apparence')} options={[{ value: 'light', label: t(language, 'Clair') }, { value: 'dark', label: t(language, 'Sombre') }, { value: 'system', label: t(language, 'Système') }]} selected={draftAppearance} colors={themeColors} onSelect={setDraftAppearance} onClose={() => setAppearanceSheetVisible(false)} onConfirm={() => { onSelectAppearance(draftAppearance); setAppearanceSheetVisible(false); }} language={language} />
     </View>;
 }
@@ -107,3 +107,4 @@ const s = {
     root: { flex: 1 as const, width: '100%' as const },
     scroll: { paddingHorizontal: spacing.page, paddingTop: 25, paddingBottom: 32, width: '100%' as const, maxWidth: 620, alignSelf: 'center' as const },
 };
+

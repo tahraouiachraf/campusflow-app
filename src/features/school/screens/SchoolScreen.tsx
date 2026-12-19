@@ -199,7 +199,7 @@ function AttendanceCalendar({ month, items, language, darkMode, selectedDay, onS
   const palette = getSchoolPalette(darkMode);
   const [year, monthNumber] = month.split('-').map(Number);
   if (!year || !monthNumber) return null;
-  const weekStartsOn = language === 'fr' ? 1 : 0;
+  const weekStartsOn = language === 'en' ? 0 : 1;
   const offset = (new Date(year, monthNumber - 1, 1).getDay() - weekStartsOn + 7) % 7;
   const dayCount = new Date(year, monthNumber, 0).getDate();
   const cells = [...Array(offset).fill(null), ...Array.from({ length: dayCount }, (_, index) => index + 1)];
@@ -210,7 +210,7 @@ function AttendanceCalendar({ month, items, language, darkMode, selectedDay, onS
     const day = date.getDate();
     statusByDay.set(day, [...(statusByDay.get(day) ?? []), item.status]);
   });
-  const weekDays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + ((weekStartsOn + index) % 7)))));
+  const weekDays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + ((weekStartsOn + index) % 7)))));
   return <View accessibilityLabel={t(language, 'Calendrier des présences')} style={{ marginTop: 4, marginBottom: 8 }}>
     <View style={{ flexDirection: 'row', marginBottom: 4 }}>{weekDays.map((label, index) => <Text key={`${label}-${index}`} style={{ width: '14.285%', color: palette.calendarText, fontSize: 11, fontWeight: '600', textAlign: 'center' }}>{label}</Text>)}</View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{cells.map((day, index) => {
@@ -220,7 +220,7 @@ function AttendanceCalendar({ month, items, language, darkMode, selectedDay, onS
       const kinds = statuses.map(attendanceKind);
       const tone = kinds.includes('absence') ? palette.attendanceAbsent : kinds.includes('late') ? palette.attendanceLate : kinds.includes('present') ? palette.attendancePresent : null;
       const selected = selectedDay === dateKey;
-      const dateLabel = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${dateKey}T12:00:00Z`));
+      const dateLabel = new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${dateKey}T12:00:00Z`));
       return <View key={day} style={{ width: '14.285%', height: 48, alignItems: 'center', justifyContent: 'center' }}><Pressable accessibilityRole="button" accessibilityLabel={`${dateLabel}${statuses.length ? ` · ${statuses.join(', ')} · ${statuses.length} ${t(language, 'événements')}` : ` · ${t(language, 'Aucun événement enregistré')}`}`} accessibilityState={{ selected }} onPress={() => onSelectDay(dateKey)} hitSlop={3} style={{ width: '100%', height: 48, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: selected ? palette.accent : tone ? palette.calendarCell : 'transparent', borderWidth: selected ? 1 : tone ? 1 : 0, borderColor: selected ? palette.accent : tone ?? 'transparent', alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: selected ? palette.onAccent : tone ?? palette.calendarText, fontSize: 13, fontWeight: selected || tone ? '700' : '400' }}>{day}</Text>{statuses.length > 1 ? <View style={{ position: 'absolute', right: -2, top: -2, minWidth: 13, height: 13, borderRadius: 7, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: palette.onAccent, fontSize: 10, fontWeight: '800' }}>{statuses.length}</Text></View> : null}</View></Pressable></View>;
     })}</View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 5, marginTop: 7 }}>{([[palette.attendancePresent, 'Présent'], [palette.attendanceAbsent, 'Absent'], [palette.attendanceLate, 'En retard']] as const).map(([color, label]) => <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }} /><Text style={{ color: palette.calendarText, fontSize: 11 }}>{t(language, label)}</Text></View>)}</View>
@@ -261,6 +261,9 @@ function availableMonths(startsOn: string, endsOn: string) {
   for (let date = start; date <= end && result.length < 16; date = new Date(date.getFullYear(), date.getMonth() + 1, 1)) result.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
   return result.reverse();
 }
-function formatMonth(key: string, language: Language) { const [year, month] = key.split('-').map(Number); return new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { month: 'short', year: '2-digit' }).format(new Date(year, month - 1, 1)); }
-function formatDate(value: string, language: Language) { const date = parseLocalDate(value.slice(0, 10)); return date ? new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : value; }
+function formatMonth(key: string, language: Language) { const [year, month] = key.split('-').map(Number); return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', { month: 'short', year: '2-digit' }).format(new Date(year, month - 1, 1)); }
+function formatDate(value: string, language: Language) { const date = parseLocalDate(value.slice(0, 10)); return date ? new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : value; }
 function translateAttendance(value: string, language: Language) { switch (value) { case 'absent': return t(language, 'Absent'); case 'present': return t(language, 'Présent'); case 'late': return t(language, 'En retard'); default: return value; } }
+
+
+

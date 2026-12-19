@@ -30,14 +30,14 @@ export function summarizeAttendance(items: readonly AttendanceItem[]) {
   return summary;
 }
 
-export function formatSchoolTime(value: string, language: 'fr' | 'en') {
+export function formatSchoolTime(value: string, language: 'fr' | 'en' | 'ar') {
   const match = /^(\d{1,2}):(\d{2})/.exec(value);
   if (!match) return value;
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
   if (hours > 23 || minutes > 59) return value;
   const time = new Date(2024, 0, 1, hours, minutes);
-  return new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', {
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
   }).format(time);
@@ -67,3 +67,5 @@ export function nearestOutstandingDueDate(finance: StudentFinance | null) {
     .sort();
   return dates[0] ?? null;
 }
+
+

@@ -668,3 +668,4 @@ Object.assign(en, {
 });
 
 Object.assign(en, { 'évaluations publiées': 'published assessments', 'Aucun dossier élève n’est associé à ce compte.': 'No student record is linked to this account.' });
+Object.assign(en, { 'Actualités': 'News', 'Les dernières informations de votre établissement': 'The latest updates from your school', 'Lire la suite': 'Read more', 'Voir tout': 'View all', 'Actualités indisponibles.': 'News unavailable.', 'Aucune actualité disponible': 'No news available', 'Les publications de votre établissement apparaîtront ici.': 'Your school’s announcements will appear here.', 'Cette actualité est devenue inaccessible.': 'This announcement is no longer available.', 'Retour aux actualités': 'Back to news' });

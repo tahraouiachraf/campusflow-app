@@ -1,0 +1,26 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '../../..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const api = read('src/features/announcements/announcementsApi.ts');
+const screens = read('src/features/announcements/AnnouncementScreens.tsx');
+const routes = read('src/navigation/routes.ts');
+const home = read('src/features/home/screens/HomeScreen.tsx');
+const menu = read('src/features/menu/screens/MenuScreen.tsx');
+const translations = ['fr', 'en', 'ar'].map(lang => read(`src/i18n/translations/${lang}.ts`));
+
+assert.match(api, /\/announcements\?/);
+assert.match(api, /\/announcements\/\$\{encodeURIComponent\(id\)\}/);
+assert.match(screens, /result\.items\.slice\(0, 2\)/);
+assert.match(screens, /FlatList/);
+assert.match(screens, /onEndReached/);
+assert.match(screens, /RefreshControl/);
+assert.match(screens, /Authorization: `Bearer \$\{token\}`/);
+assert.match(screens, /AppState\.addEventListener/);
+assert.match(routes, /'announcements' \| 'announcementDetail'/);
+assert.match(routes, /profile === 'parent' \|\| profile === 'student'/);
+assert.match(home, /<NewsHomePreview/);
+assert.match(menu, /item\.key !== 'announcements'/);
+for (const dictionary of translations) assert.match(dictionary, /'Actualités'|"Actualités"/);
+console.log('Announcements mobile checks passed.');

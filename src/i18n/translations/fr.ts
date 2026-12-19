@@ -124,4 +124,6 @@ Object.assign(fr, { 'Aucun dossier élève n’est associé à ce compte.': 'Auc
 
 Object.assign(fr, { 'Choisir une langue': 'Choisir une langue', 'Choisir l’apparence': 'Choisir l’apparence', 'Clair': 'Clair', 'Sombre': 'Sombre', 'Système': 'Système', 'Appliquer': 'Appliquer', 'Annuler': 'Annuler' });
 
+Object.assign(fr, { 'Actualités': 'Actualités', 'Les dernières informations de votre établissement': 'Les dernières informations de votre établissement', 'Lire la suite': 'Lire la suite', 'Actualités indisponibles.': 'Actualités indisponibles.', 'Aucune actualité disponible': 'Aucune actualité disponible', 'Les publications de votre établissement apparaîtront ici.': 'Les publications de votre établissement apparaîtront ici.', 'Cette actualité est devenue inaccessible.': 'Cette actualité est devenue inaccessible.', 'Retour aux actualités': 'Retour aux actualités' });
+
 export default fr;

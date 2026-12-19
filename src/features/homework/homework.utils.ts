@@ -18,9 +18,10 @@ export function formatHomeworkDueDate(value: string | null, language: Language):
   const [year, month, day] = value.split('-').map(Number);
   const date = new Date(year, month - 1, day, 12, 0, 0, 0);
   if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '—';
-  return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 
 export function homeworkStatusTone(status: HomeworkStatus): 'success' | 'warning' | 'danger' {
   return status === 'completed' ? 'success' : status === 'overdue' ? 'danger' : 'warning';
 }
+
