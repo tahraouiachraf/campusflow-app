@@ -6,9 +6,9 @@ export type BottomTab = 'home' | 'students' | 'school' | 'messages' | 'profile';
 
 export type AppRoute =
   | 'home' | 'children' | 'finance' | 'school' | 'timetable' | 'attendance' | 'learning'
-  | 'homework' | 'homeworkDetail' | 'transport' | 'messages' | 'profile';
+  | 'homework' | 'homeworkDetail' | 'transport' | 'messages' | 'announcements' | 'announcementDetail' | 'profile';
 
-export type MenuDestination = BottomTab | 'finance';
+export type MenuDestination = BottomTab | 'finance' | 'announcements';
 
 export const BOTTOM_NAVIGATION_ITEMS: readonly { key: BottomTab; label: string; icon: CampusIconName }[] = [
   { key: 'home', label: 'Accueil', icon: 'home' },
@@ -24,6 +24,7 @@ export const MENU_NAVIGATION_ITEMS: readonly { key: MenuDestination; label: stri
   { key: 'school', label: 'Vie scolaire', icon: 'schoolLife', colorKey: 'school' },
   { key: 'finance', label: 'Paiements', icon: 'payments', colorKey: 'finance' },
   { key: 'messages', label: 'Messages', icon: 'message', colorKey: 'messages' },
+  { key: 'announcements', label: 'Actualités', icon: 'megaphone', colorKey: 'school' },
   { key: 'profile', label: 'Mon profil', icon: 'profile', colorKey: 'profile' },
 ];
 
@@ -41,6 +42,8 @@ export const ROUTE_PRESENTATION: Record<AppRoute, {
   homeworkDetail: { title: 'Détail du devoir', icon: 'grades', showPageHeader: true, bottomTab: 'school' },
   transport: { title: 'Transport scolaire', icon: 'transport', showPageHeader: true, bottomTab: 'school' },
   messages: { title: 'Messages', subtitle: 'Restez en contact avec votre établissement', icon: 'message', showPageHeader: true, bottomTab: 'messages' },
+  announcements: { title: 'Actualités', subtitle: 'Les informations de votre établissement', icon: 'megaphone', showPageHeader: true, bottomTab: null },
+  announcementDetail: { title: 'Actualité', icon: 'megaphone', showPageHeader: true, bottomTab: null },
   profile: { title: 'Mon profil', showPageHeader: true, bottomTab: 'profile' },
 };
 
@@ -50,6 +53,7 @@ export const ROOT_ROUTE_BY_TAB: Record<BottomTab, AppRoute> = {
 
 export function routeFromMenuDestination(destination: MenuDestination): AppRoute {
   if (destination === 'finance') return 'finance';
+  if (destination === 'announcements') return 'announcements';
   return ROOT_ROUTE_BY_TAB[destination];
 }
 
@@ -66,6 +70,7 @@ export function schoolPageFromRoute(route: AppRoute): SchoolPage | null {
 export function isRouteAllowed(route: AppRoute, profile: MobileAccountProfile, canViewTransport: boolean, canViewGrades: boolean, canViewHomework = false): boolean {
   if (profile === 'unsupported') return route === 'home' || route === 'profile';
   if (route === 'children') return profile === 'parent';
+  if (route === 'announcements' || route === 'announcementDetail') return profile === 'parent' || profile === 'student';
   if (route === 'transport') return canViewTransport;
   if (route === 'learning') return canViewGrades;
   if (route === 'homework' || route === 'homeworkDetail') return canViewHomework && (profile === 'parent' || profile === 'student');

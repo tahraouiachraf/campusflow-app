@@ -43,23 +43,23 @@ type Props = {
   openMessages: () => void;
 };
 
-function formatPeriod(value: string, language: 'fr' | 'en') {
+function formatPeriod(value: string, language: 'fr' | 'en' | 'ar') {
   const match = /^(\d{4})-(\d{2})$/.exec(value);
   if (!match) return '';
   const date = new Date(Number(match[1]), Number(match[2]) - 1, 1, 12);
-  return new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { month: 'long', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', { month: 'long', year: 'numeric' }).format(date);
 }
 
-function formatDate(value: string, language: 'fr' | 'en') {
+function formatDate(value: string, language: 'fr' | 'en' | 'ar') {
   const date = new Date(`${value}T12:00:00`);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short' }).format(date);
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short' }).format(date);
 }
 
-function formatMessageDate(value: string, language: 'fr' | 'en') {
+function formatMessageDate(value: string, language: 'fr' | 'en' | 'ar') {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'en' ? 'en-US' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
 function Metric({ label, value, tone, darkMode }: { label: string; value: number; tone: 'success' | 'danger' | 'warning' | 'info'; darkMode: boolean }) {
@@ -156,3 +156,5 @@ export function HomeDashboardSections({ student, attendance, attendanceLoading, 
     </AppSection>
   </>;
 }
+
+

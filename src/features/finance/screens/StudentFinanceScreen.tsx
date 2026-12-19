@@ -45,7 +45,7 @@ export function StudentFinanceScreen({ student, students, studentTotal, onStuden
   const [selectedMonth, setSelectedMonth] = useState<MonthlyPayment | NonMonthlyPaymentGroup | null>(null);
   React.useEffect(() => { setSelectedMonth(null); }, [scopeKey]);
   const narrow = width < 360;
-  const languageCode = language === 'en' ? 'en' : 'fr';
+  const languageCode = language === 'ar' ? 'ar' : language === 'en' ? 'en' : 'fr';
 
   if (!finance && loading) return <AppLoadingState><FinanceLoadingSkeleton /></AppLoadingState>;
   if (!finance) return <View style={[ui.emptyWrap, { backgroundColor: palette.surface, borderColor: palette.border }]}>{hasError ? <AppErrorState title="Situation financière indisponible." description={errorMessage || 'Une erreur est survenue.'} onRetry={onRetry} darkMode={darkMode} /> : <EmptyState icon="payments" title={t(language, 'Aucune donnée financière à afficher.')} description="Les factures et paiements disponibles apparaîtront ici." />}</View>;
@@ -144,14 +144,14 @@ function FinanceFilterButton({ label, count, active, onPress, palette }: { label
   </TouchableOpacity>;
 }
 
-function StatusPill({ status, palette, language }: { status: MonthlyPaymentStatus; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' }) {
+function StatusPill({ status, palette, language }: { status: MonthlyPaymentStatus; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' | 'ar' }) {
   const color = status === 'paid' ? palette.success : status === 'partial' ? palette.warning : status === 'unpaid' || status === 'overdue' ? palette.danger : palette.neutral;
   const background = status === 'paid' ? palette.successSoft : status === 'partial' ? palette.warningSoft : status === 'unpaid' || status === 'overdue' ? palette.dangerSoft : palette.neutralSoft;
   const icon = status === 'paid' ? 'check' : 'calendar';
   return <View style={[ui.statusPill, { backgroundColor: background }]}><CampusIcon name={icon} size={13} color={color} /><Text style={[ui.statusPillText, { color }]} numberOfLines={1}>{t(language, statusText[status])}</Text></View>;
 }
 
-function MonthCard({ month, current, palette, language, onPress }: { month: MonthlyPayment; current: boolean; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en'; onPress: () => void }) {
+function MonthCard({ month, current, palette, language, onPress }: { month: MonthlyPayment; current: boolean; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' | 'ar'; onPress: () => void }) {
   const services = getServices(month.invoices);
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${month.label}, ${month.status === 'unavailable' ? '—' : money(month.totalCents)}`} onPress={onPress} style={[ui.monthCell, ui.monthCard, { backgroundColor: palette.surface, borderColor: current ? palette.accent : palette.controlBorder }, current && { borderWidth: 1.5 }]}>
     <View style={ui.monthHead}><Text style={[ui.monthTitle, { color: palette.title }]} numberOfLines={1} adjustsFontSizeToFit>{month.label}</Text><StatusPill status={month.status} palette={palette} language={language} /></View>
@@ -160,7 +160,7 @@ function MonthCard({ month, current, palette, language, onPress }: { month: Mont
   </TouchableOpacity>;
 }
 
-function NonMonthlyCard({ group, palette, language, onPress }: { group: NonMonthlyPaymentGroup; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en'; onPress: () => void }) {
+function NonMonthlyCard({ group, palette, language, onPress }: { group: NonMonthlyPaymentGroup; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' | 'ar'; onPress: () => void }) {
   return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={[ui.nonMonthlyCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
     <View style={[ui.metricIcon, { backgroundColor: palette.accentSoft }]}><CampusIcon name="receipt" size={18} color={palette.accent} /></View>
     <View style={{ flex: 1 }}><Text style={[ui.monthTitle, { color: palette.title }]}>{group.label}</Text><Text style={[ui.smallMuted, { color: palette.muted }]}>{group.invoices.length} · {t(language, 'facture(s)')}</Text></View>
@@ -173,7 +173,7 @@ function ServiceRow({ item, palette }: { item: { label: string; total: number | 
   return <View style={ui.serviceRow}><CampusIcon name={icon} size={13} color={palette.accent} /><Text style={[ui.serviceLabel, { color: palette.muted }]} numberOfLines={1}>{item.label}</Text>{item.total !== null ? <Text style={[ui.serviceAmount, { color: palette.title }]} numberOfLines={1} adjustsFontSizeToFit>{money(item.total)}</Text> : null}</View>;
 }
 
-function PaymentHistory({ payments, palette, language }: { payments: Payment[]; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' }) {
+function PaymentHistory({ payments, palette, language }: { payments: Payment[]; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' | 'ar' }) {
   const sorted = [...payments].sort((a, b) => b.paid_on.localeCompare(a.paid_on));
   if (!sorted.length) return <View style={[ui.emptyInline, { backgroundColor: palette.surface, borderColor: palette.border }]}><EmptyState icon="payments" title={t(language, 'Aucun paiement enregistré pour cette année scolaire.')} /></View>;
   return <View style={[ui.historyList, { backgroundColor: palette.surface, borderColor: palette.border }]}>
@@ -181,7 +181,7 @@ function PaymentHistory({ payments, palette, language }: { payments: Payment[]; 
   </View>;
 }
 
-function PaymentHistoryCard({ payment, last, palette, language }: { payment: Payment; last: boolean; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' }) {
+function PaymentHistoryCard({ payment, last, palette, language }: { payment: Payment; last: boolean; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' | 'ar' }) {
   const cancelled = Boolean(payment.cancelled_at || payment.cancellation_reason);
   return <View style={[ui.paymentRow, !last && { borderBottomColor: palette.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
     <View style={[ui.paymentIcon, { backgroundColor: cancelled ? palette.dangerSoft : palette.successSoft }]}><CampusIcon name={cancelled ? 'close' : 'check'} size={17} color={cancelled ? palette.danger : palette.success} /></View>
@@ -190,7 +190,7 @@ function PaymentHistoryCard({ payment, last, palette, language }: { payment: Pay
   </View>;
 }
 
-function MonthDetailModal({ month, visible, onClose, palette, language, bottomInset }: { month: MonthlyPayment | NonMonthlyPaymentGroup | null; visible: boolean; onClose: () => void; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en'; bottomInset: number }) {
+function MonthDetailModal({ month, visible, onClose, palette, language, bottomInset }: { month: MonthlyPayment | NonMonthlyPaymentGroup | null; visible: boolean; onClose: () => void; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' | 'ar'; bottomInset: number }) {
   if (!month) return null;
   const status = 'status' in month ? month.status : null;
   const isMonthly = 'status' in month;
@@ -216,7 +216,7 @@ function MonthDetailModal({ month, visible, onClose, palette, language, bottomIn
   </Modal>;
 }
 
-function InvoiceDetail({ invoice, palette, language }: { invoice: StudentFinanceInvoice; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' }) {
+function InvoiceDetail({ invoice, palette, language }: { invoice: StudentFinanceInvoice; palette: ReturnType<typeof getFinancePalette>; language: 'fr' | 'en' | 'ar' }) {
   return <View style={[ui.invoiceDetail, { backgroundColor: palette.surfaceElevated, borderColor: palette.border }]}>
     <Text style={[ui.historyTitle, { color: palette.title }]}>{t(language, 'Détail de la facture')}</Text>
     {!!invoice.issued_on ? <Text style={[ui.historyMeta, { color: palette.muted }]}>{t(language, 'Émise le')} {formatDate(invoice.issued_on, language)}</Text> : null}
@@ -243,10 +243,10 @@ function serviceIcon(label: string): 'school' | 'transport' | 'payments' | 'repo
   return 'report';
 }
 function isCurrentMonth(key: string) { const now = new Date(); return key === `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; }
-function formatDate(value: string, language: 'fr' | 'en') {
+function formatDate(value: string, language: 'fr' | 'en' | 'ar') {
   const date = new Date(`${value.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 }
 
 const ui = StyleSheet.create({
@@ -331,3 +331,5 @@ const ui = StyleSheet.create({
   summaryValue: { fontSize: 11, fontWeight: '600' },
   detailFootnote: { fontSize: 9, lineHeight: 13, marginTop: 10 },
 });
+
+

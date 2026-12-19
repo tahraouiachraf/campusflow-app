@@ -28,9 +28,10 @@ export function normalizeUnreadCount(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
 }
 
-export function formatMessageTimestamp(value: string, language: 'fr' | 'en') {
+export function formatMessageTimestamp(value: string, language: 'fr' | 'en' | 'ar') {
   const date = new Date(value);
   if (!value || !Number.isFinite(date.getTime())) return null;
   const hasTime = /(?:T|\s)\d{2}:\d{2}/.test(value);
-  return new Intl.DateTimeFormat(language === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'medium', ...(hasTime ? { timeStyle: 'short' as const } : {}) }).format(date);
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar-MA' : language === 'fr' ? 'fr-FR' : 'en-US', { dateStyle: 'medium', ...(hasTime ? { timeStyle: 'short' as const } : {}) }).format(date);
 }
+

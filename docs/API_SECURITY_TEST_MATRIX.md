@@ -4,6 +4,16 @@ Date de mise à jour : 14 décembre 2026. Cette matrice distingue les vérificat
 
 ## Contrôles côté application
 
+### Actualités — ajout local du 17 décembre 2026
+
+| Endpoint | Client | Accès et filtrage | Validation locale |
+|---|---|---|---|
+| `GET /schools/{school}/announcements?year={id}&page={n}` | `fetchAnnouncements` dans `src/features/announcements/announcementsApi.ts` | Bearer; parent/élève uniquement; école, année, audience, inscription active, classe et statut calculés côté serveur; pagination 10 | Contrat et contrôle mobile présents; test HTTP d’intégration API dédié à ajouter. |
+| `GET /schools/{school}/announcements/{id}?year={id}` | `fetchAnnouncement` dans le même fichier | Les mêmes règles sont réappliquées au détail; brouillon/archive/non ciblé masqué | Test HTTP dédié à ajouter. |
+| `GET /schools/{school}/announcements/{id}/image` | Image React Native avec Bearer | Route privée; visibilité recalculée à chaque requête | Réencodage et accès privé testés côté Web; requête HTTP mobile directe reste à tester. |
+
+Le client ne persiste pas les actualités. Il recharge à l’ouverture, au retour au premier plan et au pull-to-refresh. Notifications push non câblées. Le rapport détaillé est dans le dépôt Web sous `docs/ANNOUNCEMENTS_*`.
+
 | Contrôle | Implémentation mobile | Vérification locale |
 |---|---|---|
 | Authentification | `src/features/auth/services/authApi.ts` appelle `/auth/login`; `src/services/http/apiClient.ts` ajoute le bearer à l’en-tête `Authorization`, jamais à l’URL. | `npm run test:api-client` (11 assertions), `npm run test:auth` (14), `npm run test:server-url` (8). |

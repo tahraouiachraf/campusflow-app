@@ -304,7 +304,7 @@ export function LoginScreen({
             <Text style={[loginStyles.brandName, { color: palette.title, fontSize: compact ? 29 : 32 }]}>Campus<Text style={{ color: palette.flow, fontWeight: '700' }}>Flow</Text></Text>
             <View style={loginStyles.brandSubRow}>
               <View style={[loginStyles.brandRule, { backgroundColor: palette.primary }]} />
-              <Text style={[loginStyles.brandSub, { color: palette.secondary }]}>{language === 'fr' ? 'ESPACE SCOLAIRE' : 'SCHOOL SPACE'}</Text>
+              <Text style={[loginStyles.brandSub, { color: palette.secondary }]}>{language === 'fr' ? 'ESPACE SCOLAIRE' : language === 'ar' ? 'المساحة المدرسية' : 'SCHOOL SPACE'}</Text>
               <View style={[loginStyles.brandRule, { backgroundColor: palette.primary }]} />
             </View>
           </Animated.View>
@@ -448,6 +448,7 @@ const loginStyles = StyleSheet.create({
   helpLink: { minHeight: 48, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   linkText: { fontSize: 13, fontWeight: '500', textAlign: 'center' },
 });
+
 
 
 

@@ -24,6 +24,7 @@ import { SchoolProfileCard } from '@/components/SchoolProfileCard';
 import { SchoolProfileState } from '@/components/SchoolProfileState';
 import { SkeletonFadeIn, SkeletonRows } from '@/components/Shared';
 import { HomeDashboardSections } from '@/features/home/components/HomeDashboardSections';
+import { NewsHomePreview } from '@/features/announcements/AnnouncementScreens';
 import { AppSectionHeader, AppText } from '@/shared/components';
 import { formatSchoolTime, getTimetablePreview } from '@/features/home/homeDashboard';
 import { useReducedMotion } from '@/shared/hooks/useMotionPreferences';
@@ -108,6 +109,12 @@ type Props = {
     messages: MessageItem[];
     messagesLoading: boolean;
     messagesError?: string;
+    newsServerUrl?: string;
+    newsSchoolId?: string;
+    newsYearId?: string;
+    newsToken?: string;
+    openAnnouncements?: () => void;
+    openAnnouncementDetail?: (id: string) => void;
 };
 
 /* =========================================================
@@ -268,6 +275,12 @@ export function HomeScreen({
     messages,
     messagesLoading,
     messagesError,
+    newsServerUrl = '',
+    newsSchoolId = '',
+    newsYearId = '',
+    newsToken = '',
+    openAnnouncements = () => undefined,
+    openAnnouncementDetail = () => undefined,
 }: Props) {
     const language = useLanguage();
     const { width } = useWindowDimensions();
@@ -412,6 +425,8 @@ export function HomeScreen({
                     </View>
                 ))}
             </View>
+
+            <NewsHomePreview serverUrl={newsServerUrl} schoolId={newsSchoolId} yearId={newsYearId} token={newsToken} darkMode={darkMode} openList={openAnnouncements} openDetail={openAnnouncementDetail} />
 
             {selectedStudent ? <>
             {/* ============================================

@@ -23,6 +23,7 @@ export type NonMonthlyPaymentGroup = {
 const monthNames = {
   fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'],
 } as const;
 
 function schoolYearStart(yearName: string, fallbackYear: number) {
@@ -34,7 +35,7 @@ function monthKey(year: number, month: number) {
   return `${year}-${String(month + 1).padStart(2, '0')}`;
 }
 
-function monthLabel(year: number, month: number, language: 'fr' | 'en') {
+function monthLabel(year: number, month: number, language: 'fr' | 'en' | 'ar') {
   const name = monthNames[language][month];
   return `${name[0].toLocaleUpperCase(language)}${name.slice(1)} ${year}`;
 }
@@ -66,7 +67,7 @@ function statusForMonth(_key: string, invoices: StudentFinanceInvoice[], now: Da
   if (dueDates.length === invoices.length && dueDates.every(date => date > today)) return 'upcoming';
   return 'unpaid';
 }
-export function buildMonthlyPayments(finance: StudentFinance, yearName: string, language: 'fr' | 'en', now = new Date()) {
+export function buildMonthlyPayments(finance: StudentFinance, yearName: string, language: 'fr' | 'en' | 'ar', now = new Date()) {
   const startYear = schoolYearStart(yearName, now.getFullYear());
   const schoolYearMonthKeys = new Set(Array.from({ length: 10 }, (_, index) => {
     const date = new Date(startYear, 8 + index, 1);
@@ -102,12 +103,12 @@ export function buildMonthlyPayments(finance: StudentFinance, yearName: string, 
   const nonMonthly: NonMonthlyPaymentGroup[] = [...otherInvoices.entries()].map(([key, invoices]) => ({
     key,
     label: key === 'annual'
-      ? (language === 'fr' ? 'Frais annuels' : 'Annual fees')
+      ? (language === 'ar' ? 'الرسوم السنوية' : language === 'fr' ? 'Frais annuels' : 'Annual fees')
       : key === 'outside'
-        ? (language === 'fr' ? 'Périodes hors année scolaire' : 'Outside the school year')
+        ? (language === 'ar' ? 'فترات خارج السنة الدراسية' : language === 'fr' ? 'Périodes hors année scolaire' : 'Outside the school year')
         : key === 'multiple'
-          ? (language === 'fr' ? 'Périodes multiples' : 'Multiple periods')
-          : (language === 'fr' ? 'Période non précisée' : 'Period not specified'),
+          ? (language === 'ar' ? 'فترات متعددة' : language === 'fr' ? 'Périodes multiples' : 'Multiple periods')
+          : (language === 'ar' ? 'الفترة غير محددة' : language === 'fr' ? 'Période non précisée' : 'Period not specified'),
     ...totals(invoices),
     invoices,
   }));
@@ -128,4 +129,6 @@ export function getMonthlyFilterCounts(months: MonthlyPayment[]) {
     due: months.filter(month => ['unpaid', 'partial', 'upcoming'].includes(month.status) && month.balanceCents > 0).length,
   };
 }
+
+
 
