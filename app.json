@@ -37,16 +37,10 @@
       [
         "expo-localization",
         {
-          "supportsRTL": false,
+          "supportsRTL": true,
           "supportedLocales": {
-            "ios": [
-              "fr",
-              "en"
-            ],
-            "android": [
-              "fr",
-              "en"
-            ]
+            "ios": ["fr", "en", "ar"],
+            "android": ["fr", "en", "ar"]
           }
         }
       ],
@@ -74,3 +68,5 @@
     }
   }
 }
+
+
