@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, Animated, Easing, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import { Text, useLanguage, t } from '@/i18n';
-import { C, controlHeights, getLoginPalette, getThemeColors, isDarkModeActive, radii, spacing, styles, typography } from '@/theme';
+import { C, controlHeights, fontFamilyForWeight, getLoginPalette, getThemeColors, isDarkModeActive, radii, spacing, styles, typography } from '@/theme';
 import { CampusIcon } from '@/components/CampusIcon';
 import { AnimatedLoginWaveBackground } from '@/components/AnimatedLoginWaveBackground';
 import { getConfiguredLegalUrl, getValidLegalUrl } from '@/config/legalLinks';
@@ -150,7 +150,7 @@ export function SettingsScreen({
         placeholderTextColor={themeColors.placeholder}
         value={draft}
         onChangeText={setDraft}
-        style={styles.input}
+        style={[styles.input, { fontFamily: fontFamilyForWeight(typography.weight.regular, language) }]}
         returnKeyType="go"
         onSubmitEditing={save}
       />
@@ -431,7 +431,7 @@ const loginStyles = StyleSheet.create({
   sharedInput: { marginBottom: spacing.md },
   sharedField: { minHeight: controlHeights.inputComfortable, borderRadius: radii.md, paddingHorizontal: spacing.md },
   sharedLabel: { fontSize: typography.size.body, lineHeight: typography.lineHeight.body, fontWeight: typography.weight.semibold },
-  sharedButton: { minHeight: 54, borderRadius: 12, marginTop: 2 },
+  sharedButton: { minHeight: controlHeights.button, borderRadius: radii.button, marginTop: 2 },
   fieldLabel: { fontSize: 14, fontWeight: '600' },
   field: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1 },
   input: { flex: 1, minWidth: 0, minHeight: 52, paddingVertical: 10, paddingHorizontal: 0 },

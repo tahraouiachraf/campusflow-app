@@ -6,7 +6,7 @@ La charte active est maintenant verte : #047857 / #065F46, accent #10B981, teint
 
 ## Source de référence
 
-Le screen Menu est la référence graphique unique. Sa mise en œuvre actuelle est portée par MenuScreen, BrandHeader, UserProfileCard, CampusIcon, BottomNavigation et les tokens de theme.ts. Le Menu a été observé sur Android en Light et Dark. La carte utilisateur partagée Menu/Profil a été comparée visuellement sur les deux thèmes.
+Les trois écrans Onboarding sont la référence graphique principale pour l’identité et le niveau de finition. Leurs sources sont `src/features/onboarding/screens/OnboardingScreen.tsx`, les composants `src/features/onboarding/components/` et `src/features/onboarding/styles/onboarding.styles.ts`. Ils ne doivent pas être modifiés lors de l’harmonisation des écrans métier. Le Menu reste une référence secondaire pour les listes et la navigation, et sa carte utilisateur partagée Menu/Profil a été comparée visuellement sur Android en Light et Dark.
 
 ## Tokens relevés
 

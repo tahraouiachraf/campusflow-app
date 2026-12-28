@@ -300,11 +300,10 @@ function MobileAppShell() {
     const restoreSession = async () => {
       let savedUrl = '';
       try {
-        const [url, onboarding, savedDarkMode, savedLanguage] = await Promise.all([
+        const [url, onboarding, savedDarkMode] = await Promise.all([
           AsyncStorage.getItem(STORAGE_KEYS.serverUrl),
           AsyncStorage.getItem(STORAGE_KEYS.onboardingCompleted),
           AsyncStorage.getItem(STORAGE_KEYS.darkMode),
-          AsyncStorage.getItem(STORAGE_KEYS.language),
         ]);
         if (!alive) return;
         let stored: string | null = null;
@@ -323,7 +322,6 @@ function MobileAppShell() {
           Appearance.setColorScheme(null);
           setDarkMode(Appearance.getColorScheme() === 'dark');
         }
-        if (savedLanguage === 'fr' || savedLanguage === 'en' || savedLanguage === 'ar') setLanguage(savedLanguage);
         savedUrl = url?.trim() || DEFAULT_SERVER_URL;
         if (savedUrl.replace(/\/+$/, '') === 'https://schools.matli.ma') savedUrl = DEFAULT_SERVER_URL;
         if (savedUrl !== url?.trim()) await AsyncStorage.setItem(STORAGE_KEYS.serverUrl, savedUrl);

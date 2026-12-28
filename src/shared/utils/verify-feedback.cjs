@@ -49,7 +49,7 @@ check(/reduceMotion \|\| !appActive \|\| !hasSkeletons/.test(shared), 'shimmer s
 check(/subscription\.remove\(\)/.test(motion) && /appSubscription\.remove\(\)/.test(shared), 'system preference and app-state subscriptions are cleaned up');
 check(/MotionPreferenceProvider><SkeletonAnimationProviderContent/.test(shared), 'one root provider supplies the system motion preference');
 check(/useReducedMotion\(\)/.test(primitives) && /shouldReduceMotion/.test(primitives), 'shared buttons and tabs respect system Reduce Motion');
-check(/getThemeColors\(isDarkModeActive\(\)\)/.test(empty), 'EmptyState semantic colors follow the active global theme');
+check(/getThemeColors\(darkMode \?\? isDarkModeActive\(\)\)/.test(empty), 'EmptyState semantic colors follow the explicit screen theme or active global theme');
 check(/if \(reduceMotion\) \{ pressScale\.setValue\(1\); return; \}/.test(userCard), 'user profile card skips scale feedback when motion is reduced');
 check(/SkeletonRows[\s\S]*accessibilityElementsHidden/.test(shared), 'decorative skeleton rows are hidden from screen readers');
 check(/accessibilityState=\{\{ busy: true \}\}/.test(feedback), 'loading state announces busy accessibly');

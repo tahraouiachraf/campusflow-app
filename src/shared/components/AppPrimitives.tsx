@@ -14,6 +14,7 @@ import type { AccessibilityState, ImageSourcePropType, StyleProp, TextStyle, Vie
 import { LinearGradient } from 'expo-linear-gradient';
 import { CampusIcon } from '../../components/CampusIcon';
 import type { CampusIconName } from '../../components/CampusIcon';
+import { useLanguage } from '@/i18n';
 import { useReducedMotion } from '../hooks/useMotionPreferences';
 import {
   animations,
@@ -56,12 +57,14 @@ export type AppTextProps = React.ComponentProps<typeof NativeText> & ThemeProps 
 
 /** Shared typography primitive. Native Text props, scaling and accessibility are preserved. */
 export function AppText({ variant = 'body', tone = 'primary', color, darkMode, style, ...props }: AppTextProps) {
+  const language = useLanguage();
   const dark = resolveDarkMode(darkMode);
   const tokenVariant = typography.variants[variant as keyof typeof typography.variants];
   const typeStyle = tokenVariant ?? { fontSize: typography.size[variant], lineHeight: typography.lineHeight.body };
   const flattened = StyleSheet.flatten([typeStyle, style]);
   const fontWeight = normalizeFontWeight(flattened?.fontWeight);
-  return <NativeText {...props} allowFontScaling={props.allowFontScaling ?? true} style={[{ color: color ?? semanticColor(tone, dark) }, typeStyle, style, { fontFamily: fontFamilyForWeight(fontWeight), fontWeight: undefined }]} />;
+  const arabicLineHeight = language === 'ar' && typeof flattened?.lineHeight === 'number' ? flattened.lineHeight + 4 : undefined;
+  return <NativeText {...props} allowFontScaling={props.allowFontScaling ?? true} style={[{ color: color ?? semanticColor(tone, dark) }, typeStyle, style, { fontFamily: fontFamilyForWeight(fontWeight, language), fontWeight: undefined, ...(arabicLineHeight ? { lineHeight: arabicLineHeight } : {}) }]} />;
 }
 
 export type AppCardProps = ViewProps & ThemeProps & {
@@ -250,7 +253,7 @@ export function AppButton({ label, title, onPress, variant = 'primary', size = '
   const minHeight = size === 'small' ? controlHeights.compact : size === 'large' ? controlHeights.buttonLarge : controlHeights.button;
   const inner = <>
     {loading ? <ActivityIndicator size="small" color={fg} /> : leftIcon ?? icon ? <CampusIcon name={leftIcon ?? icon!} size={iconSizes.md} color={fg} /> : null}
-    <AppText variant="bodyMedium" color={fg} style={[ui.buttonLabel, labelStyle]} numberOfLines={2}>{text}</AppText>
+    <AppText variant="button" color={fg} style={[ui.buttonLabel, labelStyle]} numberOfLines={2}>{text}</AppText>
     {!loading && rightIcon ? <CampusIcon name={rightIcon} size={iconSizes.md} color={fg} /> : null}
   </>;
   return <Pressable
@@ -299,6 +302,7 @@ export type AppInputProps = ThemeProps & Omit<React.ComponentProps<typeof TextIn
 
 /** Labeled and unlabeled controlled input primitive; native autofill and security props pass through. */
 export function AppInput({ label, value, onChangeText, placeholder, darkMode, icon, labelIcon, leftAccessory, rightAccessory, error, helperText, required = false, readOnly = false, disabled = false, focused: focusedProp, onFocus, onBlur, style, inputStyle, fieldStyle, labelStyle, errorStyle, focusColor, inputRef, ...inputProps }: AppInputProps) {
+  const language = useLanguage();
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
   const [focusedLocal, setFocusedLocal] = useState(false);
@@ -307,7 +311,7 @@ export function AppInput({ label, value, onChangeText, placeholder, darkMode, ic
   return <View style={[ui.inputGroup, style]}>
     {label ? <View style={ui.inputLabelRow}>
       {labelIcon ? <CampusIcon name={labelIcon} size={iconSizes.sm} color={focused ? (focusColor ?? p.primary) : p.textSecondary} /> : null}
-      <AppText variant="label" darkMode={dark} style={[ui.inputLabel, labelStyle]}>{label}{required ? <AppText variant="label" color={p.danger}> *</AppText> : null}</AppText>
+      <AppText variant="formLabel" darkMode={dark} style={[ui.inputLabel, labelStyle]}>{label}{required ? <AppText variant="formLabel" color={p.danger}> *</AppText> : null}</AppText>
     </View> : null}
     <View style={[ui.inputRow, { backgroundColor: p.inputBackground, borderColor: error ? p.danger : focused ? (focusColor ?? p.primary) : p.controlBorder, opacity: disabled ? 0.58 : 1 }, focused && !error && ui.inputFocused, fieldStyle]}>
       {leftAccessory ?? (icon ? <CampusIcon name={icon} size={iconSizes.md} color={focused ? (focusColor ?? p.primary) : p.textSecondary} /> : null)}
@@ -322,11 +326,11 @@ export function AppInput({ label, value, onChangeText, placeholder, darkMode, ic
         placeholderTextColor={p.placeholder}
         onFocus={() => { setFocusedLocal(true); onFocus?.(); }}
         onBlur={() => { setFocusedLocal(false); onBlur?.(); }}
-        style={[ui.input, { color: p.textPrimary }, inputStyle]}
+        style={[ui.input, { color: p.textPrimary, fontFamily: fontFamilyForWeight(typography.weight.regular, language) }, inputStyle]}
       />
       {rightAccessory}
     </View>
-    {error ? <AppText accessibilityRole="alert" variant="caption" tone="danger" darkMode={dark} style={[ui.inputMessage, errorStyle]}>{error}</AppText>
+    {error ? <AppText accessibilityRole="alert" variant="error" tone="danger" darkMode={dark} style={[ui.inputMessage, errorStyle]}>{error}</AppText>
       : helperText ? <AppText variant="caption" tone="secondary" darkMode={dark} style={[ui.inputMessage, errorStyle]}>{helperText}</AppText> : null}
   </View>;
 }
@@ -365,12 +369,13 @@ export type AppSearchInputProps = ThemeProps & {
   iconColor?: string; placeholderTextColor?: string; focusColor?: string; onSubmitEditing?: () => void;
 } & Omit<React.ComponentProps<typeof TextInput>, 'value' | 'onChangeText' | 'placeholder' | 'style' | 'accessibilityLabel' | 'onSubmitEditing'>;
 export function AppSearchInput({ value, onChangeText, placeholder, accessibilityLabel, clearLabel, darkMode, style, inputStyle, iconColor, placeholderTextColor, focusColor, onSubmitEditing, ...props }: AppSearchInputProps) {
+  const language = useLanguage();
   const dark = resolveDarkMode(darkMode);
   const p = getThemeColors(dark);
   const [focused, setFocused] = useState(false);
   return <View style={[ui.searchInput, { backgroundColor: p.surface, borderColor: focused ? (focusColor ?? p.primary) : p.controlBorder }, style]}>
     <CampusIcon name="search" size={iconSizes.lg} color={iconColor ?? p.textSecondary} />
-    <TextInput {...props} accessibilityLabel={accessibilityLabel} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={placeholderTextColor ?? p.placeholder} onSubmitEditing={onSubmitEditing} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[ui.searchText, { color: p.textPrimary }, inputStyle]} />
+    <TextInput {...props} accessibilityLabel={accessibilityLabel} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={placeholderTextColor ?? p.placeholder} onSubmitEditing={onSubmitEditing} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={[ui.searchText, { color: p.textPrimary, fontFamily: fontFamilyForWeight(typography.weight.regular, language) }, inputStyle]} />
     {value.length > 0 ? <AppIconButton icon="close" label={clearLabel} onPress={() => onChangeText('')} size="small" variant="ghost" darkMode={dark} color={p.textSecondary} style={ui.searchClear} /> : null}
   </View>;
 }
@@ -439,9 +444,9 @@ const ui = StyleSheet.create({
   listItem: { minHeight: controlHeights.buttonLarge, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm },
   listIcon: { alignItems: 'center', justifyContent: 'center', flexShrink: 0 }, listCopy: { flex: 1, minWidth: 0 }, listTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs }, subtitle: { marginTop: 2 },
   trailingAction: { minHeight: controlHeights.standard, justifyContent: 'center', paddingHorizontal: spacing.xs },
-  button: { minHeight: controlHeights.button, borderRadius: radii.lg, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, overflow: 'hidden' },
+  button: { minHeight: controlHeights.button, borderRadius: radii.button, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg, overflow: 'hidden' },
   primaryButton: { borderWidth: 0, paddingHorizontal: 0 }, buttonGradient: { width: '100%', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: spacing.xs, paddingHorizontal: spacing.lg },
-  outlineButton: { borderWidth: 1 }, ghostButton: { borderColor: 'transparent' }, fullWidth: { alignSelf: 'stretch' }, buttonLabel: { textAlign: 'center', fontWeight: typography.weight.semibold, flexShrink: 1 },
+  outlineButton: { borderWidth: 1 }, ghostButton: { borderColor: 'transparent' }, fullWidth: { alignSelf: 'stretch' }, buttonLabel: { textAlign: 'center', fontWeight: typography.weight.bold, flexShrink: 1 },
   iconButton: { minWidth: 36, minHeight: 36, borderWidth: 1, alignItems: 'center', justifyContent: 'center' }, passwordToggle: { borderWidth: 0, marginRight: -spacing.xs },
   pressed: { opacity: 0.84, transform: [{ scale: 0.98 }] },
   pressedNoMotion: { opacity: 0.9 },

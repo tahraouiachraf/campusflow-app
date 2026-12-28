@@ -92,11 +92,12 @@ android {
         applicationId 'ma.campusflow.app'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 9
+        versionCode 1
         versionName "1.0.0"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
-        resourceConfigurations += ["fr", "en"]
+        resourceConfigurations += ["fr", "en", "ar"]
+        resourceConfigurations += ["fr", "en", "ar"]
     }
     signingConfigs {
         debug {

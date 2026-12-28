@@ -23,12 +23,14 @@
     "test:feedback": "node src/shared/utils/verify-feedback.cjs",
     "test:contrast": "node src/app/verify-contrast.cjs",
     "test:i18n": "node src/i18n/verify-i18n.cjs",
+    "test:language-direction": "node src/i18n/verify-language-direction.cjs",
     "test:homework": "node src/features/homework/verify-homework.cjs",
     "test:theme": "node src/app/verify-theme.cjs",
     "test:typography": "node src/app/verify-typography.cjs",
     "test:announcements": "node src/features/announcements/verify-announcements.cjs"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans-arabic": "0.4.3",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~54.0.35",

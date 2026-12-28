@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'space-between', gap: 0 },
   tab: { position: 'relative', flex: 1, minWidth: 0, minHeight: 58, alignItems: 'center', justifyContent: 'center', paddingVertical: 4, paddingHorizontal: 1, overflow: 'visible' },
-  activeIndicator: { ...StyleSheet.absoluteFillObject, borderRadius: 16, backgroundColor: C.navActive },
+  activeIndicator: { ...StyleSheet.absoluteFillObject, borderRadius: radii.button, backgroundColor: C.navActive },
   activeIndicatorDark: { backgroundColor: C.navActiveDark },
   containerDark: { backgroundColor: colors.dark.surface, borderColor: colors.dark.border },
   iconBox: { width: '100%', height: 30, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
