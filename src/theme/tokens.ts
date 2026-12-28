@@ -56,10 +56,10 @@ export const C = {
 
 // Shared geometry keeps the menu, screens, and navigation visually aligned.
 export const spacing = { none: 0, xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 40, page: 16, card: 16, cardGap: 12, section: 24, sectionCompact: 16, item: 12, compact: 8, micro: 4, comfortable: 20, large: 24, xlarge: 32, formFieldGap: 16 } as const;
-export const radii = { xs: 6, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, full: 999, card: 20, control: 14, navTop: 26 } as const;
+export const radii = { xs: 6, sm: 8, md: 12, lg: 16, button: 17, xl: 20, xxl: 24, full: 999, card: 20, control: 14, navTop: 26 } as const;
 export const iconSizes = { xs: 14, sm: 16, md: 18, lg: 20, xl: 24, xxl: 28 } as const;
 export const avatarSizes = { sm: 32, md: 40, lg: 48, xl: 56, xxl: 64 } as const;
-export const controlHeights = { compact: 40, standard: 44, input: 52, inputComfortable: 56, button: 52, buttonLarge: 56 } as const;
+export const controlHeights = { compact: 40, standard: 44, input: 52, inputComfortable: 56, button: 56, buttonLarge: 56 } as const;
 export const borderWidths = { hairline: 0.5, regular: 1, focus: 1.5 } as const;
 
 export const breakpoints = { compact: 360, small: 390, standard: 430, tablet: 600, contentMax: 760 } as const;
@@ -105,7 +105,10 @@ export const brandGradient = gradients.primary;
 export const brandGradientLight = gradients.primaryLight;
 
 // Inter is bundled locally so Android and iOS use the same real font faces.
-export const fontFamilies = { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' } as const;
+export const fontFamilies = {
+  regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold',
+  arabicRegular: 'NotoSansArabic_400Regular', arabicMedium: 'NotoSansArabic_500Medium', arabicSemibold: 'NotoSansArabic_600SemiBold', arabicBold: 'NotoSansArabic_700Bold',
+} as const;
 export function normalizeFontWeight(weight?: string | number) {
   const value = String(weight ?? '400');
   if (value === '500') return '500';
@@ -113,23 +116,24 @@ export function normalizeFontWeight(weight?: string | number) {
   if (value === '700' || value === '800' || value === '900' || value === 'bold') return '700';
   return '400';
 }
-export function fontFamilyForWeight(weight?: string | number) {
+export function fontFamilyForWeight(weight?: string | number, language?: string) {
   const normalized = normalizeFontWeight(weight);
+  if (language === 'ar') return normalized === '500' ? fontFamilies.arabicMedium : normalized === '600' ? fontFamilies.arabicSemibold : normalized === '700' ? fontFamilies.arabicBold : fontFamilies.arabicRegular;
   return normalized === '500' ? fontFamilies.medium : normalized === '600' ? fontFamilies.semibold : normalized === '700' ? fontFamilies.bold : fontFamilies.regular;
 }
 
 export const typography = {
   family: fontFamilies.regular,
   families: fontFamilies,
-  size: { badge: 12, caption: 12, bodySmall: 12, label: 13, subtitle: 13, link: 13, tileLabel: 13, body: 14, bodyMedium: 14, bodyLarge: 15, card: 15, cardTitle: 16, section: 18, sectionTitle: 18, pageTitle: 24, screenTitle: 24, title: 26, display: 32, amount: 18, amountSecondary: 19, navigation: 12, navigationLabel: 12, footer: 12, button: 14 },
-  lineHeight: { compact: 16, body: 20, comfortable: 24, title: 32, display: 38 },
+  size: { badge: 12, caption: 12, bodySmall: 12, error: 12, status: 12, label: 13, formLabel: 13, subtitle: 13, link: 13, tileLabel: 13, body: 14, bodyMedium: 14, bodyLarge: 15, card: 15, cardTitle: 16, section: 18, sectionTitle: 18, pageTitle: 24, screenTitle: 24, title: 26, display: 28, amount: 18, amountSecondary: 19, navigation: 12, navigationLabel: 12, footer: 12, button: 15 },
+  lineHeight: { compact: 16, body: 20, comfortable: 24, title: 32, display: 34 },
   letterSpacing: { tight: -0.4, normal: 0, wide: 0.4 },
   weight: { regular: '400', medium: '500', semibold: '600', bold: '700' } as const,
   variants: {
-    pageTitle: { fontSize: 24, lineHeight: 32, fontWeight: '600' }, screenTitle: { fontSize: 24, lineHeight: 32, fontWeight: '600' },
+    display: { fontSize: 28, lineHeight: 34, fontWeight: '700' }, pageTitle: { fontSize: 24, lineHeight: 32, fontWeight: '600' }, screenTitle: { fontSize: 24, lineHeight: 32, fontWeight: '600' },
     sectionTitle: { fontSize: 18, lineHeight: 24, fontWeight: '600' }, cardTitle: { fontSize: 16, lineHeight: 22, fontWeight: '500' },
     body: { fontSize: 14, lineHeight: 20, fontWeight: '400' }, bodyStrong: { fontSize: 14, lineHeight: 20, fontWeight: '600' }, bodyMedium: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
-    subtitle: { fontSize: 13, lineHeight: 18, fontWeight: '400' }, tileLabel: { fontSize: 13, lineHeight: 18, fontWeight: '500' }, caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' }, button: { fontSize: 14, lineHeight: 20, fontWeight: '600' }, link: { fontSize: 13, lineHeight: 18, fontWeight: '500' }, badge: { fontSize: 12, lineHeight: 16, fontWeight: '500' }, amount: { fontSize: 18, lineHeight: 24, fontWeight: '600' }, navigationLabel: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
+    subtitle: { fontSize: 13, lineHeight: 18, fontWeight: '400' }, tileLabel: { fontSize: 13, lineHeight: 18, fontWeight: '500' }, caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' }, error: { fontSize: 12, lineHeight: 17, fontWeight: '500' }, status: { fontSize: 12, lineHeight: 16, fontWeight: '500' }, formLabel: { fontSize: 13, lineHeight: 18, fontWeight: '600' }, button: { fontSize: 15, lineHeight: 20, fontWeight: '700' }, link: { fontSize: 13, lineHeight: 18, fontWeight: '500' }, badge: { fontSize: 12, lineHeight: 16, fontWeight: '500' }, amount: { fontSize: 18, lineHeight: 24, fontWeight: '600' }, amountSecondary: { fontSize: 19, lineHeight: 25, fontWeight: '500' }, navigationLabel: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
   } as const,
 };
 
